@@ -111,8 +111,10 @@ function tick() {
 
 function play() {
   const c = setup();
-  if (!c || !master || timer) return;
-  void c.resume();
+  if (!c || !master) return;
+  // Resuming only works during a real tap, so try again on every call until the audio runs.
+  if (c.state !== 'running') c.resume().catch(() => undefined);
+  if (timer) return;
   nextTime = c.currentTime + 0.08;
   timer = window.setInterval(tick, 50);
   tick();
@@ -151,15 +153,26 @@ export function setMuted(next: boolean): void {
   listeners.forEach((fn) => fn());
 }
 
-/** Start the music on the player's first tap or key press (unless muted), and pause it while the post is hidden. */
+/**
+ * Start the music on the player's first tap or key press (unless muted), and pause it while the post is hidden.
+ * Phones only unlock audio when a tap ends (pointerup / touchend / click), not on pointerdown, so listen for those
+ * and keep listening until the audio is actually running.
+ */
 export function startMusicOnFirstGesture(): void {
-  const start = () => {
-    window.removeEventListener('pointerdown', start);
-    window.removeEventListener('keydown', start);
-    if (!muted) play();
-  };
-  window.addEventListener('pointerdown', start);
-  window.addEventListener('keydown', start);
+  const events = ['pointerup', 'touchend', 'click', 'keydown'] as const;
+  const stop = () => events.forEach((e) => window.removeEventListener(e, unlock, true));
+  function unlock() {
+    if (muted) return; // the mute button starts it if they turn music back on
+    play();
+    if (ctx?.state === 'running') stop();
+    else
+      ctx
+        ?.resume()
+        .then(() => ctx?.state === 'running' && stop())
+        .catch(() => undefined);
+  }
+  // Capture phase, so a tap on something that stops propagation still counts.
+  events.forEach((e) => window.addEventListener(e, unlock, true));
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) pause();
     else if (ctx && !muted) play();
