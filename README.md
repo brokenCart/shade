@@ -57,6 +57,8 @@ Empty entries are ignored. A day with no seed and no player clues shows the clue
 
 **Crayon ranks.** Your monthly guess points give you a title: Doodler, Sketcher (250), Painter (750), Colorist (1500) and Master (2400). It's shown on the home screen and resets with the month.
 
+**Streak flair** is opt-in. A player can turn on user flair such as "🔥12 · Colorist" from the home screen. The app sets it as the subreddit's app account and refreshes it after each guess. Nobody's flair changes unless they turned it on, and turning it off removes it.
+
 **Rollover** runs from the cron job (`0 0 * * *` UTC), the install trigger, or the mod menu:
 1. Picks the answer from yesterday's clue colors: a seeded random pick among the colors that got player clues, or color 0 if none did.
 2. Ranks that color's clues by votes, and the top two become clue #1 and #2. Team clues compete on votes too. On a tie, player clues beat team clues and earlier submissions win. Any gap is filled from the seed.

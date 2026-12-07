@@ -1,6 +1,6 @@
 import { useEffect, useState, type MouseEvent, type ReactNode } from 'react';
 import { canRunAsUser, navigateTo, showToast } from '@devvit/web/client';
-import type { ClueInfo, CluesResponse, GuessResult, Heatmap, HistoryResponse, LeaderRow, PastShade, MeResponse, ShareResponse, StateResponse, UserStats } from '../../shared/api';
+import type { ClueInfo, CluesResponse, FlairResponse, GuessResult, Heatmap, HistoryResponse, LeaderRow, PastShade, MeResponse, ShareResponse, StateResponse, UserStats } from '../../shared/api';
 import { crayonRank } from '../../shared/ranks';
 import { shareLines } from '../../shared/share';
 import { ErrorCard, Header, HeatLegend, MonthPalette } from '../components/Bits';
@@ -144,6 +144,42 @@ function RankLine({ points }: { points: number }) {
       <span className="muted" style={{ fontSize: 14 }}>
         {rank.next ? `${rank.next.toGo} pts to ${rank.next.title}` : 'Top rank this month'}
       </span>
+    </div>
+  );
+}
+
+/** Opt-in subreddit flair showing the streak and crayon rank. Off until the player turns it on. */
+function FlairToggle({ flair }: { flair: { on: boolean; text: string } }) {
+  const [on, setOn] = useState(flair.on);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const toggle = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const r = await post<FlairResponse>('flair', { on: !on });
+      setOn(r.on);
+      buzz(8);
+      showToast({ text: r.on ? `Flair set: ${r.text}` : 'Flair removed', appearance: 'success' });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Couldn’t change your flair right now.');
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="stack" style={{ gap: 6 }}>
+      <div className="spread" style={{ gap: 10 }}>
+        <span style={{ fontSize: 15 }}>
+          {on ? 'Your flair here: ' : 'Show '}
+          <strong>{flair.text}</strong>
+          {on ? '. It updates after each guess.' : ' as your flair in this subreddit'}
+        </span>
+        <button className="btn ghost" style={{ flex: 'none', width: 'auto', minHeight: 0, padding: '6px 14px', fontSize: 15 }} disabled={busy} onClick={() => void toggle()}>
+          {busy ? '…' : on ? 'Turn off' : 'Turn on'}
+        </button>
+      </div>
+      {error && <span className="field-error">{error}</span>}
     </div>
   );
 }
@@ -424,6 +460,7 @@ export function DoneScreen(p: Props) {
           </span>
         </div>
         {me && <RankLine points={me.seasonMe?.score ?? 0} />}
+        {me?.flair && <FlairToggle flair={me.flair} />}
         <MonthPalette
           season={p.stats.season}
           todayDate={Number((p.dateISO || new Date().toISOString()).slice(8, 10))}

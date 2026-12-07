@@ -75,7 +75,7 @@ function parseJSON<T>(raw: string | undefined | null): T | null {
   }
 }
 
-function requireUser(ctx: Ctx): string {
+export function requireUser(ctx: Ctx): string {
   if (!ctx.uid) throw new GameError('login', 'Log in to Reddit to play.', 401);
   return ctx.uid;
 }
@@ -166,7 +166,7 @@ export function authorUids(field: string | undefined): string[] {
   return (field ?? '').split(',').filter(Boolean);
 }
 
-function seasonFor(rec: DayRecord, deps: Deps): string {
+export function seasonFor(rec: DayRecord, deps: Deps): string {
   return seasonOf(rec.dateISO ?? utcDateISO(deps.now()));
 }
 
@@ -636,7 +636,7 @@ export async function yesterdayClueStats(redis: RedisLike, uid: string, today: n
   };
 }
 
-export async function getMe(deps: Deps, ctx: Ctx): Promise<Omit<MeResponse, 'type'>> {
+export async function getMe(deps: Deps, ctx: Ctx): Promise<Omit<MeResponse, 'type' | 'flair'>> {
   const { redis } = deps;
   const current = await getCurrentDay(redis);
   const rec = await getDay(redis, current);

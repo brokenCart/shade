@@ -26,11 +26,12 @@ function api(): Plugin {
 
   const boot = async (server: ViteDevServer) => {
     const load = (p: string) => server.ssrLoadModule(`/@fs${repo}src/${p}`) as Promise<Record<string, any>>;
-    const [game, rollover, seed, fake] = await Promise.all([
+    const [game, rollover, seed, fake, flair] = await Promise.all([
       load('server/core/game.ts'),
       load('server/core/rollover.ts'),
       load('server/core/seed.ts'),
       load('server/test/fakeRedis.ts'),
+      load('server/core/flair.ts'),
     ]);
     const { redis } = fake.createFakeRedis();
     const deps = { redis, now: () => new Date() };
@@ -65,7 +66,7 @@ function api(): Plugin {
     for (const [name, r, c] of guesses.slice(0, 3)) {
       await game.submitGuess(deps, { uid: `t2_${name}`, username: name, postId: posts.get(2) }, r - 4, c - 8);
     }
-    return { deps, mod: { ...game, ...rollover }, posts };
+    return { deps, mod: { ...game, ...rollover, ...flair }, posts };
   };
 
   const send = (res: ServerResponse, status: number, body: unknown) => {
@@ -120,7 +121,17 @@ function api(): Plugin {
             const days = await m.getHistory(deps, ctx);
             return send(res, 200, { type: 'history', days: days.map(({ postId: _, ...d }: any) => ({ ...d, url: `/game.html?day=${d.day}&as=${as}` })) });
           }
-          if (path === 'me') return send(res, 200, { type: 'me', ...(await m.getMe(deps, ctx)) });
+          if (path === 'me') {
+            const flair = { on: await m.flairOn((deps as any).redis, ctx.uid), text: await m.currentFlair(deps, ctx.uid) };
+            return send(res, 200, { type: 'me', ...(await m.getMe(deps, ctx)), flair });
+          }
+          if (path === 'flair') {
+            const ops = {
+              set: async (u: string, t: string) => console.log('[preview] would set flair', u, t),
+              remove: async (u: string) => console.log('[preview] would remove flair', u),
+            };
+            return send(res, 200, { type: 'flair', ...(await m.setFlairPref(deps, ctx, (await readBody(req)).on, ops)) });
+          }
           if (path === 'share') {
             const s = await m.prepareShare(deps, ctx);
             console.log('[preview] would reply to', s.pinnedCommentId, '\n' + s.text);

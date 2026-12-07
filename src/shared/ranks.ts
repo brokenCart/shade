@@ -25,3 +25,9 @@ export function crayonRank(points: number): CrayonRank {
     next: up ? { title: up.title, toGo: Math.max(1, Math.ceil(up.min - points)) } : null,
   };
 }
+
+/** The opt-in subreddit flair: "🔥12 · Colorist", or just the rank while there's no streak. */
+export function flairText(streak: number, monthPoints: number): string {
+  const title = crayonRank(monthPoints).title;
+  return streak > 0 ? `🔥${streak} · ${title}` : `🖍️ ${title}`;
+}

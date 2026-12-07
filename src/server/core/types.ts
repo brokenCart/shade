@@ -33,6 +33,12 @@ export type Deps = {
 };
 
 /** Reddit side effects needed by the rollover, injected so the rollover is testable. */
+/** Sets or clears a player's user flair in the current subreddit (as the app). */
+export type FlairOps = {
+  set: (username: string, text: string) => Promise<void>;
+  remove: (username: string) => Promise<void>;
+};
+
 export type RedditOps = {
   createDayPost: (input: { day: number; clue: string; dateISO: string }) => Promise<{ postId: string }>;
   createPinnedComment: (input: { postId: string; day: number }) => Promise<{ commentId: string }>;

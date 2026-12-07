@@ -138,7 +138,11 @@ export type MeResponse = {
   todayTop: LeaderRow[];
   todayRank: number | null;
   todayMe: LeaderRow | null;
+  /** Whether the player turned on their streak flair, and what it says now. */
+  flair: { on: boolean; text: string } | null;
 };
+
+export type FlairResponse = { type: 'flair'; on: boolean; text: string };
 
 export type ResultsResponse = {
   type: 'results';

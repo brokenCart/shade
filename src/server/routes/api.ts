@@ -4,6 +4,7 @@ import type {
   ClueResponse,
   CluesResponse,
   ErrorResponse,
+  FlairResponse,
   HistoryResponse,
   GuessResponse,
   MeResponse,
@@ -32,7 +33,8 @@ import {
   type Ctx,
 } from '../core/game';
 import { appReady, endDailyJourney, JOURNEY_HEADER, journeyStep, startJourney } from '../core/journeys';
-import { postUrl } from '../core/reddit';
+import { flairOps, postUrl } from '../core/reddit';
+import { currentFlair, flairOn, refreshFlair, setFlairPref } from '../core/flair';
 import type { Deps } from '../core/types';
 
 export const api = new Hono();
@@ -102,9 +104,11 @@ api.post('/peek', async (c) => {
 api.post('/guess', async (c) => {
   try {
     const { r, c: col, peeked } = await body<{ r: number; c: number; peeked: boolean }>(c);
-    const out = await submitGuess(deps, await ctx(), r, col, peeked === true);
+    const guessCtx = await ctx();
+    const out = await submitGuess(deps, guessCtx, r, col, peeked === true);
     if (out.firstTime) {
       await endDailyJourney(c.req.header(JOURNEY_HEADER), out.result.score, out.stats.streak);
+      await refreshFlair(deps, guessCtx, flairOps);
     }
     return c.json<GuessResponse>({
       type: 'guess',
@@ -160,7 +164,20 @@ api.get('/results/:n', async (c) => {
 
 api.get('/me', async (c) => {
   try {
-    return c.json<MeResponse>({ type: 'me', ...(await getMe(deps, await ctx())) });
+    const meCtx = await ctx();
+    const me = await getMe(deps, meCtx);
+    const flair = meCtx.uid ? { on: await flairOn(redis, meCtx.uid), text: await currentFlair(deps, meCtx.uid) } : null;
+    return c.json<MeResponse>({ type: 'me', ...me, flair });
+  } catch (e) {
+    return fail(c, e);
+  }
+});
+
+/** Explicit tap only: turns the player's own streak flair on or off. */
+api.post('/flair', async (c) => {
+  try {
+    const { on } = await body<{ on: boolean }>(c);
+    return c.json<FlairResponse>({ type: 'flair', ...(await setFlairPref(deps, await ctx(), on, flairOps)) });
   } catch (e) {
     return fail(c, e);
   }

@@ -1,5 +1,5 @@
 import { context, reddit } from '@devvit/web/server';
-import type { RedditOps } from './types';
+import type { FlairOps, RedditOps } from './types';
 
 export const redditOps: RedditOps = {
   async createDayPost({ day, clue, dateISO }) {
@@ -22,6 +22,20 @@ export const redditOps: RedditOps = {
     });
     await comment.distinguish(true); // distinguish + sticky
     return { commentId: comment.id };
+  },
+};
+
+/** User flair in the subreddit the app is running in, set as the app (a moderator of the subreddit). */
+export const flairOps: FlairOps = {
+  async set(username, text) {
+    const subredditName = context.subredditName;
+    if (!subredditName) throw new Error('no subreddit in context');
+    await reddit.setUserFlair({ subredditName, username, text });
+  },
+  async remove(username) {
+    const subredditName = context.subredditName;
+    if (!subredditName) throw new Error('no subreddit in context');
+    await reddit.removeUserFlair(subredditName, username);
   },
 };
 
