@@ -29,6 +29,9 @@ export type GuessResult = {
 
 export type PaletteSwatch = { day: number; hex: string };
 
+/** A Shade posted this season: its day number and the day of the month (UTC) it was posted. */
+export type SeasonDay = { day: number; date: number };
+
 export type MyProgress = {
   guess: GuessResult | null;
   peeked: boolean;
@@ -43,6 +46,8 @@ export type UserStats = {
   played: number;
   bullseyes: number;
   palette: PaletteSwatch[];
+  /** Every Shade posted so far this season, oldest first. */
+  seasonDays: SeasonDay[];
   season: string;
 };
 

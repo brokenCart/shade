@@ -21,7 +21,7 @@ import { K } from './keys';
 import { runRollover } from './rollover';
 import { loadSeedIntoRedis, parseSeedFile } from './seed';
 import type { Deps, RedditOps } from './types';
-import { displayStreak, nextStreak, parseUser } from './users';
+import { displayStreak, getSeasonDays, nextStreak, parseUser } from './users';
 
 const SEED = {
   days: [
@@ -281,5 +281,19 @@ describe('share', () => {
     expect(s.text).toBe('Shade #1 🎨 100/100 (1 clue) 🔥1  \n🎯🟫🟫🟫🟫🟫 "old swimming pool"');
     expect(s.text).not.toMatch(/F-14|5,13/);
     expect(await code(prepareShare(w.deps, w.user('a')))).toBe('already_shared');
+  });
+});
+
+describe('season calendar', () => {
+  it('lists only this month’s Shades, oldest first, including two on one date', async () => {
+    const { redis } = createFakeRedis();
+    const dates = ['2026-11-30', '2026-12-01', '2026-12-03', '2026-12-03'];
+    for (const [i, dateISO] of dates.entries()) await redis.hSet(K.day(i + 1), { dateISO });
+    expect(await getSeasonDays(redis, 4, '2026-12')).toEqual([
+      { day: 2, date: 1 },
+      { day: 3, date: 3 },
+      { day: 4, date: 3 },
+    ]);
+    expect(await getSeasonDays(redis, 4, '2027-01')).toEqual([]);
   });
 });

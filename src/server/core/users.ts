@@ -1,4 +1,4 @@
-import type { PaletteSwatch, UserStats } from '../../shared/api';
+import type { PaletteSwatch, SeasonDay, UserStats } from '../../shared/api';
 import { K } from './keys';
 import type { RedisLike, UserRecord } from './types';
 
@@ -64,8 +64,22 @@ export async function getPalette(redis: RedisLike, uid: string, season: string):
     .sort((a, b) => a.day - b.day);
 }
 
+/** How far back to look for this season's Shades (a month, plus room for extra mod rollovers). */
+const SEASON_LOOKBACK = 62;
+
+/** The Shades posted this season (by their `dateISO`), oldest first, with the day of the month each went up. */
+export async function getSeasonDays(redis: RedisLike, today: number, season: string): Promise<SeasonDay[]> {
+  const days = Array.from({ length: Math.min(today, SEASON_LOOKBACK) }, (_, i) => today - i);
+  const dates = await Promise.all(days.map((n) => redis.hGet(K.day(n), 'dateISO')));
+  return days
+    .map((day, i) => ({ day, dateISO: dates[i] ?? '' }))
+    .filter((x) => x.dateISO.slice(0, 7) === season)
+    .map((x) => ({ day: x.day, date: Number(x.dateISO.slice(8, 10)) }))
+    .reverse();
+}
+
 export async function getStats(redis: RedisLike, uid: string | null, today: number, season: string): Promise<UserStats> {
-  if (!uid) return { streak: 0, bestStreak: 0, played: 0, bullseyes: 0, palette: [], season };
+  if (!uid) return { streak: 0, bestStreak: 0, played: 0, bullseyes: 0, palette: [], seasonDays: [], season };
   const user = parseUser(await redis.hGetAll(K.user(uid)));
   return {
     streak: displayStreak(user, today),
@@ -73,6 +87,7 @@ export async function getStats(redis: RedisLike, uid: string | null, today: numb
     played: user.played,
     bullseyes: user.bullseyes,
     palette: await getPalette(redis, uid, season),
+    seasonDays: await getSeasonDays(redis, today, season),
     season,
   };
 }
