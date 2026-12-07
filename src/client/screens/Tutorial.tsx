@@ -108,9 +108,21 @@ export function Tutorial({ onDone }: { onDone: () => void }) {
       )}
 
       <Dots count={CARDS.length + 1} at={i} />
-      <button className="btn" disabled={practice && !pick} onClick={() => (practice ? onDone() : setI(i + 1))}>
-        {practice ? 'Play today’s Shade' : 'Next'}
-      </button>
+      <div className="row">
+        {i > 0 && (
+          <button className="btn quiet" onClick={() => setI(i - 1)}>
+            Back
+          </button>
+        )}
+        <button
+          className="btn"
+          style={{ flex: 1 }}
+          disabled={practice && !pick}
+          onClick={() => (practice ? onDone() : setI(i + 1))}
+        >
+          {practice ? 'Play today’s Shade' : 'Next'}
+        </button>
+      </div>
     </div>
   );
 }
