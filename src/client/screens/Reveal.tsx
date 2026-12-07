@@ -43,13 +43,15 @@ export function RevealScreen({ day, result, heat, clue1, clue2, stats, onContinu
     if (flown) return;
     const t1 = window.setTimeout(() => {
       const from = scoreRef.current?.getBoundingClientRect();
-      const to = paletteRef.current?.getBoundingClientRect();
+      // Land on the first empty paint pan (the slot this swatch will fill).
+      const to = paletteRef.current?.querySelector('.palette .empty')?.getBoundingClientRect();
       if (!from || !to) return setFlown(true);
-      const slot = palette.length;
-      const x = to.left + (slot % Math.floor(to.width / 26)) * 26;
       setFly({ left: from.left + from.width / 2 - 24, top: from.top, width: 48, height: 48, background: hex });
+      // Only move a swatch that is still flying: if the page was hidden, these frames can run after it was removed.
       requestAnimationFrame(() =>
-        requestAnimationFrame(() => setFly({ left: x, top: to.top, width: 22, height: 22, background: hex, borderRadius: 6 }))
+        requestAnimationFrame(() =>
+          setFly((f) => (f ? { left: to.left, top: to.top, width: to.width, height: to.height, background: hex, borderRadius: '50%' } : null))
+        )
       );
     }, 900);
     const t2 = window.setTimeout(() => {
