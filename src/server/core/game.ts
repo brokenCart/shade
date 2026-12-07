@@ -191,7 +191,17 @@ export async function heatmap(redis: RedisLike, day: number, final = false): Pro
 
 // ---------- state ----------
 
-function toGuessResult(g: StoredGuess, target: CellRef, archive: boolean): GuessResult {
+/** Percent of the day's other ranked players who scored below `score` (`uid` is left out of the count). */
+async function beatPercent(redis: RedisLike, day: number, score: number, uid: string | null): Promise<number | null> {
+  const total = await redis.zCard(K.scores(day));
+  const self = uid !== null && typeof (await redis.zScore(K.scores(day), uid)) === 'number' ? 1 : 0;
+  const others = total - self;
+  if (others < 1) return null;
+  const below = score > 0 ? (await redis.zRange(K.scores(day), 0, score - 1, { by: 'score' })).length : 0;
+  return Math.round((below / others) * 100);
+}
+
+async function toGuessResult(redis: RedisLike, day: number, uid: string, g: StoredGuess, target: CellRef): Promise<GuessResult> {
   return {
     r: g.r,
     c: g.c,
@@ -199,9 +209,10 @@ function toGuessResult(g: StoredGuess, target: CellRef, archive: boolean): Guess
     peeked: g.peek,
     bullseye: isBullseye(g, target),
     target,
-    collected: !archive && g.score >= PALETTE_THRESHOLD,
-    archive,
+    collected: g.score >= PALETTE_THRESHOLD,
+    archive: false,
     unranked: Boolean(g.unranked),
+    beat: g.unranked ? null : await beatPercent(redis, day, g.score, uid),
   };
 }
 
@@ -224,7 +235,7 @@ export async function getState(deps: Deps, ctx: Ctx): Promise<Omit<StateResponse
     const stored = parseJSON<StoredGuess>(g);
     const clue = clueId ? parseJSON<StoredClue>(await redis.hGet(K.clues(day), clueId)) : null;
     me = {
-      guess: stored ? toGuessResult(stored, guessTarget(rec), false) : null,
+      guess: stored ? await toGuessResult(redis, day, uid, stored, guessTarget(rec)) : null,
       peeked: peek === '1' || Boolean(stored?.peek),
       clue: clue?.text ?? null,
       voted: Boolean(votes),
@@ -315,6 +326,7 @@ export async function submitGuess(deps: Deps, ctx: Ctx, r: unknown, c: unknown, 
         collected: false,
         archive: true,
         unranked: false,
+        beat: await beatPercent(redis, day, score, null),
       },
       heatmap: await heatmap(redis, day, true),
       clue1,
@@ -352,7 +364,7 @@ export async function submitGuess(deps: Deps, ctx: Ctx, r: unknown, c: unknown, 
   }
 
   return {
-    result: toGuessResult(final, target, false),
+    result: await toGuessResult(redis, day, uid, final, target),
     heatmap: await heatmap(redis, day),
     clue1,
     clue2: clueInfo(rec, 2),

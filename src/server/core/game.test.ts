@@ -311,3 +311,16 @@ describe('season calendar', () => {
     expect(await getSeasonDays(redis, 4, '2027-01')).toEqual([]);
   });
 });
+
+describe('beat percent', () => {
+  it('compares a score with the other ranked players so far', async () => {
+    const w = await world();
+    const first = await submitGuess(w.deps, w.user('alice'), 5, 13); // bullseye
+    expect(first.result.beat).toBeNull(); // nobody to compare with yet
+    const far = await submitGuess(w.deps, w.user('bob'), 11, 29);
+    expect(far.result.beat).toBe(0);
+    const mid = await submitGuess(w.deps, w.user('carol'), 5, 15);
+    expect(mid.result.beat).toBe(50); // above bob, below alice
+    expect((await getState(w.deps, w.user('alice'))).me.guess?.beat).toBe(100);
+  });
+});

@@ -25,6 +25,8 @@ export type GuessResult = {
   archive: boolean;
   /** The player saw this color in yesterday's clue round, so the score stays off the leaderboard. */
   unranked: boolean;
+  /** Percent of the day's other ranked players who scored lower; null when unranked or nobody else has played. */
+  beat: number | null;
 };
 
 export type PaletteSwatch = { day: number; hex: string };

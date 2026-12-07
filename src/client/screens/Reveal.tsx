@@ -27,6 +27,14 @@ function verdictColor(score: number, bullseye: boolean): string {
   return 'var(--pink)';
 }
 
+/** "You beat 64% of players so far today", or null when there's nobody to compare with. */
+function beatLine(result: GuessResult): string | null {
+  const { beat, archive } = result;
+  if (beat === null || beat <= 0) return null;
+  if (archive) return beat >= 100 ? 'You’d have beaten every player that day.' : `You’d have beaten ${beat}% of that day’s players.`;
+  return beat >= 100 ? 'You beat every other player so far today.' : `You beat ${beat}% of players so far today.`;
+}
+
 function verdict(score: number, bullseye: boolean): string {
   if (bullseye) return 'Bullseye!';
   if (score >= 90) return 'Very close.';
@@ -108,6 +116,7 @@ export function RevealScreen({ day, result, heat, clue1, clue2, stats, onContinu
           </figure>
         </div>
       </div>
+      {beatLine(result) && <p className="beat-line">{beatLine(result)}</p>}
       {(result.peeked || result.archive || result.unranked) && (
         <div className="row" style={{ flexWrap: 'wrap', gap: 8 }}>
           {result.peeked && (

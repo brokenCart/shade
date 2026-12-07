@@ -224,6 +224,12 @@ input {
   box-shadow: 2px 2px 0 var(--shadow);
   white-space: nowrap;
 }
+.beat-line {
+  margin: 0;
+  font-weight: 700;
+  font-size: 16px;
+}
+
 .pill.streak {
   background: var(--orange);
   color: var(--dark-ink);
