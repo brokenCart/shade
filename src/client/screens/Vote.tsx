@@ -54,30 +54,16 @@ export function VoteScreen({ day, streak, target, onSubmit, onDone }: Props) {
   return (
     <div className="screen">
       <Header day={day} streak={streak} />
-      <div className="row" style={{ alignItems: 'flex-start' }}>
-        <div
-          style={{
-            width: 64,
-            height: 64,
-            flex: 'none',
-            borderRadius: '46% 54% 50% 50% / 52% 46% 54% 48%',
-            border: '2.5px solid var(--ink)',
-            boxShadow: '3px 3px 0 var(--shadow)',
-            background: cellAt(target.r, target.c).hex,
-          }}
-          role="img"
-          aria-label="The color being clued"
-        />
-        <div className="stack" style={{ gap: 4 }}>
-          <span className="tag">{empty ? 'Vote' : `Vote · pick up to ${MAX_VOTES}`}</span>
-          <span className="display" style={{ fontSize: 21, lineHeight: 1.15 }}>
-            {empty ? 'Nothing to vote on yet' : 'Which clue fits this color best?'}
-          </span>
-          <span className="muted" style={{ fontSize: 15 }}>
-            {empty ? 'Nobody else has written a clue for this color so far.' : 'The top clue can become tomorrow’s puzzle.'}
-          </span>
-        </div>
+      <div className="stack" style={{ gap: 4 }}>
+        <span className="tag">{empty ? 'Vote' : `Vote · pick up to ${MAX_VOTES}`}</span>
+        <span className="display" style={{ fontSize: 21, lineHeight: 1.15 }}>
+          {empty ? 'Nothing to vote on yet' : 'Which clue fits this color best?'}
+        </span>
+        <span className="muted" style={{ fontSize: 15 }}>
+          {empty ? 'Nobody else has written a clue for this color so far.' : 'The top clue can become tomorrow’s puzzle.'}
+        </span>
       </div>
+      <div className="swatch-big pop" style={{ background: cellAt(target.r, target.c).hex }} role="img" aria-label="The color being clued" />
 
       {loadError && <ErrorCard message={loadError} onRetry={() => void load()} />}
       {!choices && !loadError && (
