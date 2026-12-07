@@ -17,7 +17,7 @@ export const redditOps: RedditOps = {
   async createPinnedComment({ postId, day }) {
     const comment = await reddit.submitComment({
       id: postId as `t3_${string}`,
-      text: `Reply here with your Shade #${day} result 👇 Then tell us: what did the clue make you picture?`,
+      text: `Share your Shade #${day} result as a reply to this comment.`,
       runAs: 'APP',
     });
     await comment.distinguish(true); // distinguish + sticky

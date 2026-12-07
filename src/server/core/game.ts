@@ -91,7 +91,7 @@ export async function rateLimit(deps: Deps, uid: string): Promise<void> {
   const key = K.rate(uid, bucket);
   const n = await deps.redis.incrBy(key, 1);
   if (n === 1) await deps.redis.expire(key, 120);
-  if (n > RATE_LIMIT_PER_MINUTE) throw new GameError('rate', 'Slow down a little and try again.', 429);
+  if (n > RATE_LIMIT_PER_MINUTE) throw new GameError('rate', 'Too many requests. Try again in a minute.', 429);
 }
 
 // ---------- day lookup ----------
@@ -113,7 +113,7 @@ export async function resolveDay(redis: RedisLike, postId: string | null): Promi
   const mapped = postId ? Number(await redis.hGet(K.postDay, postId)) || 0 : 0;
   const day = mapped >= 1 && mapped <= current ? mapped : current;
   const rec = await getDay(redis, day);
-  if (rec.ready !== '1') throw new GameError('not_ready', 'Today’s Shade is still being mixed. Try again shortly.', 503);
+  if (rec.ready !== '1') throw new GameError('not_ready', 'Today’s Shade isn’t ready yet. Try again in a moment.', 503);
   return { day, current, mode: day === current ? 'live' : 'archive', rec };
 }
 

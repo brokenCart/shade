@@ -64,8 +64,8 @@ export const CLUE_ERROR_MESSAGES: Record<ClueErrorCode, string> = {
   too_many_words: `${CLUE_MAX_WORDS} words max.`,
   bad_chars: 'Letters, spaces and basic punctuation only.',
   link: 'No links or mentions.',
-  color_word: 'No color words — that’s the whole game 🙂',
-  profanity: 'Let’s keep it friendly.',
+  color_word: 'No color words.',
+  profanity: 'That word isn’t allowed.',
 };
 
 /** Collapse whitespace and normalize curly quotes. */

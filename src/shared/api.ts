@@ -59,7 +59,7 @@ export type StateResponse = {
   playCount: number;
   /** Target for today's clue round (live days only). */
   clueTarget: CellRef | null;
-  /** Present after the player guessed (live) — the guess-round heatmap. */
+  /** Present after the player guessed (live): the guess-round heatmap. */
   heatmap: Heatmap | null;
   /** Archive: winning clues written for this day's clue target, and its final heatmap. */
   archiveWinners: ClueInfo[] | null;

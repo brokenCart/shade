@@ -52,7 +52,7 @@ menu.post('/remove-clue', async (c) => {
 menu.post('/reload-seed', async (c) => {
   const { importBundledSeed } = await import('../core/seedFile');
   const n = await importBundledSeed(redis);
-  return c.json<UiResponse>({ showToast: n ? `Loaded ${n} seed days.` : 'Seed file has no usable days yet (still a placeholder?).' });
+  return c.json<UiResponse>({ showToast: n ? `Loaded ${n} seed days.` : 'The seed file has no usable days.' });
 });
 
 /** Moderator: today's funnel counts (Redis fallback for Journeys). */

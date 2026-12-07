@@ -20,7 +20,7 @@ forms.post('/rollover-submit', async (c) => {
           navigateTo: postUrl(result.postId),
         });
       case 'exists':
-        return c.json<UiResponse>({ showToast: `Shade #${result.day} already exists — nothing changed.` });
+        return c.json<UiResponse>({ showToast: `Shade #${result.day} already exists. Nothing changed.` });
       case 'busy':
         return c.json<UiResponse>({ showToast: `Shade #${result.day} is already being created.` });
       default:
@@ -28,7 +28,7 @@ forms.post('/rollover-submit', async (c) => {
     }
   } catch (error) {
     console.error('[rollover:menu]', error);
-    return c.json<UiResponse>({ showToast: 'Rollover failed — check the app logs.' });
+    return c.json<UiResponse>({ showToast: 'Rollover failed. Check the app logs.' });
   }
 });
 
