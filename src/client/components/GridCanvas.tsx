@@ -22,6 +22,9 @@ const SELECT_MS = 180;
 const RIPPLE_MS = 1100;
 const HEAT_DELAY_MS = 350;
 const HEAT_MS = 400;
+/** The dashed line from the player's pick to the target draws itself after the heatmap. */
+const LINE_DELAY_MS = 600;
+const LINE_MS = 450;
 // Replay after a refresh: the dots pop in left to right, then the pin drops. About half a second in all.
 const DOT_SWEEP_MS = 240;
 const DOT_POP_MS = 170;
@@ -163,6 +166,44 @@ export function GridCanvas({ selected = null, onSelect, onConfirm, target = null
             ctx.stroke();
           }
           ctx.globalAlpha = 1;
+        }
+      }
+
+      // How far off the pick was: a dashed line from it to the target. Hues wrap around the grid's
+      // left and right edges, so when going around is shorter, the line leaves one edge and comes back in the other.
+      if (me && tgt && (Math.abs(me.r - tgt.r) > 1 || Math.abs(me.c - tgt.c) > 1)) {
+        const t = still ? 1 : (now - anim.current.revealAt - LINE_DELAY_MS) / LINE_MS;
+        if (t < 1) animating = true;
+        const p = easeOut(Math.min(1, t));
+        if (p > 0) {
+          let dc = tgt.c - me.c;
+          if (dc > COLS / 2) dc -= COLS;
+          if (dc < -COLS / 2) dc += COLS;
+          const [mx, my] = center(me);
+          const dx = dc * cellW;
+          const dy = (tgt.r - me.r) * cellH;
+          // Stop at the target's outline instead of drawing over it.
+          const len = Math.hypot(dx, dy);
+          const stop = Math.max(0, 1 - (Math.max(cellW, cellH) * 0.75 + 4) / len) * p;
+          const segment = (x: number) => {
+            ctx.beginPath();
+            ctx.moveTo(x, my);
+            ctx.lineTo(x + dx * stop, my + dy * stop);
+            ctx.lineCap = 'round';
+            ctx.setLineDash([]);
+            ctx.lineWidth = 5;
+            ctx.strokeStyle = paper;
+            ctx.stroke();
+            ctx.setLineDash([6, 5]);
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = ink;
+            ctx.stroke();
+          };
+          segment(mx);
+          // The wrapped part, drawn from the copy of the pick one grid-width over.
+          if (mx + dx < 0) segment(mx + width);
+          if (mx + dx > width) segment(mx - width);
+          ctx.setLineDash([]);
         }
       }
 
