@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { CellRef } from '../../shared/api';
 import { cellAt } from '../../shared/grid';
-import { CLUE_MAX_CHARS, CLUE_MAX_WORDS, normalizeClue, validateClue } from '../../shared/rules';
+import { CLUE_MAX_CHARS, CLUE_MAX_WORDS, findColorWord, normalizeClue, validateClue } from '../../shared/rules';
 import { Header } from '../components/Bits';
 import { buzz } from '../lib/feel';
 
@@ -20,6 +20,9 @@ export function ClueScreen({ day, streak, target, existing, onSubmit, onSkip }: 
   const [serverError, setServerError] = useState<string | null>(null);
   const check = useMemo(() => validateClue(text), [text]);
   const showError = text.trim().length > 0 && !check.ok;
+  // Name the word that broke the rule, so it's obvious what to change.
+  const colorWord = !check.ok && check.code === 'color_word' ? findColorWord(normalizeClue(text)) : null;
+  const errorText = showError && !check.ok ? (colorWord ? `“${colorWord}” is a color word. Try describing a thing instead.` : check.message) : serverError;
   const hex = cellAt(target.r, target.c).hex;
 
   const submit = async () => {
@@ -41,7 +44,7 @@ export function ClueScreen({ day, streak, target, existing, onSubmit, onSkip }: 
       <Header day={day} streak={streak} />
       <div className="stack" style={{ gap: 4 }}>
         <span className="tag">Your turn · write a clue</span>
-        <h2 className="display" style={{ fontSize: 26, margin: 0 }}>
+        <h2 className="display" style={{ fontSize: 26, lineHeight: 1.15, margin: 0 }}>
           Describe this color without naming it
         </h2>
         <span className="muted" style={{ fontSize: 15 }}>
@@ -89,9 +92,9 @@ export function ClueScreen({ day, streak, target, existing, onSubmit, onSkip }: 
               }}
             />
           </label>
-          <div id="clue-help" className="spread" style={{ fontSize: 15, minHeight: 20 }} aria-live="polite">
-            <span>{showError && !check.ok ? check.message : serverError ?? ''}</span>
-            <span className="muted" style={{ fontVariantNumeric: 'tabular-nums' }}>
+          <div id="clue-help" className="spread" style={{ fontSize: 15, minHeight: 20, alignItems: 'flex-start' }} aria-live="polite">
+            <span className="field-error">{errorText ?? ''}</span>
+            <span className="muted" style={{ flex: 'none', fontVariantNumeric: 'tabular-nums' }}>
               {normalizeClue(text).length}/{CLUE_MAX_CHARS}
             </span>
           </div>
