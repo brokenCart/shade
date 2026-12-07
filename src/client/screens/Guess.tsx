@@ -1,10 +1,10 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { showLoginPrompt } from '@devvit/web/client';
 import type { ClueInfo } from '../../shared/api';
 import { cellAt, cellLabel, type Cell } from '../../shared/grid';
 import { ClueLine, ErrorCard, Header, Loupe } from '../components/Bits';
 import { GridCanvas } from '../components/GridCanvas';
-import { buzz } from '../lib/feel';
+import { buzz, reducedMotion } from '../lib/feel';
 
 type Props = {
   day: number;
@@ -27,6 +27,21 @@ export function GuessScreen(p: Props) {
   const [sel, setSel] = useState<Cell | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Showing clue #2 costs 30% of the score for good, so it takes a second tap.
+  const [confirmPeek, setConfirmPeek] = useState(false);
+  const lockRef = useRef<HTMLButtonElement>(null);
+
+  // On short screens the fine-tune swatches push Lock in below the fold: bring it into view after a pick.
+  useEffect(() => {
+    if (!sel) return;
+    lockRef.current?.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });
+  }, [sel]);
+
+  useEffect(() => {
+    if (!confirmPeek) return;
+    const t = window.setTimeout(() => setConfirmPeek(false), 4000);
+    return () => window.clearTimeout(t);
+  }, [confirmPeek]);
 
   const run = async (fn: () => Promise<void>) => {
     setBusy(true);
@@ -38,6 +53,13 @@ export function GuessScreen(p: Props) {
     } finally {
       setBusy(false);
     }
+  };
+
+  const canLock = p.loggedIn || p.archive;
+  const lock = () => {
+    if (!sel || busy || !canLock) return;
+    buzz([10, 30, 10]);
+    void run(() => p.onLock(sel));
   };
 
   return (
@@ -62,7 +84,7 @@ export function GuessScreen(p: Props) {
         </div>
       )}
 
-      <GridCanvas selected={sel} onSelect={setSel} label="Color grid. Tap the color you think the clue describes" />
+      <GridCanvas selected={sel} onSelect={setSel} onConfirm={lock} label="Color grid. Tap the color you think the clue describes" />
 
       <div className="spread" style={{ minHeight: 28 }}>
         {sel ? (
@@ -89,27 +111,32 @@ export function GuessScreen(p: Props) {
 
       {error && <ErrorCard message={error} />}
 
-      {!p.loggedIn && !p.archive ? (
+      {!canLock ? (
         <button className="btn" onClick={() => showLoginPrompt()}>
           Log in to play
         </button>
       ) : (
-        <button
-          className="btn"
-          disabled={!sel || busy}
-          onClick={() => {
-            if (!sel) return;
-            buzz([10, 30, 10]);
-            void run(() => p.onLock(sel));
-          }}
-        >
+        <button ref={lockRef} className="btn" disabled={!sel || busy} onClick={lock}>
           {busy ? 'Locking in…' : sel ? `Lock in ${cellLabel(sel.r, sel.c)}` : 'Lock in'}
         </button>
       )}
 
-      {p.hasClue2 && !p.clue2 && (p.loggedIn || p.archive) && (
-        <button className="btn quiet" disabled={busy} onClick={() => void run(p.onPeek)}>
-          Stuck? Show clue #2 (×0.7)
+      {p.hasClue2 && !p.clue2 && canLock && (
+        <button
+          className="btn quiet"
+          disabled={busy}
+          aria-live="polite"
+          onClick={() => {
+            if (!confirmPeek) {
+              buzz(6);
+              setConfirmPeek(true);
+              return;
+            }
+            setConfirmPeek(false);
+            void run(p.onPeek);
+          }}
+        >
+          {confirmPeek ? 'Tap again to show it. Your score will be ×0.7' : 'Stuck? Show clue #2 (×0.7)'}
         </button>
       )}
     </div>

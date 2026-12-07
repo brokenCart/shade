@@ -6,6 +6,8 @@ import { buzz, easeOut, easeOutBack, reducedMotion } from '../lib/feel';
 type Props = {
   selected?: Cell | null;
   onSelect?: (cell: Cell) => void;
+  /** Enter or Space on the focused grid (locks in the current pick). */
+  onConfirm?: () => void;
   /** Revealed target (animated ripple when it first appears). */
   target?: Cell | null;
   /** The player's own guess marker. */
@@ -32,7 +34,7 @@ function inkColors() {
   return { ink: read('--ink', '#2a2238'), paper: read('--card', '#fffdf7') };
 }
 
-export function GridCanvas({ selected = null, onSelect, target = null, mine = null, heat = null, replay = 0, label }: Props) {
+export function GridCanvas({ selected = null, onSelect, onConfirm, target = null, mine = null, heat = null, replay = 0, label }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [width, setWidth] = useState(0);
@@ -283,6 +285,11 @@ export function GridCanvas({ selected = null, onSelect, target = null, mine = nu
       ArrowLeft: [0, -1],
       ArrowRight: [0, 1],
     };
+    if ((e.key === 'Enter' || e.key === ' ') && selected) {
+      e.preventDefault();
+      onConfirm?.();
+      return;
+    }
     const m = moves[e.key];
     if (!m) return;
     e.preventDefault();
@@ -298,7 +305,7 @@ export function GridCanvas({ selected = null, onSelect, target = null, mine = nu
         className="grid-canvas"
         style={{ aspectRatio: width >= 480 ? '30 / 14.4' : '30 / 19.2', cursor: onSelect ? 'crosshair' : 'default' }}
         role={onSelect ? 'application' : 'img'}
-        aria-label={`${label}. ${described}${onSelect ? ' Use arrow keys to move.' : ''}`}
+        aria-label={`${label}. ${described}${onSelect ? ` Use arrow keys to move${onConfirm ? ' and Enter to lock in' : ''}.` : ''}`}
         tabIndex={onSelect ? 0 : -1}
         onPointerUp={onPointerUp}
         onKeyDown={onKeyDown}
