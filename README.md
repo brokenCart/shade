@@ -57,7 +57,7 @@ Empty entries are ignored. A day with no seed and no player clues shows the clue
 
 **Rollover** runs from the cron job (`0 0 * * *` UTC), the install trigger, or the mod menu:
 1. Picks the answer from yesterday's four clue colors: a seeded random pick among the colors that got player clues, or color 0 if none did.
-2. Ranks that color's clues by votes. Player clues rank above team clues, and earlier submissions win ties. Any gap is filled from the seed.
+2. Ranks that color's clues by votes, and the top two become clue #1 and #2. Team clues compete on votes too. On a tie, player clues beat team clues and earlier submissions win. Any gap is filled from the seed.
 3. Picks four new clue colors. Color 0 is the next day's seed target, and it also gets the seed's team clues for voting. The others are seeded random cells that weren't an answer in the last 60 days and are more than 2 cells from today's answer and from each other.
 4. Gives clue authors their points on the cluesmith board. When a player showed clue #2, the two authors split that guess's points 50/50. It also saves the final heatmap.
 5. Creates the `Shade #N` post and a distinguished, stickied app comment for score replies.

@@ -138,6 +138,35 @@ describe('runRollover', () => {
     expect(await getDay(t.redis, 2)).toMatchObject({ clue1: 'First idea', clue2: 'Second idea' });
   });
 
+  it('lets a team clue win when players vote it above their own clues', async () => {
+    await runRollover(t.deps, t.reddit, { source: 'install' });
+    const postId = t.posts[0] ?? null;
+    const [a = '', b = '', c = '', d = ''] = namesIn(0, 1, 4);
+    const as = (name: string) => ({ uid: `t2_${name}`, username: name, postId });
+    await submitClue(t.deps, as(a), 'First idea');
+    await submitClue(t.deps, as(b), 'Second idea');
+    const aId = await t.redis.hGet(K.userClue(1), `t2_${a}`);
+    await submitVote(t.deps, as(c), ['team3', aId]); // team3 = "Rubber duck", the seed's extra clue
+    await submitVote(t.deps, as(d), ['team3']);
+    await runRollover(t.deps, t.reddit, { source: 'menu', expectedDay: 2 });
+    expect(await getDay(t.redis, 2)).toMatchObject({
+      clue1: 'Rubber duck',
+      clue1AuthorUid: '',
+      clue2: 'First idea',
+      clue2AuthorUid: `t2_${a}`,
+    });
+  });
+
+  it('uses each clue text once when a player and the team wrote the same words', async () => {
+    await runRollover(t.deps, t.reddit, { source: 'install' });
+    const postId = t.posts[0] ?? null;
+    const [a = '', b = ''] = namesIn(0, 1, 2);
+    await submitClue(t.deps, { uid: `t2_${a}`, username: a, postId }, 'ripe banana!');
+    await submitVote(t.deps, { uid: `t2_${b}`, username: b, postId }, ['team1']); // team1 = "Ripe banana"
+    await runRollover(t.deps, t.reddit, { source: 'menu', expectedDay: 2 });
+    expect(await getDay(t.redis, 2)).toMatchObject({ clue1: 'Ripe banana', clue2: 'School bus' });
+  });
+
   it('falls back to the seed when there are fewer than two player clues', async () => {
     await runRollover(t.deps, t.reddit, { source: 'install' });
     const [a = ''] = namesIn(0, 1, 1);

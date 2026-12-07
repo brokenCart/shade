@@ -35,7 +35,10 @@ export async function chooseGroup(redis: RedisLike, day: number, groups: number)
   return withClues[Math.floor(rand() * withClues.length)] ?? 0;
 }
 
-/** Pick clue #1 and #2 for day N from day N−1's votes for one clue color, filling gaps from the seed. */
+/**
+ * Pick clue #1 and #2 for day N from day N−1's votes for one clue color, filling gaps from the seed.
+ * Team clues compete on votes like player clues; player clues win ties.
+ */
 export async function chooseClues(
   redis: RedisLike,
   day: number,
@@ -47,7 +50,8 @@ export async function chooseClues(
     for (const x of await rankClues(redis, day - 1)) {
       if (picked.length === 2) break;
       if (x.group !== group) continue;
-      if (x.clue.fromTeam) continue; // team clues come from the seed fallback below
+      // A player clue and a team clue with the same words are kept apart until here.
+      if (picked.some((p) => clueKey(p.text) === clueKey(x.clue.text))) continue;
       picked.push({
         text: x.clue.text,
         author: x.authors[0]?.name ?? x.clue.authorName,
