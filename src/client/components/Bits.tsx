@@ -5,6 +5,8 @@ import { buzz, easeOut, reducedMotion } from '../lib/feel';
 import { byline } from '../lib/clue';
 import { isMuted, setMuted, subscribeMuted } from '../lib/music';
 import { Wordmark } from './Brand';
+import { TIPS } from '../lib/tips';
+import { Term } from './Term';
 
 /** 5×5 magnified neighbourhood of the selection for precise picks on small screens. */
 export function Loupe({ center, onPick }: { center: Cell; onPick: (c: Cell) => void }) {
@@ -42,8 +44,10 @@ export function Header({ day, archive, streak }: { day: number; archive?: boolea
       </div>
       <div className="row">
         {streak !== undefined && streak > 0 && (
-          <span className="pill streak" aria-label={`${streak} day streak`}>
-            🔥 {streak}
+          <span className="pill streak">
+            <Term tip={TIPS.streak}>
+              <span aria-label={`${streak} day streak`}>🔥 {streak}</span>
+            </Term>
           </span>
         )}
         <MuteButton />

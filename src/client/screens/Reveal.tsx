@@ -4,6 +4,8 @@ import { cellAt, cellLabel, scoreGuess } from '../../shared/grid';
 import { ClueLine, CountUp, Header, HeatLegend, PaletteStrip } from '../components/Bits';
 import { byline } from '../lib/clue';
 import { GridCanvas } from '../components/GridCanvas';
+import { Term } from '../components/Term';
+import { TIPS } from '../lib/tips';
 import { buzz, reducedMotion } from '../lib/feel';
 
 type Props = {
@@ -92,10 +94,22 @@ export function RevealScreen({ day, result, heat, clue1, clue2, stats, onContinu
           </span>
         </div>
         <div className="stack" style={{ alignItems: 'flex-end', gap: 8 }}>
-          {result.bullseye && <span className="pill pop">🎯 Bullseye</span>}
-          {result.peeked && <span className="pill">2 clues ×0.7</span>}
+          {result.bullseye && (
+            <span className="pill pop">
+              <Term tip="You tapped the exact color.">🎯 Bullseye</Term>
+            </span>
+          )}
+          {result.peeked && (
+            <span className="pill">
+              <Term tip={TIPS.peek}>2 clues ×0.7</Term>
+            </span>
+          )}
           {result.archive && <span className="pill">Practice · unscored</span>}
-          {result.unranked && <span className="pill">Not ranked today</span>}
+          {result.unranked && (
+            <span className="pill">
+              <Term tip={TIPS.unranked}>Not ranked today</Term>
+            </span>
+          )}
         </div>
       </div>
 
@@ -123,9 +137,19 @@ export function RevealScreen({ day, result, heat, clue1, clue2, stats, onContinu
       {!result.archive && (
         <div className="card stack" ref={paletteRef}>
           <div className="spread">
-            <span className="tag">Season palette</span>
+            <span className="tag">
+              <Term tip={TIPS.palette}>Season palette</Term>
+            </span>
             <span className="muted" style={{ fontSize: 13 }}>
-              {result.collected ? 'Swatch collected' : 'Score 80+ to collect a swatch'}
+              {result.collected ? (
+                <>
+                  <Term tip={TIPS.swatch}>Swatch</Term> collected
+                </>
+              ) : (
+                <>
+                  Score 80+ to collect a <Term tip={TIPS.swatch}>swatch</Term>
+                </>
+              )}
             </span>
           </div>
           <PaletteStrip swatches={palette} slots={Math.max(7, palette.length + 1)} />

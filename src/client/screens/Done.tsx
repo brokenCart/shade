@@ -4,6 +4,8 @@ import type { ClueInfo, GuessResult, Heatmap, LeaderRow, MeResponse, ShareRespon
 import { shareLines } from '../../shared/share';
 import { ErrorCard, Header, HeatLegend, PaletteStrip } from '../components/Bits';
 import { GridCanvas } from '../components/GridCanvas';
+import { Term } from '../components/Term';
+import { TIPS } from '../lib/tips';
 import { get, post } from '../lib/api';
 import { buzz } from '../lib/feel';
 
@@ -38,10 +40,13 @@ function useCountdown(): string {
   return t;
 }
 
-function Board({ title, rows, unit }: { title: string; rows: LeaderRow[]; unit: string }) {
+function Board({ title, tip, rank, rows, unit }: { title: string; tip: string; rank: number | null; rows: LeaderRow[]; unit: string }) {
   return (
     <div className="stack" style={{ gap: 6, flex: '1 1 220px', minWidth: 0 }}>
-      <span className="tag">{title}</span>
+      <span className="tag">
+        <Term tip={tip}>{title}</Term>
+        {rank ? ` · you #${rank}` : ''}
+      </span>
       {rows.length === 0 ? (
         <span className="muted" style={{ fontSize: 14 }}>
           No scores yet.
@@ -162,15 +167,17 @@ export function DoneScreen(p: Props) {
             <span className="display" style={{ fontSize: 40, fontWeight: 700, lineHeight: 1, textShadow: '3px 3px 0 var(--orange)' }}>
               {p.stats.streak}
             </span>
-            <span style={{ fontWeight: 500 }}>day streak</span>
+            <span style={{ fontWeight: 500 }}>
+              <Term tip={TIPS.streak}>day streak</Term>
+            </span>
           </div>
           <span className="muted" style={{ fontSize: 13 }}>
-            best {p.stats.bestStreak} · {p.stats.bullseyes} 🎯
+            <Term tip={TIPS.best}>best {p.stats.bestStreak}</Term> · <Term tip={TIPS.bullseye}>{p.stats.bullseyes} 🎯</Term>
           </span>
         </div>
         <PaletteStrip swatches={p.stats.palette} slots={daysInSeason} />
         <span className="muted" style={{ fontSize: 13 }}>
-          {p.stats.palette.length} of {daysInSeason} swatches this season
+          {p.stats.palette.length} of {daysInSeason} <Term tip={TIPS.swatch}>swatches</Term> this season
         </span>
       </div>
 
@@ -223,8 +230,8 @@ export function DoneScreen(p: Props) {
 
       {me && (
         <div className="card row" style={{ alignItems: 'flex-start', flexWrap: 'wrap', gap: 16 }}>
-          <Board title={`Top guessers${me.seasonRank ? ` · you #${me.seasonRank}` : ''}`} rows={me.seasonTop} unit="pts" />
-          <Board title={`Top clue writers${me.cluesmithRank ? ` · you #${me.cluesmithRank}` : ''}`} rows={me.cluesmithTop} unit="pts" />
+          <Board title="Top guessers" tip={TIPS.topGuessers} rank={me.seasonRank} rows={me.seasonTop} unit="pts" />
+          <Board title="Top clue writers" tip={TIPS.topClueWriters} rank={me.cluesmithRank} rows={me.cluesmithTop} unit="pts" />
         </div>
       )}
 

@@ -457,6 +457,53 @@ input:focus-visible {
   box-shadow: 1px 1px 0 var(--shadow);
 }
 
+/* ---------- Game words with an explanation ---------- */
+.term {
+  position: relative;
+  display: inline-block;
+  text-decoration: underline dotted;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  cursor: help;
+  border-radius: 4px;
+}
+.term:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+.term-tip {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 10px);
+  left: 50%;
+  width: max-content;
+  max-width: min(240px, calc(100vw - 16px));
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 2.5px solid var(--ink);
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 3px 3px 0 var(--shadow);
+  font: 500 14px/1.35 var(--font);
+  text-align: left;
+  text-transform: none;
+  letter-spacing: normal;
+  white-space: normal;
+  text-decoration: none;
+  cursor: auto;
+  animation: tip-in 140ms var(--ease);
+}
+/* The streak pill is tilted; keep its tip level. */
+.pill.streak .term-tip {
+  rotate: 4deg;
+}
+@keyframes tip-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
 /* ---------- Music toggle ---------- */
 .mute {
   appearance: none;
