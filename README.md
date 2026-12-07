@@ -116,6 +116,6 @@ Only strings, hashes, sorted sets and counters are used.
 - [x] Journeys wired, plus the Redis funnel fallback.
 - [x] Client JS + CSS is about 87 KB gzipped.
 - [ ] Hand-write `seed/days.json`.
-- [ ] `npm run dev` in a private test subreddit: check install → Shade #1, mod rollover → #2, and share.
+- [x] Playtested in r/shade_daily_dev: install → Shade #1 with pinned comment, mod rollover → #2 (repeat is a no-op), share replies to the pinned comment.
 - [ ] Measure load-to-interactive on a real phone.
 - [ ] Devpost: app listing link, public demo post link, a 1–2 minute video, screenshots.
