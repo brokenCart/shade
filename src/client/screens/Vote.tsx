@@ -118,7 +118,7 @@ export function VoteScreen({ day, streak, target, onSubmit, onDone }: Props) {
         </button>
       )}
       <button className="btn quiet" onClick={onDone}>
-        {empty ? 'See today’s results' : 'Skip voting'}
+        Back to home
       </button>
     </div>
   );
