@@ -144,6 +144,15 @@ export function cellLabel(r: number, c: number): string {
   return `${String.fromCharCode(65 + r)}-${c + 1}`;
 }
 
+/** Inverse of cellLabel: "F-14" → { r: 5, c: 13 }. */
+export function parseCellLabel(label: string): Cell | null {
+  const m = /^\s*([A-La-l])\s*-?\s*(\d{1,2})\s*$/.exec(label);
+  if (!m || !m[1] || !m[2]) return null;
+  const r = m[1].toUpperCase().charCodeAt(0) - 65;
+  const c = Number(m[2]) - 1;
+  return isValidCell(r, c) ? { r, c } : null;
+}
+
 export function cellKey(r: number, c: number): string {
   return `${r},${c}`;
 }

@@ -1,0 +1,201 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { createFakeRedis } from '../test/fakeRedis';
+import {
+  GameError,
+  getState,
+  getVoteChoices,
+  peek,
+  prepareShare,
+  submitClue,
+  submitGuess,
+  submitVote,
+  type Ctx,
+} from './game';
+import { K } from './keys';
+import { runRollover } from './rollover';
+import { loadSeedIntoRedis, parseSeedFile } from './seed';
+import type { Deps, RedditOps } from './types';
+import { displayStreak, nextStreak, parseUser } from './users';
+
+const SEED = {
+  days: [
+    { day: 1, target: 'F-14', clue1: 'Old swimming pool', clue2: 'Hospital scrubs', testGuesses: ['F-13'] },
+    { day: 2, target: 'C-5', clue1: 'Ripe banana', clue2: 'School bus' },
+  ],
+};
+
+async function world() {
+  const fake = createFakeRedis();
+  let now = new Date('2026-12-08T09:00:00Z');
+  const deps: Deps = { redis: fake.redis, now: () => now };
+  let n = 0;
+  const reddit: RedditOps = {
+    createDayPost: async ({ day }) => ({ postId: `t3_d${day}_${n++}` }),
+    createPinnedComment: async ({ postId }) => ({ commentId: `t1_${postId}` }),
+  };
+  await loadSeedIntoRedis(fake.redis, parseSeedFile(SEED));
+  await runRollover(deps, reddit, { source: 'install' });
+  const post1 = (await fake.redis.hGet(K.day(1), 'postId')) ?? null;
+  const user = (name: string, postId = post1): Ctx => ({ uid: `t2_${name}`, username: name, postId });
+  const nextDay = async () => {
+    const cur = Number(await fake.redis.get(K.dayCurrent));
+    await runRollover(deps, reddit, { source: 'menu', expectedDay: cur + 1 });
+    return (await fake.redis.hGet(K.day(cur + 1), 'postId')) ?? null;
+  };
+  return { ...fake, deps, user, post1, nextDay, setNow: (iso: string) => (now = new Date(iso)) };
+}
+
+const code = async (p: Promise<unknown>) => {
+  try {
+    await p;
+    return 'ok';
+  } catch (e) {
+    return e instanceof GameError ? e.code : String(e);
+  }
+};
+
+describe('streak math', () => {
+  const u = (streak: number, lastPlayedDay: number) => ({ ...parseUser({}), streak, lastPlayedDay });
+  it('increments on consecutive days', () => expect(nextStreak(u(3, 9), 10)).toBe(4));
+  it('resets after a skipped day', () => expect(nextStreak(u(3, 8), 10)).toBe(1));
+  it('starts at 1', () => expect(nextStreak(u(0, 0), 1)).toBe(1));
+  it('does not change on the same day', () => expect(nextStreak(u(3, 10), 10)).toBe(3));
+  it('displays 0 once a day is missed', () => {
+    expect(displayStreak(u(5, 9), 10)).toBe(5);
+    expect(displayStreak(u(5, 8), 10)).toBe(0);
+  });
+});
+
+describe('hidden target', () => {
+  it('never appears in state before the guess', async () => {
+    const w = await world();
+    const state = await getState(w.deps, w.user('alice'));
+    const json = JSON.stringify(state);
+    expect(state.me.guess).toBeNull();
+    expect(state.clue2).toBeNull();
+    expect(state.heatmap).toBeNull();
+    expect(json).not.toMatch(/guessR|guessC|"target"/);
+  });
+
+  it('appears after the guess, with clue #2 and the heatmap', async () => {
+    const w = await world();
+    await submitGuess(w.deps, w.user('alice'), 5, 12);
+    const state = await getState(w.deps, w.user('alice'));
+    expect(state.me.guess?.target).toEqual({ r: 5, c: 13 });
+    expect(state.clue2?.text).toBe('Hospital scrubs');
+    expect(state.heatmap?.total).toBe(1);
+    expect(state.heatmap?.testLayer).toEqual(['5,12']); // labeled seed layer while < 5 real guesses
+  });
+});
+
+describe('guess', () => {
+  let w: Awaited<ReturnType<typeof world>>;
+  beforeEach(async () => {
+    w = await world();
+  });
+
+  it('scores a bullseye and collects the swatch', async () => {
+    const out = await submitGuess(w.deps, w.user('alice'), 5, 13);
+    expect(out.result).toMatchObject({ score: 100, bullseye: true, collected: true });
+    expect(out.stats.palette).toHaveLength(1);
+    expect(out.stats.streak).toBe(1);
+  });
+
+  it('allows one guess per user per day', async () => {
+    await submitGuess(w.deps, w.user('alice'), 5, 13);
+    const again = await submitGuess(w.deps, w.user('alice'), 0, 0);
+    expect(again.firstTime).toBe(false);
+    expect(again.result.score).toBe(100);
+    expect(await w.redis.hGetAll(K.heat(1))).toEqual({ '5,13': '1' });
+  });
+
+  it('applies the peek penalty recorded on the server', async () => {
+    const clue2 = await peek(w.deps, w.user('bob'));
+    expect(clue2.text).toBe('Hospital scrubs');
+    const out = await submitGuess(w.deps, w.user('bob'), 5, 13);
+    expect(out.result).toMatchObject({ score: 70, peeked: true });
+  });
+
+  it('rejects bad cells and anonymous players', async () => {
+    expect(await code(submitGuess(w.deps, w.user('alice'), 12, 0))).toBe('bad_cell');
+    expect(await code(submitGuess(w.deps, w.user('alice'), '1', 0))).toBe('bad_cell');
+    expect(await code(submitGuess(w.deps, { uid: null, username: null, postId: w.post1 }, 1, 1))).toBe('login');
+  });
+
+  it('archive plays are unscored and do not touch streaks', async () => {
+    await w.nextDay();
+    const out = await submitGuess(w.deps, w.user('carol'), 5, 13); // carol opens the old post
+    expect(out.result.archive).toBe(true);
+    expect(out.stats.streak).toBe(0);
+    expect(await w.redis.hLen(K.guesses(1))).toBe(0);
+    expect(await w.redis.hGetAll(K.user('t2_carol'))).toEqual({});
+  });
+
+  it('builds streaks across consecutive days and resets after a gap', async () => {
+    await submitGuess(w.deps, w.user('dan'), 5, 13);
+    const p2 = await w.nextDay();
+    expect((await submitGuess(w.deps, w.user('dan', p2), 2, 4)).stats.streak).toBe(2);
+    await w.nextDay();
+    const p4 = await w.nextDay();
+    expect((await submitGuess(w.deps, w.user('dan', p4), 0, 0)).stats.streak).toBe(1);
+  });
+});
+
+describe('clues and votes', () => {
+  let w: Awaited<ReturnType<typeof world>>;
+  beforeEach(async () => {
+    w = await world();
+  });
+
+  it('enforces the clue rules and one clue per user', async () => {
+    expect(await code(submitClue(w.deps, w.user('a'), 'Bright blue sky'))).toBe('clue_color_word');
+    expect(await code(submitClue(w.deps, w.user('a'), 'Banana split'))).toBe('ok');
+    expect(await code(submitClue(w.deps, w.user('a'), 'Another one'))).toBe('already_clued');
+  });
+
+  it('pads voting with labeled team clues when fewer than 3 real clues exist, excluding your own', async () => {
+    await submitClue(w.deps, w.user('a'), 'Banana split');
+    const { choices } = await getVoteChoices(w.deps, w.user('a'));
+    expect(choices.map((c) => c.text).sort()).toEqual(['Ripe banana', 'School bus']);
+    expect(choices.every((c) => c.fromTeam)).toBe(true);
+  });
+
+  it('drops team clues once 3 real clues exist and caps choices at 6', async () => {
+    for (const name of 'abcdefgh') await submitClue(w.deps, w.user(name), `Idea ${name}`);
+    const { choices } = await getVoteChoices(w.deps, w.user('a'));
+    expect(choices).toHaveLength(6);
+    expect(choices.some((c) => c.fromTeam || c.text === 'Idea a')).toBe(false);
+  });
+
+  it('enforces one ballot of up to 2 votes, never for your own clue', async () => {
+    await submitClue(w.deps, w.user('a'), 'Banana split');
+    await submitClue(w.deps, w.user('b'), 'Taxi roof');
+    const aId = (await w.redis.hGet(K.userClue(1), 't2_a')) ?? '';
+    const bId = (await w.redis.hGet(K.userClue(1), 't2_b')) ?? '';
+    expect(await code(submitVote(w.deps, w.user('a'), [aId]))).toBe('own_clue');
+    expect(await code(submitVote(w.deps, w.user('a'), [bId, 'team1', 'team2']))).toBe('bad_vote');
+    expect(await code(submitVote(w.deps, w.user('a'), ['nope']))).toBe('bad_vote');
+    expect(await code(submitVote(w.deps, w.user('a'), [bId, 'team1']))).toBe('ok');
+    expect(await code(submitVote(w.deps, w.user('a'), [bId]))).toBe('already_voted');
+    expect(await w.redis.zScore(K.clueVotes(1), bId)).toBe(1);
+  });
+
+  it('closes the clue round on archive days', async () => {
+    await w.nextDay();
+    expect(await code(submitClue(w.deps, w.user('a'), 'Banana split'))).toBe('closed');
+    expect((await getVoteChoices(w.deps, w.user('a'))).closed).toBe(true);
+  });
+});
+
+describe('share', () => {
+  it('requires a guess, posts once, and never includes coordinates', async () => {
+    const w = await world();
+    expect(await code(prepareShare(w.deps, w.user('a')))).toBe('no_guess');
+    await submitGuess(w.deps, w.user('a'), 5, 13);
+    const s = await prepareShare(w.deps, w.user('a'));
+    expect(s.pinnedCommentId).toBe(`t1_${w.post1}`);
+    expect(s.text).toBe('Shade #1 🎨 100/100 (1 clue) 🔥1  \n🎯🟫🟫🟫🟫🟫 "old swimming pool"');
+    expect(s.text).not.toMatch(/F-14|5,13/);
+    expect(await code(prepareShare(w.deps, w.user('a')))).toBe('already_shared');
+  });
+});
