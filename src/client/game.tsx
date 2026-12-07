@@ -16,6 +16,7 @@ import type {
 } from '../shared/api';
 import type { Cell } from '../shared/grid';
 import { ErrorCard, Header } from './components/Bits';
+import { Crayons } from './components/Brand';
 import { appReady, post, get, startJourney } from './lib/api';
 import { store } from './lib/feel';
 import { ClueScreen } from './screens/Clue';
@@ -33,10 +34,11 @@ const TUTORIAL_KEY = 'shade.tutorialDone.v1';
 function Loading() {
   return (
     <div className="screen" aria-busy="true" aria-label="Loading Shade">
+      <Crayons />
       <div className="skeleton" style={{ height: 28, width: 120 }} />
       <div className="skeleton" style={{ height: 46, width: '80%' }} />
       <div className="skeleton" style={{ width: '100%', aspectRatio: '30 / 19.2' }} />
-      <div className="skeleton" style={{ height: 48, borderRadius: 999 }} />
+      <div className="skeleton" style={{ height: 54 }} />
     </div>
   );
 }

@@ -49,8 +49,8 @@ function Board({ title, rows, unit }: { title: string; rows: LeaderRow[]; unit: 
       ) : (
         <ol className="stack" style={{ margin: 0, padding: 0, gap: 4, listStyle: 'none', fontSize: 14 }}>
           {rows.slice(0, 5).map((r, i) => (
-            <li key={i} style={{ display: 'flex', gap: 8, alignItems: 'baseline', minWidth: 0 }}>
-              <span className="muted" style={{ flex: 'none', width: '1.4em', fontVariantNumeric: 'tabular-nums' }}>
+            <li key={i} style={{ display: 'flex', gap: 8, alignItems: 'center', minWidth: 0 }}>
+              <span className="board-rank" data-rank={i + 1}>
                 {i + 1}
               </span>
               <span style={{ flex: '1 1 auto', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -129,10 +129,10 @@ export function DoneScreen(p: Props) {
             <span style={{ fontSize: 30 }} aria-hidden>
               🔥
             </span>
-            <span className="display" style={{ fontSize: 30, fontWeight: 700 }}>
+            <span className="display" style={{ fontSize: 40, fontWeight: 700, lineHeight: 1, textShadow: '3px 3px 0 var(--orange)' }}>
               {p.stats.streak}
             </span>
-            <span className="muted">day streak</span>
+            <span style={{ fontWeight: 500 }}>day streak</span>
           </div>
           <span className="muted" style={{ fontSize: 13 }}>
             best {p.stats.bestStreak} · {p.stats.bullseyes} 🎯
@@ -154,7 +154,7 @@ export function DoneScreen(p: Props) {
               </button>
             )}
             {!p.voted && (
-              <button className="btn ghost" onClick={p.onVote}>
+              <button className="btn blue" onClick={p.onVote}>
                 Vote on clues
               </button>
             )}
@@ -175,14 +175,14 @@ export function DoneScreen(p: Props) {
 
       <div className="card stack">
         <span className="tag">Share result</span>
-        <pre className="display" style={{ margin: 0, fontSize: 15, whiteSpace: 'pre-wrap' }}>
+        <pre style={{ margin: 0, padding: '10px 12px', fontSize: 15, whiteSpace: 'pre-wrap', fontFamily: 'var(--font)', background: 'var(--soft)', borderRadius: 12 }}>
           {preview.join('\n')}
         </pre>
         <span className="muted" style={{ fontSize: 13 }}>
           Posts this as your reply to the pinned results comment. It doesn’t show the answer.
         </span>
         {shareError && <span style={{ fontSize: 14 }}>{shareError}</span>}
-        <button className="btn ghost" disabled={p.shared || sharing} onClick={(e) => void share(e)}>
+        <button className="btn pink" disabled={p.shared || sharing} onClick={(e) => void share(e)}>
           {p.shared ? 'Shared ✓' : sharing ? 'Sharing…' : 'Share result'}
         </button>
       </div>

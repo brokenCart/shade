@@ -61,7 +61,7 @@ export function GuessScreen(p: Props) {
         {sel ? (
           <span className="row" aria-live="polite">
             <span
-              style={{ width: 22, height: 22, borderRadius: 6, background: cellAt(sel.r, sel.c).hex, display: 'inline-block' }}
+              style={{ width: 24, height: 24, borderRadius: '50%', border: '2px solid var(--ink)', background: cellAt(sel.r, sel.c).hex, display: 'inline-block' }}
             />
             <strong style={{ fontVariantNumeric: 'tabular-nums' }}>{cellLabel(sel.r, sel.c)}</strong>
             <span className="muted" style={{ fontSize: 14 }}>

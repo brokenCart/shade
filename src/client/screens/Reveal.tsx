@@ -17,6 +17,13 @@ type Props = {
   footer?: ReactNode;
 };
 
+function verdictColor(score: number, bullseye: boolean): string {
+  if (bullseye || score >= 90) return 'var(--yellow)';
+  if (score >= 80) return 'var(--green)';
+  if (score >= 60) return 'var(--blue)';
+  return 'var(--pink)';
+}
+
 function verdict(score: number, bullseye: boolean): string {
   if (bullseye) return 'Bullseye!';
   if (score >= 90) return 'Very close.';
@@ -72,13 +79,18 @@ export function RevealScreen({ day, result, heat, clue1, clue2, stats, onContinu
         <div ref={scoreRef}>
           <div className="row" style={{ alignItems: 'baseline', gap: 6 }}>
             <CountUp to={result.score} className="score-big" />
-            <span className="muted" style={{ fontWeight: 600 }}>
+            <span className="muted" style={{ fontWeight: 600, fontSize: 18 }}>
               /100
             </span>
           </div>
-          <div style={{ fontWeight: 600 }}>{verdict(scoreGuess(result, result.target), result.bullseye)}</div>
+          <span
+            className="sticker pop"
+            style={{ marginTop: 10, background: verdictColor(scoreGuess(result, result.target), result.bullseye), animationDelay: '500ms' }}
+          >
+            {verdict(scoreGuess(result, result.target), result.bullseye)}
+          </span>
         </div>
-        <div className="stack" style={{ alignItems: 'flex-end', gap: 6 }}>
+        <div className="stack" style={{ alignItems: 'flex-end', gap: 8 }}>
           {result.bullseye && <span className="pill pop">🎯 Bullseye</span>}
           {result.peeked && <span className="pill">2 clues ×0.7</span>}
           {result.archive && <span className="pill">Practice · unscored</span>}
@@ -88,7 +100,7 @@ export function RevealScreen({ day, result, heat, clue1, clue2, stats, onContinu
       <GridCanvas target={result.target} mine={{ r: result.r, c: result.c }} heat={heat} label="Reveal: target, your pick and everyone's guesses" />
       <div className="spread" style={{ fontSize: 14 }}>
         <span className="row">
-          <span style={{ width: 18, height: 18, borderRadius: 5, background: hex, display: 'inline-block' }} />
+          <span style={{ width: 20, height: 20, borderRadius: '50%', border: '2px solid var(--ink)', background: hex, display: 'inline-block' }} />
           Target <strong>{cellLabel(result.target.r, result.target.c)}</strong>
         </span>
         <span className="muted">

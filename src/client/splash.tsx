@@ -4,6 +4,7 @@ import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { context, requestExpandedMode } from '@devvit/web/client';
 import type { SplashResponse } from '../shared/api';
+import { Crayons, Wordmark } from './components/Brand';
 
 type PostData = { day?: number; clue?: string };
 
@@ -32,42 +33,21 @@ export const Splash = () => {
   const archive = info?.mode === 'archive';
 
   return (
-    <div
-      className="flex flex-col items-center justify-center h-full gap-4 px-6 text-center"
-      style={{ background: 'var(--bg)' }}
-    >
-      <div
-        aria-hidden
-        style={{
-          width: 'min(260px, 70%)',
-          height: 10,
-          borderRadius: 999,
-          background:
-            'linear-gradient(90deg, oklch(0.7 0.15 0), oklch(0.75 0.15 60), oklch(0.85 0.16 100), oklch(0.72 0.17 150), oklch(0.7 0.12 210), oklch(0.6 0.15 265), oklch(0.62 0.17 320), oklch(0.7 0.15 360))',
-        }}
-      />
-      <div className="row" style={{ justifyContent: 'center' }}>
-        <span className="wordmark" style={{ fontSize: 30 }}>
-          Shade
-        </span>
-        {day ? (
-          <span className="muted" style={{ fontSize: 20, fontWeight: 600 }}>
-            #{day}
-          </span>
-        ) : null}
+    <div className="flex flex-col items-center justify-center h-full gap-3 px-5 text-center" style={{ overflow: 'hidden' }}>
+      <Crayons />
+      <div className="row" style={{ justifyContent: 'center', gap: 12 }}>
+        <Wordmark size={40} />
+        {day ? <span className="daybadge">#{day}</span> : null}
         {archive && <span className="pill">Archive</span>}
       </div>
-      <p className="clue-big" style={{ fontSize: 'clamp(26px, 7vw, 40px)', minHeight: '1.1em' }}>
-        {clue ? `“${clue}”` : ' '}
+      <p className="clue-big" style={{ fontSize: 'clamp(26px, 7.5vw, 40px)', minHeight: '1.15em', maxWidth: 520 }}>
+        {clue ? <span className="hl">“{clue}”</span> : ' '}
       </p>
-      <p className="muted" style={{ margin: 0, minHeight: '1.3em', fontSize: 14 }}>
-        {info ? (archive ? 'Practice an old day' : `${info.playCount} ${info.playCount === 1 ? 'player' : 'players'} so far`) : ' '}
-      </p>
-      <button className="btn" style={{ minWidth: 180 }} onClick={(e) => requestExpandedMode(e.nativeEvent, 'game')}>
+      <button className="btn" style={{ minWidth: 200, fontSize: 20 }} onClick={(e) => requestExpandedMode(e.nativeEvent, 'game')}>
         {archive ? 'Practice' : 'Play'}
       </button>
-      <p className="muted" style={{ margin: 0, fontSize: 12 }}>
-        Find the secret color from one clue
+      <p className="muted" style={{ margin: 0, minHeight: '1.3em', fontSize: 14 }}>
+        {info ? (archive ? 'Practice an old day' : `${info.playCount} ${info.playCount === 1 ? 'player' : 'players'} so far · find the color from one clue`) : ' '}
       </p>
     </div>
   );

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { cellAt, scoreGuess, type Cell } from '../../shared/grid';
 import { Dots } from '../components/Bits';
+import { Crayons, Wordmark } from '../components/Brand';
 import { buzz } from '../lib/feel';
 
 const MINI_ROW0 = 0;
@@ -31,20 +32,19 @@ export function Tutorial({ onDone }: { onDone: () => void }) {
   return (
     <div className="screen" style={{ justifyContent: 'center' }}>
       <div className="spread">
-        <span className="wordmark" style={{ fontSize: 22 }}>
-          How to play
-        </span>
+        <Wordmark />
         <button className="btn quiet" onClick={onDone}>
           Skip
         </button>
       </div>
+      <Crayons />
 
       {!practice ? (
         <div key={i} className="card stack pop" style={{ minHeight: 170 }}>
           <span className="tag">
             {i + 1} / {CARDS.length}
           </span>
-          <h2 className="display" style={{ fontSize: 28, margin: 0 }}>
+          <h2 className="display" style={{ fontSize: 30, lineHeight: 1.1, margin: 0 }}>
             {CARDS[i]?.title}
           </h2>
           <p style={{ margin: 0, lineHeight: 1.45 }}>{CARDS[i]?.body}</p>
@@ -52,13 +52,14 @@ export function Tutorial({ onDone }: { onDone: () => void }) {
       ) : (
         <div className="card stack pop">
           <span className="tag">Try it</span>
-          <p className="clue-big" style={{ fontSize: 32 }}>
-            “Ripe banana”
+          <p className="clue-big" style={{ fontSize: 34 }}>
+            <span className="hl">“Ripe banana”</span>
           </p>
           <div
             role="group"
             aria-label="Practice grid"
-            style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 4, width: 'min(100%, 280px)', margin: '0 auto' }}
+            className="mini"
+            style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 6, width: 'min(100%, 280px)', margin: '0 auto' }}
           >
             {Array.from({ length: 25 }, (_, k) => {
               const cell = { r: MINI_ROW0 + Math.floor(k / 5), c: MINI_COL0 + (k % 5) };
@@ -76,13 +77,14 @@ export function Tutorial({ onDone }: { onDone: () => void }) {
                   }}
                   style={{
                     aspectRatio: '1',
-                    border: 0,
-                    borderRadius: 8,
+                    borderRadius: 12,
                     background: cellAt(cell.r, cell.c).hex,
-                    boxShadow: on || isTarget ? '0 0 0 2px var(--card), 0 0 0 4.5px var(--ink)' : 'none',
+                    border: on || isTarget ? '2.5px solid var(--ink)' : '2.5px solid transparent',
+                    boxShadow: on || isTarget ? '3px 3px 0 var(--shadow)' : 'none',
                     cursor: pick ? 'default' : 'pointer',
-                    transition: 'transform 150ms',
-                    transform: isTarget ? 'scale(1.08)' : 'none',
+                    transition: 'transform 220ms var(--spring)',
+                    transform: isTarget ? 'scale(1.14) rotate(-4deg)' : on ? 'scale(1.06)' : 'none',
+                    fontSize: 20,
                   }}
                 >
                   {isTarget ? '🎯' : ''}

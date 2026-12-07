@@ -54,7 +54,15 @@ export function VoteScreen({ day, streak, target, onSubmit, onDone }: Props) {
       <Header day={day} streak={streak} />
       <div className="row" style={{ alignItems: 'flex-start' }}>
         <div
-          style={{ width: 56, height: 56, flex: 'none', borderRadius: 12, background: cellAt(target.r, target.c).hex }}
+          style={{
+            width: 64,
+            height: 64,
+            flex: 'none',
+            borderRadius: '46% 54% 50% 50% / 52% 46% 54% 48%',
+            border: '2.5px solid var(--ink)',
+            boxShadow: '3px 3px 0 var(--shadow)',
+            background: cellAt(target.r, target.c).hex,
+          }}
           role="img"
           aria-label="The color being clued"
         />
@@ -84,12 +92,14 @@ export function VoteScreen({ day, streak, target, onSubmit, onDone }: Props) {
         <div className="stack" role="group" aria-label="Clues">
           {choices.map((c) => (
             <button key={c.id} className="chip" aria-pressed={picked.includes(c.id)} onClick={() => toggle(c.id)}>
-              <span>“{c.text}”</span>
-              {c.fromTeam && (
-                <span className="muted" style={{ font: '500 12px var(--ui)' }}>
-                  from the Shade team
-                </span>
-              )}
+              <span className="stack" style={{ gap: 2, minWidth: 0 }}>
+                <span>“{c.text}”</span>
+                {c.fromTeam && (
+                  <span className="muted" style={{ font: '500 12px var(--font)' }}>
+                    from the Shade team
+                  </span>
+                )}
+              </span>
             </button>
           ))}
         </div>

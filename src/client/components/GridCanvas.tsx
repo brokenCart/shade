@@ -19,9 +19,11 @@ const RIPPLE_MS = 1100;
 const HEAT_DELAY_MS = 350;
 const HEAT_MS = 400;
 
+/** Theme colors from the stylesheet, so the canvas matches light (paper) and dark (chalkboard). */
 function inkColors() {
-  const dark = typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches;
-  return dark ? { ink: '#f3f0ea', paper: '#141312' } : { ink: '#171615', paper: '#f5f3ee' };
+  const css = getComputedStyle(document.documentElement);
+  const read = (name: string, fallback: string) => css.getPropertyValue(name).trim() || fallback;
+  return { ink: read('--ink', '#2a2238'), paper: read('--card', '#fffdf7') };
 }
 
 export function GridCanvas({ selected = null, onSelect, target = null, mine = null, heat = null, label }: Props) {
