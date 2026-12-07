@@ -147,6 +147,14 @@ export type ResultsResponse = {
 
 export type ShareResponse = { type: 'share'; text: string; asUser: boolean };
 
-export type SplashResponse = { type: 'splash'; day: number; clue: string; playCount: number; mode: DayMode };
+export type SplashResponse = {
+  type: 'splash';
+  day: number;
+  clue: string;
+  playCount: number;
+  mode: DayMode;
+  /** The viewer's result when they've already played this (live) day. */
+  mine: { score: number; streak: number } | null;
+};
 
 export type ErrorResponse = { type: 'error'; code: string; message: string };

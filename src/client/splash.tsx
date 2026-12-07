@@ -31,6 +31,7 @@ export const Splash = () => {
   const day = info?.day ?? pd.day;
   const clue = info?.clue ?? pd.clue;
   const archive = info?.mode === 'archive';
+  const mine = info?.mine ?? null;
 
   return (
     <div className="flex flex-col items-center justify-center h-full gap-3 px-5 text-center" style={{ overflow: 'hidden' }}>
@@ -43,11 +44,23 @@ export const Splash = () => {
       <p className="clue-big" style={{ fontSize: 'clamp(26px, 7.5vw, 40px)', minHeight: '1.15em', maxWidth: 520 }}>
         {clue ? <span className="hl">“{clue}”</span> : ' '}
       </p>
-      <button className="btn" style={{ minWidth: 200, fontSize: 20 }} onClick={(e) => requestExpandedMode(e.nativeEvent, 'game')}>
-        {archive ? 'Practice' : 'Play'}
+      {mine && (
+        <p style={{ margin: 0, fontWeight: 700, fontSize: 18 }}>
+          You scored {mine.score}
+          {mine.streak > 0 ? ` · 🔥${mine.streak}` : ''}
+        </p>
+      )}
+      <button className={mine ? 'btn blue' : 'btn'} style={{ minWidth: 200, fontSize: 20 }} onClick={(e) => requestExpandedMode(e.nativeEvent, 'game')}>
+        {archive ? 'Practice' : mine ? 'See results' : 'Play'}
       </button>
       <p className="muted" style={{ margin: 0, minHeight: '1.3em', fontSize: 15 }}>
-        {info ? (archive ? 'An earlier Shade · not scored' : `Find the color this clue describes · ${info.playCount ? `${info.playCount} played` : 'be the first'}`) : ' '}
+        {info
+          ? archive
+            ? 'An earlier Shade · not scored'
+            : mine
+              ? `${info.playCount} played · write a clue and vote for tomorrow`
+              : `Find the color this clue describes · ${info.playCount ? `${info.playCount} played` : 'be the first'}`
+          : ' '}
       </p>
     </div>
   );

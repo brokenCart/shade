@@ -105,8 +105,7 @@ function api(): Plugin {
             return send(res, 200, { ...s, latestPostUrl: latestPostId ? '/game.html' : null });
           }
           if (path === 'splash') {
-            const s = await m.getState(deps, ctx);
-            return send(res, 200, { type: 'splash', day: s.day, clue: s.clue1.text, playCount: s.playCount, mode: s.mode });
+            return send(res, 200, { type: 'splash', ...(await m.getSplash(deps, ctx)) });
           }
           if (path === 'peek') return send(res, 200, { type: 'peek', clue2: await m.peek(deps, ctx) });
           if (path === 'guess') {

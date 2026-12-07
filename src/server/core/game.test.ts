@@ -7,6 +7,7 @@ import {
   GameError,
   getDay,
   getMe,
+  getSplash,
   getState,
   getVoteChoices,
   listCluesForMod,
@@ -339,5 +340,16 @@ describe('leaderboard rows', () => {
     expect(low.seasonRank).toBe(7);
     expect(low.seasonMe).toMatchObject({ name: 'last', me: true });
     expect(low.cluesmithMe).toBeNull();
+  });
+});
+
+describe('splash', () => {
+  it('shows the viewer their score and streak once they have played', async () => {
+    const w = await world();
+    expect((await getSplash(w.deps, w.user('alice'))).mine).toBeNull();
+    await submitGuess(w.deps, w.user('alice'), 5, 13);
+    const s = await getSplash(w.deps, w.user('alice'));
+    expect(s).toMatchObject({ day: 1, playCount: 1, mode: 'live', mine: { score: 100, streak: 1 } });
+    expect((await getSplash(w.deps, { uid: null, username: null, postId: w.post1 })).mine).toBeNull();
   });
 });

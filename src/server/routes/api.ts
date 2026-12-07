@@ -18,18 +18,17 @@ import {
   GameError,
   getMe,
   getResults,
+  getSplash,
   getState,
   getVoteChoices,
   peek,
   prepareShare,
-  resolveDay,
   submitClue,
   submitGuess,
   submitVote,
   undoShare,
   type Ctx,
 } from '../core/game';
-import { K } from '../core/keys';
 import { appReady, endDailyJourney, JOURNEY_HEADER, journeyStep, startJourney } from '../core/journeys';
 import { postUrl } from '../core/reddit';
 import type { Deps } from '../core/types';
@@ -64,10 +63,9 @@ function fail(c: HonoContext, e: unknown) {
 
 api.get('/splash', async (c) => {
   try {
-    const { day, mode, rec } = await resolveDay(redis, context.postId ?? null);
-    const playCount = await redis.hLen(K.guesses(day));
-    if (mode === 'live') await funnel(redis, day, 'splash_open');
-    return c.json<SplashResponse>({ type: 'splash', day, clue: rec.clue1 ?? '', playCount, mode });
+    // No username lookup: the feed preview should stay fast.
+    const splashCtx: Ctx = { uid: context.userId ?? null, username: null, postId: context.postId ?? null };
+    return c.json<SplashResponse>({ type: 'splash', ...(await getSplash(deps, splashCtx)) });
   } catch (e) {
     return fail(c, e);
   }

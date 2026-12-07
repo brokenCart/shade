@@ -9,6 +9,7 @@ import type {
   MeResponse,
   MyProgress,
   ResultsResponse,
+  SplashResponse,
   StateResponse,
   UserStats,
   VoteChoice,
@@ -20,7 +21,7 @@ import { K } from './keys';
 import { getSeed } from './seed';
 import { nearMidnightUTC, seasonOf, utcDateISO } from './time';
 import type { DayRecord, Deps, RedisLike, StoredClue, StoredGuess } from './types';
-import { getStats, recordPlay } from './users';
+import { displayStreak, getStats, parseUser, recordPlay } from './users';
 
 export class GameError extends Error {
   constructor(
@@ -187,6 +188,22 @@ export async function heatmap(redis: RedisLike, day: number, final = false): Pro
     if (seed && seed.testGuesses.length) testLayer = seed.testGuesses;
   }
   return { cells, total, testLayer };
+}
+
+// ---------- splash ----------
+
+/** The feed preview: kept light (no heatmap or palette), plus the viewer's result if they've played. */
+export async function getSplash(deps: Deps, ctx: Ctx): Promise<Omit<SplashResponse, 'type'>> {
+  const { redis } = deps;
+  const { day, current, mode, rec } = await resolveDay(redis, ctx.postId);
+  const playCount = await redis.hLen(K.guesses(day));
+  let mine: SplashResponse['mine'] = null;
+  if (mode === 'live') {
+    await funnel(redis, day, 'splash_open');
+    const g = ctx.uid ? parseJSON<StoredGuess>(await redis.hGet(K.guesses(day), ctx.uid)) : null;
+    if (g && ctx.uid) mine = { score: g.score, streak: displayStreak(parseUser(await redis.hGetAll(K.user(ctx.uid))), current) };
+  }
+  return { day, clue: rec.clue1 ?? '', playCount, mode, mine };
 }
 
 // ---------- state ----------
