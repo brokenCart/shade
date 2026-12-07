@@ -80,6 +80,14 @@ describe('hidden target', () => {
     expect(json).not.toMatch(/guessR|guessC|"target"/);
   });
 
+  it('keeps tomorrow’s color (the clue round target) hidden until the guess, even when logged out', async () => {
+    const w = await world();
+    expect((await getState(w.deps, w.user('alice'))).clueTarget).toBeNull();
+    expect((await getState(w.deps, { uid: null, username: null, postId: w.post1 })).clueTarget).toBeNull();
+    await submitGuess(w.deps, w.user('alice'), 5, 12);
+    expect((await getState(w.deps, w.user('alice'))).clueTarget).not.toBeNull();
+  });
+
   it('appears after the guess, with clue #2 and the heatmap', async () => {
     const w = await world();
     await submitGuess(w.deps, w.user('alice'), 5, 12);

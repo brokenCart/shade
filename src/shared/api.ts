@@ -58,7 +58,7 @@ export type StateResponse = {
   /** Whether a second clue exists (its text stays hidden until peek/guess). */
   hasClue2: boolean;
   playCount: number;
-  /** Target for today's clue round (live days only). */
+  /** Target for today's clue round (live days only, and only after the player guessed). */
   clueTarget: CellRef | null;
   /** Present after the player guessed (live): the guess-round heatmap. */
   heatmap: Heatmap | null;
@@ -82,6 +82,8 @@ export type GuessResponse = {
   clue1: ClueInfo;
   clue2: ClueInfo | null;
   stats: UserStats;
+  /** The color this player writes a clue for next (live days only). */
+  clueTarget: CellRef | null;
 };
 
 export type ClueResponse = { type: 'clue'; text: string };

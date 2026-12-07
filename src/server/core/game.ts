@@ -226,7 +226,8 @@ export async function getState(deps: Deps, ctx: Ctx): Promise<Omit<StateResponse
     clue2: me.peeked || me.guess ? clueInfo(rec, 2) : null,
     hasClue2: Boolean(rec.clue2),
     playCount,
-    clueTarget: live ? clueTarget(rec) : null,
+    // Tomorrow's answer comes from today's clue colors, so only send one after the player has guessed today.
+    clueTarget: live && me.guess ? clueTarget(rec) : null,
     heatmap: me.guess ? await heatmap(redis, day) : null,
     archiveWinners,
     me,
@@ -261,6 +262,7 @@ export type GuessOutcome = {
   stats: UserStats;
   day: number;
   firstTime: boolean;
+  clueTarget: CellRef | null;
 };
 
 export async function submitGuess(deps: Deps, ctx: Ctx, r: unknown, c: unknown, archivePeeked = false): Promise<GuessOutcome> {
@@ -283,6 +285,7 @@ export async function submitGuess(deps: Deps, ctx: Ctx, r: unknown, c: unknown, 
       stats: await getStats(redis, ctx.uid, current, season),
       day,
       firstTime: false,
+      clueTarget: null,
     };
   }
 
@@ -315,6 +318,7 @@ export async function submitGuess(deps: Deps, ctx: Ctx, r: unknown, c: unknown, 
     stats: await getStats(redis, uid, current, season),
     day,
     firstTime,
+    clueTarget: clueTarget(rec),
   };
 }
 

@@ -150,7 +150,7 @@ export const App = () => {
           onLock={async (cell: Cell) => {
             const r = await post<GuessResponse>('guess', { r: cell.r, c: cell.c, peeked: archive && clue2 !== null });
             setPlayed({ result: r.result, heat: r.heatmap, clue2: r.clue2, stats: r.stats });
-            if (!archive) setState({ ...state, me: { ...state.me, guess: r.result }, stats: r.stats });
+            if (!archive) setState({ ...state, me: { ...state.me, guess: r.result }, stats: r.stats, clueTarget: r.clueTarget });
             setStep('reveal');
           }}
         />

@@ -113,6 +113,7 @@ api.post('/guess', async (c) => {
       clue1: out.clue1,
       clue2: out.result.peeked || !out.result.archive ? out.clue2 : null,
       stats: out.stats,
+      clueTarget: out.clueTarget,
     });
   } catch (e) {
     return fail(c, e);

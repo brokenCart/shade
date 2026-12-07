@@ -105,7 +105,7 @@ function api(): Plugin {
           if (path === 'guess') {
             const b = await readBody(req);
             const o = await m.submitGuess(deps, ctx, b.r, b.c, b.peeked === true);
-            return send(res, 200, { type: 'guess', result: o.result, heatmap: o.heatmap, clue1: o.clue1, clue2: o.clue2, stats: o.stats });
+            return send(res, 200, { type: 'guess', result: o.result, heatmap: o.heatmap, clue1: o.clue1, clue2: o.clue2, stats: o.stats, clueTarget: o.clueTarget });
           }
           if (path === 'clue') return send(res, 200, { type: 'clue', ...(await m.submitClue(deps, ctx, (await readBody(req)).text)) });
           if (path === 'clues') return send(res, 200, { type: 'clues', ...(await m.getVoteChoices(deps, ctx)) });
