@@ -1,74 +1,258 @@
 import './index.css';
 
-import { StrictMode } from 'react';
+import { StrictMode, useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { navigateTo } from '@devvit/web/client';
-import { useCounter } from './hooks/useCounter';
+import type {
+  ClueInfo,
+  ClueResponse,
+  GuessResponse,
+  GuessResult,
+  Heatmap,
+  PeekResponse,
+  StateResponse,
+  UserStats,
+  VoteResponse,
+} from '../shared/api';
+import type { Cell } from '../shared/grid';
+import { ErrorCard, Header } from './components/Bits';
+import { appReady, post, get, startJourney } from './lib/api';
+import { store } from './lib/feel';
+import { ClueScreen } from './screens/Clue';
+import { DoneScreen } from './screens/Done';
+import { GuessScreen } from './screens/Guess';
+import { RevealScreen } from './screens/Reveal';
+import { Tutorial } from './screens/Tutorial';
+import { VoteScreen } from './screens/Vote';
 
-export const App = () => {
-  const { count, username, loading, increment, decrement } = useCounter();
+type Step = 'loading' | 'error' | 'tutorial' | 'guess' | 'reveal' | 'clue' | 'vote' | 'done';
+type Played = { result: GuessResult; heat: Heatmap | null; clue2: ClueInfo | null; stats: UserStats };
+
+const TUTORIAL_KEY = 'shade.tutorialDone.v1';
+
+function Loading() {
   return (
-    <div className="flex relative flex-col justify-center items-center min-h-screen gap-4 bg-white dark:bg-gray-900">
-      <img
-        className="object-contain w-1/2 max-w-[250px] mx-auto"
-        src="/snoo.png"
-        alt="Snoo"
-      />
-      <div className="flex flex-col items-center gap-2">
-        <h1 className="text-2xl font-bold text-center text-gray-900 dark:text-gray-100">
-          {username ? `Hey ${username} 👋` : ''}
-        </h1>
-        <p className="text-base text-center text-gray-600 dark:text-gray-300">
-          Edit{' '}
-          <span className="bg-[#e5ebee] dark:bg-gray-700 px-1 py-0.5 rounded">
-            src/client/game.tsx
-          </span>{' '}
-          to get started.
-        </p>
-      </div>
-      <div className="flex items-center justify-center mt-5">
-        <button
-          className="flex items-center justify-center bg-[#d93900] dark:bg-orange-600 text-white w-14 h-14 text-[2.5em] rounded-full cursor-pointer font-mono leading-none transition-colors hover:bg-[#c23300] dark:hover:bg-orange-700"
-          onClick={decrement}
-          disabled={loading}
-        >
-          -
-        </button>
-        <span className="text-[1.8em] font-medium mx-5 min-w-[50px] text-center leading-none text-gray-900 dark:text-white">
-          {loading ? '...' : count}
-        </span>
-        <button
-          className="flex items-center justify-center bg-[#d93900] dark:bg-orange-600 text-white w-14 h-14 text-[2.5em] rounded-full cursor-pointer font-mono leading-none transition-colors hover:bg-[#c23300] dark:hover:bg-orange-700"
-          onClick={increment}
-          disabled={loading}
-        >
-          +
-        </button>
-      </div>
-      <footer className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-3 text-[0.8em] text-gray-600 dark:text-gray-400">
-        <button
-          className="cursor-pointer hover:text-gray-900 dark:hover:text-white transition-colors"
-          onClick={() => navigateTo('https://developers.reddit.com/docs')}
-        >
-          Docs
-        </button>
-        <span className="text-gray-300 dark:text-gray-600">|</span>
-        <button
-          className="cursor-pointer hover:text-gray-900 dark:hover:text-white transition-colors"
-          onClick={() => navigateTo('https://www.reddit.com/r/Devvit')}
-        >
-          r/Devvit
-        </button>
-        <span className="text-gray-300 dark:text-gray-600">|</span>
-        <button
-          className="cursor-pointer hover:text-gray-900 dark:hover:text-white transition-colors"
-          onClick={() => navigateTo('https://discord.com/invite/R7yu2wh9Qz')}
-        >
-          Discord
-        </button>
-      </footer>
+    <div className="screen" aria-busy="true" aria-label="Loading Shade">
+      <div className="skeleton" style={{ height: 28, width: 120 }} />
+      <div className="skeleton" style={{ height: 46, width: '80%' }} />
+      <div className="skeleton" style={{ width: '100%', aspectRatio: '30 / 19.2' }} />
+      <div className="skeleton" style={{ height: 48, borderRadius: 999 }} />
     </div>
   );
+}
+
+export const App = () => {
+  const [step, setStep] = useState<Step>('loading');
+  const [state, setState] = useState<StateResponse | null>(null);
+  const [played, setPlayed] = useState<Played | null>(null);
+  const [error, setError] = useState('');
+  const [clue2, setClue2] = useState<ClueInfo | null>(null);
+  const journeyStarted = useRef(false);
+
+  const load = useCallback(
+    (keepStep = false) =>
+      get<StateResponse>('state')
+        .then((s) => {
+          setState(s);
+          setClue2(s.clue2);
+          if (s.me.guess) setPlayed({ result: s.me.guess, heat: s.heatmap, clue2: s.clue2, stats: s.stats });
+          if (keepStep) return;
+          if (s.mode === 'live' && s.me.guess) setStep('done');
+          else if (s.mode === 'live' && store.get(TUTORIAL_KEY) !== '1') setStep('tutorial');
+          else setStep('guess');
+          appReady();
+          if (s.mode === 'live' && !s.me.guess && s.loggedIn && !journeyStarted.current) {
+            journeyStarted.current = true;
+            void startJourney();
+          }
+        })
+        .catch((e: unknown) => {
+          setError(e instanceof Error ? e.message : 'Couldn’t load Shade.');
+          setStep('error');
+        }),
+    []
+  );
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  if (step === 'loading' || (!state && step !== 'error')) return <Loading />;
+  if (step === 'error' || !state) {
+    return (
+      <div className="screen">
+        <Header day={state?.day ?? 0} />
+        <ErrorCard
+          message={error}
+          onRetry={() => {
+            setStep('loading');
+            void load();
+          }}
+        />
+      </div>
+    );
+  }
+
+  const archive = state.mode === 'archive';
+  const stats = played?.stats ?? state.stats;
+  const afterReveal = () => {
+    if (archive) {
+      if (state.latestPostUrl) navigateTo(state.latestPostUrl);
+      return;
+    }
+    if (!state.me.clue) setStep('clue');
+    else if (!state.me.voted) setStep('vote');
+    else setStep('done');
+  };
+
+  switch (step) {
+    case 'tutorial':
+      return (
+        <Tutorial
+          onDone={() => {
+            store.set(TUTORIAL_KEY, '1');
+            setStep('guess');
+          }}
+        />
+      );
+
+    case 'guess':
+      return (
+        <GuessScreen
+          day={state.day}
+          archive={archive}
+          streak={stats.streak}
+          clue1={state.clue1}
+          clue2={clue2}
+          hasClue2={state.hasClue2}
+          loggedIn={state.loggedIn}
+          playCount={state.playCount}
+          rolloverSoon={state.rolloverSoon}
+          extraTop={
+            archive ? (
+              <div className="banner stack" style={{ gap: 8 }}>
+                <span>Archive · practice round. Unscored, and it won’t touch your streak.</span>
+                {state.latestPostUrl && (
+                  <button className="btn ghost" onClick={() => navigateTo(state.latestPostUrl ?? '')}>
+                    Play today’s Shade #{state.currentDay}
+                  </button>
+                )}
+              </div>
+            ) : null
+          }
+          onPeek={async () => {
+            const r = await post<PeekResponse>('peek');
+            setClue2(r.clue2);
+          }}
+          onLock={async (cell: Cell) => {
+            const r = await post<GuessResponse>('guess', { r: cell.r, c: cell.c, peeked: archive && clue2 !== null });
+            setPlayed({ result: r.result, heat: r.heatmap, clue2: r.clue2, stats: r.stats });
+            if (!archive) setState({ ...state, me: { ...state.me, guess: r.result }, stats: r.stats });
+            setStep('reveal');
+          }}
+        />
+      );
+
+    case 'reveal':
+      if (!played) return <Loading />;
+      return (
+        <RevealScreen
+          day={state.day}
+          result={played.result}
+          heat={played.heat}
+          clue1={state.clue1}
+          clue2={played.result.peeked ? played.clue2 : null}
+          stats={played.stats}
+          onContinue={afterReveal}
+          continueLabel={
+            archive
+              ? state.latestPostUrl
+                ? `Play today’s Shade #${state.currentDay}`
+                : 'That’s the archive'
+              : state.me.clue
+                ? 'Continue'
+                : 'Next: write tomorrow’s clue →'
+          }
+          footer={
+            archive ? (
+              <div className="card stack">
+                <span className="tag">Winning clues written this day</span>
+                {state.archiveWinners?.length ? (
+                  state.archiveWinners.map((w, i) => (
+                    <div key={i}>
+                      <span className="display" style={{ fontSize: 20 }}>
+                        “{w.text}”
+                      </span>{' '}
+                      <span className="muted" style={{ fontSize: 13 }}>
+                        {w.fromTeam ? 'from the Shade team' : `by u/${w.author}`}
+                      </span>
+                    </div>
+                  ))
+                ) : (
+                  <span className="muted">No player clues were written for this day.</span>
+                )}
+                <span className="muted" style={{ fontSize: 13 }}>
+                  {played.heat?.total ?? 0} players guessed this day. The clue round is closed.
+                </span>
+              </div>
+            ) : null
+          }
+        />
+      );
+
+    case 'clue':
+      if (!state.clueTarget) return <Loading />;
+      return (
+        <ClueScreen
+          day={state.day}
+          streak={stats.streak}
+          target={state.clueTarget}
+          existing={state.me.clue}
+          onSubmit={async (text) => {
+            const r = await post<ClueResponse>('clue', { text });
+            setState({ ...state, me: { ...state.me, clue: r.text } });
+            setStep(state.me.voted ? 'done' : 'vote');
+          }}
+          onSkip={() => setStep(state.me.voted ? 'done' : 'vote')}
+        />
+      );
+
+    case 'vote':
+      if (!state.clueTarget) return <Loading />;
+      return (
+        <VoteScreen
+          day={state.day}
+          streak={stats.streak}
+          target={state.clueTarget}
+          onSubmit={async (ids) => {
+            await post<VoteResponse>('vote', { clueIds: ids });
+            setState({ ...state, me: { ...state.me, voted: true } });
+            setStep('done');
+          }}
+          onDone={() => setStep('done')}
+        />
+      );
+
+    case 'done':
+      if (!played) return <Loading />;
+      return (
+        <DoneScreen
+          day={state.day}
+          dateISO={state.dateISO}
+          result={played.result}
+          heat={played.heat}
+          clue1={state.clue1}
+          stats={stats}
+          clued={Boolean(state.me.clue)}
+          voted={state.me.voted}
+          shared={state.me.shared}
+          onWriteClue={() => setStep('clue')}
+          onVote={() => setStep('vote')}
+          onShared={() => setState({ ...state, me: { ...state.me, shared: true } })}
+          onRefresh={() => void load(true)}
+        />
+      );
+  }
 };
 
 createRoot(document.getElementById('root')!).render(

@@ -219,6 +219,7 @@ export async function getState(deps: Deps, ctx: Ctx): Promise<Omit<StateResponse
     dateISO: rec.dateISO ?? '',
     clue1: clueInfo(rec, 1) ?? { text: SEED_MISSING_CLUE, author: TEAM_NAME, fromTeam: true },
     clue2: me.peeked || me.guess ? clueInfo(rec, 2) : null,
+    hasClue2: Boolean(rec.clue2),
     playCount,
     clueTarget: live ? clueTarget(rec) : null,
     heatmap: me.guess ? await heatmap(redis, day) : null,

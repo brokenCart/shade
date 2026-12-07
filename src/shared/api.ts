@@ -54,6 +54,8 @@ export type StateResponse = {
   clue1: ClueInfo;
   /** Only present after the player peeked or guessed. */
   clue2: ClueInfo | null;
+  /** Whether a second clue exists (its text stays hidden until peek/guess). */
+  hasClue2: boolean;
   playCount: number;
   /** Target for today's clue round (live days only). */
   clueTarget: CellRef | null;

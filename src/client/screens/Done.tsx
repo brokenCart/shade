@@ -1,0 +1,216 @@
+import { useEffect, useState, type MouseEvent } from 'react';
+import { canRunAsUser, showToast } from '@devvit/web/client';
+import type { ClueInfo, GuessResult, Heatmap, LeaderRow, MeResponse, ShareResponse, UserStats } from '../../shared/api';
+import { shareLines } from '../../shared/share';
+import { ErrorCard, Header, HeatLegend, PaletteStrip } from '../components/Bits';
+import { GridCanvas } from '../components/GridCanvas';
+import { get, post } from '../lib/api';
+import { buzz } from '../lib/feel';
+
+type Props = {
+  day: number;
+  dateISO: string;
+  result: GuessResult;
+  heat: Heatmap | null;
+  clue1: ClueInfo;
+  stats: UserStats;
+  clued: boolean;
+  voted: boolean;
+  shared: boolean;
+  onWriteClue: () => void;
+  onVote: () => void;
+  onShared: () => void;
+  onRefresh: () => void;
+};
+
+function useCountdown(): string {
+  const calc = () => {
+    const now = new Date();
+    const next = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
+    const s = Math.max(0, Math.floor((next - now.getTime()) / 1000));
+    return `${Math.floor(s / 3600)}h ${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}m`;
+  };
+  const [t, setT] = useState(calc);
+  useEffect(() => {
+    const id = window.setInterval(() => setT(calc()), 30_000);
+    return () => window.clearInterval(id);
+  }, []);
+  return t;
+}
+
+function Board({ title, rows, unit }: { title: string; rows: LeaderRow[]; unit: string }) {
+  return (
+    <div className="stack" style={{ gap: 6, flex: 1, minWidth: 0 }}>
+      <span className="tag">{title}</span>
+      {rows.length === 0 ? (
+        <span className="muted" style={{ fontSize: 14 }}>
+          Be the first on the board.
+        </span>
+      ) : (
+        <ol style={{ margin: 0, paddingLeft: 18, fontSize: 14 }}>
+          {rows.slice(0, 5).map((r, i) => (
+            <li key={i} style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              u/{r.name} <span className="muted">· {r.score} {unit}</span>
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
+  );
+}
+
+export function DoneScreen(p: Props) {
+  const [me, setMe] = useState<MeResponse | null>(null);
+  const [meError, setMeError] = useState<string | null>(null);
+  const [sharing, setSharing] = useState(false);
+  const [shareError, setShareError] = useState<string | null>(null);
+  const countdown = useCountdown();
+  const daysInSeason = (() => {
+    const [y, m] = (p.dateISO || new Date().toISOString()).split('-').map(Number);
+    return new Date(Date.UTC(y ?? 2026, m ?? 1, 0)).getUTCDate();
+  })();
+  const preview = shareLines({
+    day: p.day,
+    score: p.result.score,
+    peeked: p.result.peeked,
+    bullseye: p.result.bullseye,
+    streak: p.stats.streak,
+    clue: p.clue1.text,
+  });
+
+  const fetchMe = () =>
+    get<MeResponse>('me')
+      .then((m) => {
+        setMe(m);
+        setMeError(null);
+      })
+      .catch((e: Error) => setMeError(e.message));
+  useEffect(() => {
+    void fetchMe();
+  }, []);
+
+  const share = async (e: MouseEvent) => {
+    setShareError(null);
+    setSharing(true);
+    try {
+      const ok = await canRunAsUser(e.nativeEvent);
+      if (!ok) {
+        setShareError('Sharing posts a comment as you, so Reddit needs your OK first.');
+        return;
+      }
+      await post<ShareResponse>('share');
+      buzz(12);
+      showToast({ text: 'Shared in the results thread', appearance: 'success' });
+      p.onShared();
+    } catch (err) {
+      setShareError(err instanceof Error ? err.message : 'Couldn’t share right now.');
+    } finally {
+      setSharing(false);
+    }
+  };
+
+  const y = me?.yesterdayClue;
+
+  return (
+    <div className="screen">
+      <Header day={p.day} streak={p.stats.streak} />
+
+      <div className="card stack">
+        <div className="spread">
+          <div className="row" style={{ alignItems: 'baseline' }}>
+            <span style={{ fontSize: 30 }} aria-hidden>
+              🔥
+            </span>
+            <span className="display" style={{ fontSize: 30, fontWeight: 700 }}>
+              {p.stats.streak}
+            </span>
+            <span className="muted">day streak</span>
+          </div>
+          <span className="muted" style={{ fontSize: 13 }}>
+            best {p.stats.bestStreak} · {p.stats.bullseyes} 🎯
+          </span>
+        </div>
+        <PaletteStrip swatches={p.stats.palette} slots={daysInSeason} />
+        <span className="muted" style={{ fontSize: 13 }}>
+          {p.stats.palette.length} of {daysInSeason} swatches this season
+        </span>
+      </div>
+
+      {(!p.clued || !p.voted) && (
+        <div className="card stack">
+          <strong>Shape tomorrow’s puzzle</strong>
+          <div className="row" style={{ flexWrap: 'wrap' }}>
+            {!p.clued && (
+              <button className="btn" onClick={p.onWriteClue}>
+                Write today’s clue
+              </button>
+            )}
+            {!p.voted && (
+              <button className="btn ghost" onClick={p.onVote}>
+                Vote on clues
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      <div className="card stack">
+        <div className="spread">
+          <span className="tag">Today · {p.result.score}/100</span>
+          <button className="btn quiet" style={{ minHeight: 0, padding: 4 }} onClick={p.onRefresh}>
+            Refresh
+          </button>
+        </div>
+        <GridCanvas target={p.result.target} mine={{ r: p.result.r, c: p.result.c }} heat={p.heat} label="Today's live heatmap" />
+        {p.heat && <HeatLegend heat={p.heat} showMine />}
+      </div>
+
+      <div className="card stack">
+        <span className="tag">Share result</span>
+        <pre className="display" style={{ margin: 0, fontSize: 15, whiteSpace: 'pre-wrap' }}>
+          {preview.join('\n')}
+        </pre>
+        <span className="muted" style={{ fontSize: 13 }}>
+          Posts this as a reply from you to the pinned results comment. No spoilers included.
+        </span>
+        {shareError && <span style={{ fontSize: 14 }}>{shareError}</span>}
+        <button className="btn ghost" disabled={p.shared || sharing} onClick={(e) => void share(e)}>
+          {p.shared ? 'Shared ✓' : sharing ? 'Sharing…' : 'Share result'}
+        </button>
+      </div>
+
+      {meError && <ErrorCard message={meError} onRetry={() => void fetchMe()} />}
+      {y && (
+        <div className="card stack">
+          <span className="tag">Your clue from Shade #{y.day}</span>
+          <div className="display" style={{ fontSize: 22 }}>
+            “{y.text}”
+          </div>
+          {y.played ? (
+            <span>
+              Picked as clue #{y.played.slot}! {y.played.guesses} {y.played.guesses === 1 ? 'player' : 'players'} guessed from it, averaging{' '}
+              <strong>{y.played.avgScore}</strong>.
+            </span>
+          ) : (
+            <span className="muted">
+              {y.votes} vote{y.votes === 1 ? '' : 's'} · ranked #{y.rank} of {y.totalClues}
+            </span>
+          )}
+        </div>
+      )}
+
+      {me && (
+        <div className="card row" style={{ alignItems: 'flex-start', gap: 16 }}>
+          <Board title={`Season${me.seasonRank ? ` · you #${me.seasonRank}` : ''}`} rows={me.seasonTop} unit="pts" />
+          <Board title={`Cluesmiths${me.cluesmithRank ? ` · you #${me.cluesmithRank}` : ''}`} rows={me.cluesmithTop} unit="pts" />
+        </div>
+      )}
+
+      <p className="muted" style={{ textAlign: 'center', margin: '6px 0 0' }}>
+        Come back tomorrow to see how your clue did.
+        <br />
+        Next Shade in {countdown}.
+      </p>
+    </div>
+  );
+}

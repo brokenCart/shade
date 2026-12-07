@@ -1,0 +1,109 @@
+import { useEffect, useState } from 'react';
+import type { CellRef, CluesResponse, VoteChoice } from '../../shared/api';
+import { cellAt } from '../../shared/grid';
+import { MAX_VOTES } from '../../shared/rules';
+import { ErrorCard, Header } from '../components/Bits';
+import { get } from '../lib/api';
+import { buzz } from '../lib/feel';
+
+type Props = {
+  day: number;
+  streak: number;
+  target: CellRef;
+  onSubmit: (ids: string[]) => Promise<void>;
+  onDone: () => void;
+};
+
+export function VoteScreen({ day, streak, target, onSubmit, onDone }: Props) {
+  const [choices, setChoices] = useState<VoteChoice[] | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [picked, setPicked] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = () =>
+    get<CluesResponse>('clues')
+      .then((r) => {
+        setChoices(r.choices);
+        setLoadError(null);
+      })
+      .catch((e: Error) => setLoadError(e.message));
+  useEffect(() => {
+    void load();
+  }, []);
+
+  const toggle = (id: string) => {
+    buzz(6);
+    setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : p.length >= MAX_VOTES ? [p[1] ?? id, id] : [...p, id]));
+  };
+
+  const submit = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      await onSubmit(picked);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Couldn’t save your votes.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="screen">
+      <Header day={day} streak={streak} />
+      <div className="row" style={{ alignItems: 'flex-start' }}>
+        <div
+          style={{ width: 56, height: 56, flex: 'none', borderRadius: 12, background: cellAt(target.r, target.c).hex }}
+          role="img"
+          aria-label="The color being clued"
+        />
+        <div className="stack" style={{ gap: 4 }}>
+          <span className="tag">Vote · pick up to {MAX_VOTES}</span>
+          <span className="display" style={{ fontSize: 21, lineHeight: 1.15 }}>
+            Which clue would you most want to guess from tomorrow?
+          </span>
+        </div>
+      </div>
+
+      {loadError && <ErrorCard message={loadError} onRetry={() => void load()} />}
+      {!choices && !loadError && (
+        <div className="stack">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="skeleton" style={{ height: 50 }} />
+          ))}
+        </div>
+      )}
+      {choices && choices.length === 0 && (
+        <div className="card stack">
+          <strong>No clues to vote on yet.</strong>
+          <span className="muted">You’re early! Come back later today to vote on what others wrote.</span>
+        </div>
+      )}
+      {choices && choices.length > 0 && (
+        <div className="stack" role="group" aria-label="Clues">
+          {choices.map((c) => (
+            <button key={c.id} className="chip" aria-pressed={picked.includes(c.id)} onClick={() => toggle(c.id)}>
+              <span>“{c.text}”</span>
+              {c.fromTeam && (
+                <span className="muted" style={{ font: '500 12px var(--ui)' }}>
+                  from the Shade team
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {error && <ErrorCard message={error} />}
+      {choices && choices.length > 0 && (
+        <button className="btn" disabled={!picked.length || busy} onClick={() => void submit()}>
+          {busy ? 'Voting…' : picked.length ? `Vote for ${picked.length} clue${picked.length > 1 ? 's' : ''}` : 'Pick a clue'}
+        </button>
+      )}
+      <button className="btn quiet" onClick={onDone}>
+        {choices?.length ? 'Skip voting' : 'Continue'}
+      </button>
+    </div>
+  );
+}
