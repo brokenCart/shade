@@ -76,12 +76,12 @@ export function PaletteStrip({ swatches, slots = 0 }: { swatches: PaletteSwatch[
   );
 }
 
-export function HeatLegend({ heat, showMine }: { heat: Heatmap; showMine: boolean }) {
+export function HeatLegend({ heat, showMine, archive = false }: { heat: Heatmap; showMine: boolean; archive?: boolean }) {
   return (
     <div className="legend">
       <span>
         <i style={{ background: 'var(--ink)' }} />
-        {heat.total} {heat.total === 1 ? 'guess' : 'guesses'} today
+        {heat.total} {heat.total === 1 ? 'guess' : 'guesses'}{archive ? '' : ' today'}
       </span>
       {showMine && (
         <span>

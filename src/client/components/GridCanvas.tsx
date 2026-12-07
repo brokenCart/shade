@@ -74,6 +74,37 @@ export function GridCanvas({ selected = null, onSelect, target = null, mine = nu
       }
       const center = (cell: Cell) => [(cell.c + 0.5) * cellW, (cell.r + 0.5) * cellH] as const;
 
+      // Target: ripple from the cell, then a bold double outline.
+      if (tgt) {
+        const [x, y] = center(tgt);
+        const t = still ? 1 : (now - anim.current.revealAt) / RIPPLE_MS;
+        if (t < 1) {
+          animating = true;
+          for (let i = 0; i < 3; i++) {
+            const p = easeOut(t * 1.4 - i * 0.2);
+            if (p <= 0 || p >= 1) continue;
+            ctx.globalAlpha = 1 - p;
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = ink;
+            ctx.beginPath();
+            ctx.arc(x, y, 4 + p * Math.max(width, height) * 0.35, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          ctx.globalAlpha = 1;
+        }
+        const grow = 1 + 0.25 * easeOut(Math.min(1, t * 2));
+        const w = cellW * grow;
+        const h = cellH * grow;
+        ctx.fillStyle = cellAt(tgt.r, tgt.c).hex;
+        ctx.fillRect(x - w / 2, y - h / 2, w, h);
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = paper;
+        ctx.strokeRect(x - w / 2 - 1.5, y - h / 2 - 1.5, w + 3, h + 3);
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = ink;
+        ctx.strokeRect(x - w / 2 - 3.5, y - h / 2 - 3.5, w + 7, h + 7);
+      }
+
       // Heatmap (fades in after the ripple starts).
       if (hm && tgt) {
         const t = still ? 1 : (now - anim.current.revealAt - HEAT_DELAY_MS) / HEAT_MS;
@@ -129,37 +160,6 @@ export function GridCanvas({ selected = null, onSelect, target = null, mine = nu
         ctx.beginPath();
         ctx.arc(x, y, rad, 0, Math.PI * 2);
         ctx.stroke();
-      }
-
-      // Target: ripple from the cell, then a bold double outline.
-      if (tgt) {
-        const [x, y] = center(tgt);
-        const t = still ? 1 : (now - anim.current.revealAt) / RIPPLE_MS;
-        if (t < 1) {
-          animating = true;
-          for (let i = 0; i < 3; i++) {
-            const p = easeOut(t * 1.4 - i * 0.2);
-            if (p <= 0 || p >= 1) continue;
-            ctx.globalAlpha = 1 - p;
-            ctx.lineWidth = 2;
-            ctx.strokeStyle = ink;
-            ctx.beginPath();
-            ctx.arc(x, y, 4 + p * Math.max(width, height) * 0.35, 0, Math.PI * 2);
-            ctx.stroke();
-          }
-          ctx.globalAlpha = 1;
-        }
-        const grow = 1 + 0.6 * easeOut(Math.min(1, t * 2));
-        const w = cellW * grow;
-        const h = cellH * grow;
-        ctx.fillStyle = cellAt(tgt.r, tgt.c).hex;
-        ctx.fillRect(x - w / 2, y - h / 2, w, h);
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = paper;
-        ctx.strokeRect(x - w / 2 - 1.5, y - h / 2 - 1.5, w + 3, h + 3);
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = ink;
-        ctx.strokeRect(x - w / 2 - 3.5, y - h / 2 - 3.5, w + 7, h + 7);
       }
 
       // Selection: the tapped cell grows slightly with a high-contrast outline.

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { ClueInfo, GuessResult, Heatmap, UserStats } from '../../shared/api';
-import { cellAt, cellLabel } from '../../shared/grid';
+import { cellAt, cellLabel, scoreGuess } from '../../shared/grid';
 import { ClueLine, CountUp, Header, HeatLegend, PaletteStrip } from '../components/Bits';
 import { GridCanvas } from '../components/GridCanvas';
 import { buzz, reducedMotion } from '../lib/feel';
@@ -74,7 +74,7 @@ export function RevealScreen({ day, result, heat, clue1, clue2, stats, onContinu
               /100
             </span>
           </div>
-          <div style={{ fontWeight: 600 }}>{verdict(result.score, result.bullseye)}</div>
+          <div style={{ fontWeight: 600 }}>{verdict(scoreGuess(result, result.target), result.bullseye)}</div>
         </div>
         <div className="stack" style={{ alignItems: 'flex-end', gap: 6 }}>
           {result.bullseye && <span className="pill pop">🎯 Bullseye</span>}
@@ -93,7 +93,7 @@ export function RevealScreen({ day, result, heat, clue1, clue2, stats, onContinu
           You picked <strong>{cellLabel(result.r, result.c)}</strong>
         </span>
       </div>
-      {heat && <HeatLegend heat={heat} showMine />}
+      {heat && <HeatLegend heat={heat} showMine archive={result.archive} />}
 
       <div className="card stack">
         <ClueLine clue={clue1} />
@@ -112,7 +112,7 @@ export function RevealScreen({ day, result, heat, clue1, clue2, stats, onContinu
               {result.collected ? 'Swatch collected!' : 'Score 80+ to collect a swatch'}
             </span>
           </div>
-          <PaletteStrip swatches={palette} />
+          <PaletteStrip swatches={palette} slots={Math.max(7, palette.length + 1)} />
         </div>
       )}
 
