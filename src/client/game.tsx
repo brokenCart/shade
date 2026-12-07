@@ -81,6 +81,11 @@ export const App = () => {
     void load();
   }, [load]);
 
+  // Each step is a new screen: start it at the top, not wherever the last one was scrolled to.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [step]);
+
   if (step === 'loading' || (!state && step !== 'error')) return <Loading />;
   if (step === 'error' || !state) {
     return (
