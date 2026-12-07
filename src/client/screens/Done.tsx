@@ -22,7 +22,7 @@ type Props = {
   onWriteClue: () => void;
   onVote: () => void;
   onShared: () => void;
-  onRefresh: () => void;
+  onRefresh: () => Promise<void>;
 };
 
 function useCountdown(): string {
@@ -96,6 +96,19 @@ export function DoneScreen(p: Props) {
   const [sharing, setSharing] = useState(false);
   const [shareError, setShareError] = useState<string | null>(null);
   const countdown = useCountdown();
+  const [refreshing, setRefreshing] = useState(false);
+  const [replay, setReplay] = useState(0);
+  const refresh = async () => {
+    if (refreshing) return;
+    setRefreshing(true);
+    buzz(6);
+    try {
+      await p.onRefresh();
+    } finally {
+      setRefreshing(false);
+      setReplay((n) => n + 1); // replay the dots and pin, so it's clear the map was redrawn
+    }
+  };
   const daysInSeason = (() => {
     const [y, m] = (p.dateISO || new Date().toISOString()).split('-').map(Number);
     return new Date(Date.UTC(y ?? 2026, m ?? 1, 0)).getUTCDate();
@@ -195,11 +208,11 @@ export function DoneScreen(p: Props) {
       <div className="card stack">
         <div className="spread">
           <span className="tag">Everyone’s guesses</span>
-          <button className="btn quiet" style={{ minHeight: 0, padding: 4 }} onClick={p.onRefresh}>
-            Refresh
+          <button className="btn quiet" style={{ minHeight: 0, padding: 4 }} aria-busy={refreshing} onClick={() => void refresh()}>
+            {refreshing ? 'Refreshing…' : 'Refresh'}
           </button>
         </div>
-        <GridCanvas target={p.result.target} mine={{ r: p.result.r, c: p.result.c }} heat={p.heat} label="Today's live heatmap" />
+        <GridCanvas target={p.result.target} mine={{ r: p.result.r, c: p.result.c }} heat={p.heat} replay={replay} label="Today's live heatmap" />
         {p.heat && <HeatLegend heat={p.heat} showMine />}
       </div>
 

@@ -34,3 +34,8 @@ export const store = {
 };
 
 export const easeOut = (t: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
+/** Ease out with a small overshoot, for things that pop or land. */
+export const easeOutBack = (t: number) => {
+  const x = Math.min(1, Math.max(0, t)) - 1;
+  return 1 + 2.7 * x * x * x + 1.7 * x * x;
+};

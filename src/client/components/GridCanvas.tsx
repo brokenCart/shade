@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import type { Heatmap } from '../../shared/api';
 import { cellAt, cellLabel, COLS, parseCellKey, ROWS, type Cell } from '../../shared/grid';
-import { buzz, easeOut, reducedMotion } from '../lib/feel';
+import { buzz, easeOut, easeOutBack, reducedMotion } from '../lib/feel';
 
 type Props = {
   selected?: Cell | null;
@@ -11,6 +11,8 @@ type Props = {
   /** The player's own guess marker. */
   mine?: Cell | null;
   heat?: Heatmap | null;
+  /** Change this to replay placing the guesses and the pin (after a refresh). */
+  replay?: number;
   label: string;
 };
 
@@ -18,6 +20,10 @@ const SELECT_MS = 180;
 const RIPPLE_MS = 1100;
 const HEAT_DELAY_MS = 350;
 const HEAT_MS = 400;
+// Replay after a refresh: the dots pop in left to right, then the pin drops. About half a second in all.
+const DOT_SWEEP_MS = 240;
+const DOT_POP_MS = 170;
+const PIN_DROP_MS = 240;
 
 /** Theme colors from the stylesheet, so the canvas matches light (paper) and dark (chalkboard). */
 function inkColors() {
@@ -26,11 +32,11 @@ function inkColors() {
   return { ink: read('--ink', '#2a2238'), paper: read('--card', '#fffdf7') };
 }
 
-export function GridCanvas({ selected = null, onSelect, target = null, mine = null, heat = null, label }: Props) {
+export function GridCanvas({ selected = null, onSelect, target = null, mine = null, heat = null, replay = 0, label }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [width, setWidth] = useState(0);
-  const anim = useRef({ selAt: 0, revealAt: 0, raf: 0 });
+  const anim = useRef({ selAt: 0, revealAt: 0, replayAt: 0, raf: 0 });
   const props = useRef({ selected, target, mine, heat });
   useLayoutEffect(() => {
     props.current = { selected, target, mine, heat };
@@ -129,11 +135,21 @@ export function GridCanvas({ selected = null, onSelect, target = null, mine = nu
             ctx.setLineDash([]);
           }
           const max = Math.max(1, ...Object.values(hm.cells));
-          for (const [key, n] of Object.entries(hm.cells)) {
-            const cell = parseCellKey(key);
-            if (!cell) continue;
+          const dots = Object.entries(hm.cells)
+            .map(([key, n]) => ({ cell: parseCellKey(key), n }))
+            .filter((d): d is { cell: Cell; n: number } => d.cell !== null)
+            .sort((a, b) => a.cell.c - b.cell.c || a.cell.r - b.cell.r);
+          for (const [i, { cell, n }] of dots.entries()) {
             const [x, y] = center(cell);
-            const rad = Math.min(cellW, cellH) * (0.18 + 0.3 * Math.sqrt(n / max));
+            let pop = 1;
+            if (!still && anim.current.replayAt) {
+              const start = anim.current.replayAt + (dots.length > 1 ? (i / (dots.length - 1)) * DOT_SWEEP_MS : 0);
+              const p = (now - start) / DOT_POP_MS;
+              if (p < 1) animating = true;
+              if (p <= 0) continue;
+              pop = easeOutBack(p);
+            }
+            const rad = Math.min(cellW, cellH) * (0.18 + 0.3 * Math.sqrt(n / max)) * pop;
             ctx.beginPath();
             ctx.arc(x, y, rad, 0, Math.PI * 2);
             ctx.fillStyle = ink;
@@ -150,7 +166,13 @@ export function GridCanvas({ selected = null, onSelect, target = null, mine = nu
 
       // Player's guess: a map pin pointing at the cell, so it can't be mistaken for the crowd's dots.
       // It hangs below the cell on the top rows, where there's no room above.
-      if (me) {
+      let pinDrop = 1;
+      if (me && !still && anim.current.replayAt) {
+        const p = (now - anim.current.replayAt - DOT_SWEEP_MS * 0.6) / PIN_DROP_MS;
+        if (p < 1) animating = true;
+        pinDrop = p <= 0 ? 0 : easeOutBack(p);
+      }
+      if (me && pinDrop > 0) {
         const [x, y] = center(me);
         const head = Math.max(8, Math.min(cellW, cellH) * 0.7);
         const rise = head * 2.3;
@@ -159,6 +181,9 @@ export function GridCanvas({ selected = null, onSelect, target = null, mine = nu
         ctx.save();
         ctx.translate(x, y);
         if (flip) ctx.scale(1, -1);
+        // Dropping in: falls from above its spot (from below when it hangs under the cell) and lands.
+        ctx.translate(0, -(1 - pinDrop) * head * 2.5);
+        ctx.globalAlpha = Math.min(1, pinDrop * 2);
         ctx.beginPath();
         ctx.moveTo(0, 0);
         ctx.arc(0, -rise, head, Math.PI / 2 + tilt, Math.PI / 2 - tilt + Math.PI * 2);
@@ -180,6 +205,7 @@ export function GridCanvas({ selected = null, onSelect, target = null, mine = nu
         ctx.lineWidth = 1;
         ctx.stroke();
         ctx.restore();
+        ctx.globalAlpha = 1;
       }
 
       // Selection: the tapped cell grows slightly with a high-contrast outline.
@@ -221,6 +247,12 @@ export function GridCanvas({ selected = null, onSelect, target = null, mine = nu
     anim.current.revealAt = performance.now();
     kick();
   }, [target?.r, target?.c, kick]);
+
+  useEffect(() => {
+    if (!replay) return;
+    anim.current.replayAt = performance.now();
+    kick();
+  }, [replay, kick]);
 
   useEffect(() => {
     kick();

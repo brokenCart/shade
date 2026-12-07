@@ -254,7 +254,7 @@ export const App = () => {
           onWriteClue={() => setStep('clue')}
           onVote={() => setStep('vote')}
           onShared={() => setState({ ...state, me: { ...state.me, shared: true } })}
-          onRefresh={() => void load(true)}
+          onRefresh={() => load(true)}
         />
       );
   }
