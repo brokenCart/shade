@@ -16,6 +16,7 @@ import type {
 } from '../shared/api';
 import type { Cell } from '../shared/grid';
 import { ErrorCard, Header } from './components/Bits';
+import { byline } from './lib/clue';
 import { Crayons } from './components/Brand';
 import { appReady, post, get, startJourney } from './lib/api';
 import { store } from './lib/feel';
@@ -186,7 +187,7 @@ export const App = () => {
                         “{w.text}”
                       </span>{' '}
                       <span className="muted" style={{ fontSize: 13 }}>
-                        {w.fromTeam ? 'from the Shade team' : `by u/${w.author}`}
+                        {w.fromTeam ? 'from the Shade team' : `by ${byline(w)}`}
                       </span>
                     </div>
                   ))

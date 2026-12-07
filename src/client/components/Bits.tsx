@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { ClueInfo, Heatmap, PaletteSwatch } from '../../shared/api';
 import { cellAt, cellLabel, COLS, ROWS, type Cell } from '../../shared/grid';
 import { buzz, easeOut, reducedMotion } from '../lib/feel';
+import { byline } from '../lib/clue';
 import { Wordmark } from './Brand';
 
 /** 5×5 magnified neighbourhood of the selection for precise picks on small screens. */
@@ -55,7 +56,7 @@ export function ClueLine({ clue, label }: { clue: ClueInfo; label?: string }) {
         <span className="hl">“{clue.text}”</span>
       </p>
       <span className="muted" style={{ fontSize: 14 }}>
-        {clue.fromTeam ? 'from the Shade team' : `Clue by u/${clue.author}`}
+        {clue.fromTeam ? 'from the Shade team' : `Clue by ${byline(clue)}`}
       </span>
     </div>
   );

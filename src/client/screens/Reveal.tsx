@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import type { ClueInfo, GuessResult, Heatmap, UserStats } from '../../shared/api';
 import { cellAt, cellLabel, scoreGuess } from '../../shared/grid';
 import { ClueLine, CountUp, Header, HeatLegend, PaletteStrip } from '../components/Bits';
+import { byline } from '../lib/clue';
 import { GridCanvas } from '../components/GridCanvas';
 import { buzz, reducedMotion } from '../lib/feel';
 
@@ -113,7 +114,7 @@ export function RevealScreen({ day, result, heat, clue1, clue2, stats, onContinu
         <ClueLine clue={clue1} />
         {clue2 && (
           <span className="muted" style={{ fontSize: 14 }}>
-            Clue #2: “{clue2.text}” {clue2.fromTeam ? '· from the Shade team' : `· by u/${clue2.author}`}
+            Clue #2: “{clue2.text}” {clue2.fromTeam ? '· from the Shade team' : `· by ${byline(clue2)}`}
           </span>
         )}
       </div>
