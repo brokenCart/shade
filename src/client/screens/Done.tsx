@@ -40,7 +40,21 @@ function useCountdown(): string {
   return t;
 }
 
-function Board({ title, tip, rank, rows, unit }: { title: string; tip: string; rank: number | null; rows: LeaderRow[]; unit: string }) {
+function Board({
+  title,
+  tip,
+  rank,
+  rows,
+  unit,
+  empty,
+}: {
+  title: string;
+  tip: string;
+  rank: number | null;
+  rows: LeaderRow[];
+  unit: string;
+  empty: string;
+}) {
   return (
     <div className="stack" style={{ gap: 6, flex: '1 1 220px', minWidth: 0 }}>
       <span className="tag">
@@ -49,7 +63,7 @@ function Board({ title, tip, rank, rows, unit }: { title: string; tip: string; r
       </span>
       {rows.length === 0 ? (
         <span className="muted" style={{ fontSize: 15 }}>
-          No scores yet.
+          {empty}
         </span>
       ) : (
         <ol className="stack" style={{ margin: 0, padding: 0, gap: 4, listStyle: 'none', fontSize: 15 }}>
@@ -224,7 +238,7 @@ export function DoneScreen(p: Props) {
         <span className="muted" style={{ fontSize: 14 }}>
           Posts this as your reply to the pinned results comment. It doesn’t show the answer.
         </span>
-        {shareError && <span style={{ fontSize: 15 }}>{shareError}</span>}
+        {shareError && <span className="field-error">{shareError}</span>}
         <button className="btn pink" disabled={p.shared || sharing} onClick={(e) => void share(e)}>
           {p.shared ? 'Shared ✓' : sharing ? 'Sharing…' : 'Share result'}
         </button>
@@ -254,8 +268,8 @@ export function DoneScreen(p: Props) {
 
       {me && (
         <div className="card row" style={{ alignItems: 'flex-start', flexWrap: 'wrap', gap: 16 }}>
-          <Board title="Top guessers" tip={TIPS.topGuessers} rank={me.seasonRank} rows={me.seasonTop} unit="pts" />
-          <Board title="Top clue writers" tip={TIPS.topClueWriters} rank={me.cluesmithRank} rows={me.cluesmithTop} unit="pts" />
+          <Board title="Top guessers" tip={TIPS.topGuessers} rank={me.seasonRank} rows={me.seasonTop} unit="pts" empty="No scores yet this month." />
+          <Board title="Top clue writers" tip={TIPS.topClueWriters} rank={me.cluesmithRank} rows={me.cluesmithTop} unit="pts" empty="Clue points are added when each day ends." />
         </div>
       )}
 

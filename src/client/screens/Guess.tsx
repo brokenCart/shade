@@ -72,7 +72,7 @@ export function GuessScreen(p: Props) {
             />
             <strong style={{ fontVariantNumeric: 'tabular-nums' }}>{cellLabel(sel.r, sel.c)}</strong>
             <span className="muted" style={{ fontSize: 15 }}>
-              fine-tune below
+              tap below to fine-tune
             </span>
           </span>
         ) : (

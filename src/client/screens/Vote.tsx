@@ -111,13 +111,13 @@ export function VoteScreen({ day, streak, target, onSubmit, onDone }: Props) {
         </div>
       )}
 
-      {error && <ErrorCard message={error} />}
+      {error && <span className="field-error">{error}</span>}
       {choices && choices.length > 0 && (
         <button className="btn" disabled={!picked.length || busy} onClick={() => void submit()}>
           {busy ? 'Voting…' : picked.length ? `Vote for ${picked.length} clue${picked.length > 1 ? 's' : ''}` : 'Pick a clue'}
         </button>
       )}
-      <button className="btn quiet" onClick={onDone}>
+      <button className={empty ? 'btn ghost' : 'btn quiet'} onClick={onDone}>
         Back to home
       </button>
     </div>
