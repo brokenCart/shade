@@ -39,9 +39,6 @@
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --font: 'Fredoka', ui-rounded, 'Arial Rounded MT Bold', system-ui, sans-serif;
-  /* Old names some components still read. */
-  --display: var(--font);
-  --ui: var(--font);
   color-scheme: light;
 }
 
@@ -241,9 +238,6 @@ input {
   box-shadow: 3px 3px 0 var(--shadow);
   transform: rotate(-4deg);
 }
-.sticker.star {
-  background: var(--yellow);
-}
 
 /* ---------- Buttons ---------- */
 
@@ -286,9 +280,6 @@ input {
 }
 .btn.pink {
   --btn: var(--pink);
-}
-.btn.green {
-  --btn: var(--green);
 }
 .btn.ghost {
   --btn: var(--card);

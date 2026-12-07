@@ -66,7 +66,7 @@ describe('scoring curve', () => {
     expect(scoreGuess({ r: 4, c: 9 }, { r: 4, c: 9 })).toBe(100);
   });
 
-  it('scores neighbouring cells around 85–90', () => {
+  it('scores neighboring cells around 85–90', () => {
     expect(avg(all(0, 1))).toBeGreaterThanOrEqual(84);
     expect(avg(all(1, 0))).toBeGreaterThanOrEqual(82);
     expect(avg(all(0, 1))).toBeLessThanOrEqual(93);

@@ -8,7 +8,7 @@ import { Wordmark } from './Brand';
 import { TIPS } from '../lib/tips';
 import { Term } from './Term';
 
-/** 5×5 magnified neighbourhood of the selection for precise picks on small screens. */
+/** 5×5 magnified neighborhood of the selection for precise picks on small screens. */
 export function Loupe({ center, onPick }: { center: Cell; onPick: (c: Cell) => void }) {
   const r0 = Math.min(ROWS - 5, Math.max(0, center.r - 2));
   const cells: Cell[] = [];
@@ -217,7 +217,7 @@ export function HeatLegend({ heat, showMine, archive = false }: { heat: Heatmap;
   );
 }
 
-/** Counts up to `to` with an ease-out over ~400ms (instant with reduced motion). */
+/** Counts up to `to` with an ease-out over ~600ms (instant with reduced motion). */
 export function CountUp({ to, className }: { to: number; className?: string }) {
   const still = reducedMotion();
   const [n, setN] = useState(0);

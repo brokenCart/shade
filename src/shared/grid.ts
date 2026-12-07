@@ -7,7 +7,7 @@ export const HUE_STEP = 360 / COLS; // 12°
 export const L_TOP = 0.9;
 export const L_BOTTOM = 0.35;
 
-/** ΔE (OKLab) at which a guess scores 0. Tuned so a neighbouring cell scores ~85–90. */
+/** ΔE (OKLab) at which a guess scores 0. Tuned so a neighboring cell scores ~85–90. */
 export const SCORE_SCALE = 0.34;
 /** Multiplier applied when the player peeked at clue #2. */
 export const PEEK_MULTIPLIER = 0.7;

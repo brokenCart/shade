@@ -108,7 +108,7 @@ Only strings, hashes, sorted sets and counters are used.
 
   Reddit only records these events for allowlisted apps and rejects them from playtest versions, as the logs show. The Redis `funnel:{N}` counts are kept either way.
 - **Posting as the user during playtest:** Devvit posts `runAs: 'USER'` comments from the app account unless the person tapping is the app owner. Once the app is approved, comments post as each player.
-- **Look:** a crayon-box theme. Light mode is cream construction paper and dark mode is a green chalkboard. The font is Fredoka (SIL Open Font License, `src/client/fonts/OFL.txt`), bundled with the app so it makes no external requests.
+- **Look:** a crayon-box theme. Light mode is cream construction paper and dark mode is the same crayons on night paper. The font is Fredoka (SIL Open Font License, `src/client/fonts/OFL.txt`), bundled with the app so it makes no external requests.
 - **Music:** a music-box loop synthesized with Web Audio in `src/client/lib/music.ts`, so there are no audio files. It starts on the first tap, pauses while the post is hidden, and the speaker button in the header mutes it (remembered per device).
 
 ## Submission checklist
@@ -122,7 +122,7 @@ Only strings, hashes, sorted sets and counters are used.
 - [x] Banned color words, the profanity filter and mod clue removal.
 - [x] Screens for loading, already played, archive, network error with retry, rejected clue, no clues yet, rollover soon, and logged out.
 - [x] Journeys wired, with the Redis funnel counts as a fallback.
-- [x] Client JS and CSS total about 89 KB gzipped, plus a 30 KB font file.
+- [x] Client JS and CSS total about 94 KB gzipped, plus a 30 KB font file.
 - [x] Write 14 days of `seed/days.json`.
 - [x] Playtested in r/shade_daily_dev: install created Shade #1 with its pinned comment, the mod rollover created #2 (a repeat did nothing), and share replied to the pinned comment.
 - [ ] Measure time to interactive on a real phone.

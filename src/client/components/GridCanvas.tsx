@@ -25,7 +25,7 @@ const DOT_SWEEP_MS = 240;
 const DOT_POP_MS = 170;
 const PIN_DROP_MS = 240;
 
-/** Theme colors from the stylesheet, so the canvas matches light (paper) and dark (chalkboard). */
+/** Theme colors from the stylesheet, so the canvas matches light (cream paper) and dark (night paper). */
 function inkColors() {
   const css = getComputedStyle(document.documentElement);
   const read = (name: string, fallback: string) => css.getPropertyValue(name).trim() || fallback;
