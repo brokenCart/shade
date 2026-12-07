@@ -117,15 +117,9 @@ export function VoteScreen({ day, streak, target, onSubmit, onDone }: Props) {
           {busy ? 'Voting…' : picked.length ? `Vote for ${picked.length} clue${picked.length > 1 ? 's' : ''}` : 'Pick a clue'}
         </button>
       )}
-      {empty ? (
-        <button className="btn" onClick={onDone}>
-          See today’s results
-        </button>
-      ) : (
-        <button className="btn quiet" onClick={onDone}>
-          Skip voting
-        </button>
-      )}
+      <button className="btn quiet" onClick={onDone}>
+        {empty ? 'See today’s results' : 'Skip voting'}
+      </button>
     </div>
   );
 }
