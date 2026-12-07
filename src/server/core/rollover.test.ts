@@ -5,6 +5,7 @@ import { namesIn } from '../test/groups';
 import { clueCells, getDay, getState, submitClue, submitGuess, submitVote, peek, SEED_MISSING_CLUE } from './game';
 import { K } from './keys';
 import { finalizeDay, runRollover } from './rollover';
+import { resetGame } from './reset';
 import { loadSeedIntoRedis, parseSeedFile } from './seed';
 import type { Deps, RedditOps } from './types';
 
@@ -297,5 +298,63 @@ describe('finalizeDay', () => {
     expect(await t.redis.zScore(K.lbCluesmith('2026-12'), 't2_w1')).toBe(135);
     expect(await t.redis.zScore(K.lbCluesmith('2026-12'), 't2_w2')).toBe(35);
     expect(await t.redis.hGetAll(K.heatFinal(1))).toEqual({ '5,13': '2' });
+  });
+});
+
+describe('resetGame', () => {
+  let t: ReturnType<typeof setup>;
+  beforeEach(async () => {
+    t = setup();
+    await loadSeedIntoRedis(t.redis, parseSeedFile(SEED));
+  });
+
+  /** Every key with data in it, other than the seed and rate limits (those expire within a minute). */
+  const leftovers = () =>
+    [
+      ...[...t.strings.keys()],
+      ...[...t.hashes].filter(([, m]) => m.size).map(([k]) => k),
+      ...[...t.zsets].filter(([, m]) => m.size).map(([k]) => k),
+    ].filter((k) => !k.startsWith('seed:') && !k.startsWith('rate:'));
+
+  async function playTwoDays() {
+    await runRollover(t.deps, t.reddit, { source: 'install' });
+    const [a = '', b = ''] = namesIn(0, 1, 2);
+    const as = (name: string, postId: string | null) => ({ uid: `t2_${name}`, username: name, postId });
+    const p1 = t.posts[0] ?? null;
+    await submitGuess(t.deps, as(a, p1), 5, 13);
+    await submitClue(t.deps, as(a, p1), 'Lemon drop');
+    await submitVote(t.deps, as(b, p1), [await t.redis.hGet(K.userClue(1), `t2_${a}`)]);
+    t.setNow('2026-12-09T00:00:03Z');
+    await runRollover(t.deps, t.reddit, { source: 'cron' });
+    await submitGuess(t.deps, as(b, t.posts[1] ?? null), 2, 4);
+    await peek(t.deps, as(a, t.posts[1] ?? null));
+  }
+
+  it('deletes every post and all game data but keeps the seed', async () => {
+    await playTwoDays();
+    expect(leftovers().length).toBeGreaterThan(10);
+    const deleted: string[] = [];
+    const res = await resetGame(t.redis, async (id) => void deleted.push(id), t.deps.now());
+    expect(res).toEqual({ days: 2, postsDeleted: 2, postsFailed: 0 });
+    expect(deleted.sort()).toEqual([...t.posts].sort());
+    expect(leftovers()).toEqual([]);
+    expect(await t.redis.hGetAll(K.seed(1))).not.toEqual({});
+
+    // The next rollover starts over at Shade #1, from the seed.
+    expect(await runRollover(t.deps, t.reddit, { source: 'menu', expectedDay: 1 })).toMatchObject({ status: 'created', day: 1 });
+    expect(await getDay(t.redis, 1)).toMatchObject({ clue1: 'Old swimming pool' });
+  });
+
+  it('still clears the data when a post can’t be deleted', async () => {
+    await playTwoDays();
+    const res = await resetGame(
+      t.redis,
+      async (id) => {
+        if (id === t.posts[0]) throw new Error('gone');
+      },
+      t.deps.now()
+    );
+    expect(res).toEqual({ days: 2, postsDeleted: 1, postsFailed: 1 });
+    expect(leftovers()).toEqual([]);
   });
 });

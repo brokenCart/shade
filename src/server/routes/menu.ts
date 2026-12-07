@@ -62,3 +62,21 @@ menu.post('/funnel', async (c) => {
   const steps = ['splash_open', 'guess_locked', 'clue_submitted', 'vote_cast', 'share_tapped'];
   return c.json<UiResponse>({ showToast: `#${day} ` + steps.map((s) => `${s.split('_')[0]} ${f[s] ?? 0}`).join(' · ') });
 });
+
+/** Moderator: delete every Shade post and all game data (asks the mod to type "reset"). */
+menu.post('/reset', async (c) => {
+  const day = await getCurrentDay(redis);
+  if (!day) return c.json<UiResponse>({ showToast: 'There are no Shade days to delete.' });
+  return c.json<UiResponse>({
+    showForm: {
+      name: 'resetForm',
+      form: {
+        title: `Delete Shade #1 to #${day}?`,
+        description:
+          'Deletes every Shade post and all scores, streaks, palettes, clues and votes. This can’t be undone. The seed stays. The next rollover creates Shade #1.',
+        acceptLabel: 'Delete everything',
+        fields: [{ name: 'confirm', label: 'Type reset to confirm', type: 'string', required: true }],
+      },
+    },
+  });
+});

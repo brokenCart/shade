@@ -25,6 +25,17 @@ export const redditOps: RedditOps = {
   },
 };
 
+function isPostId(id: string): id is `t3_${string}` {
+  return id.startsWith('t3_');
+}
+
+/** Delete one of the app's own posts (its comments go with it). */
+export async function deleteAppPost(postId: string): Promise<void> {
+  if (!isPostId(postId)) throw new Error(`not a post id: ${postId}`);
+  const post = await reddit.getPostById(postId);
+  await post.delete();
+}
+
 export function postUrl(postId: string): string {
   const id = postId.replace(/^t3_/, '');
   return `https://www.reddit.com/r/${context.subredditName}/comments/${id}`;

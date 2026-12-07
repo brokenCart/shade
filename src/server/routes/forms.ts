@@ -2,7 +2,8 @@ import { Hono } from 'hono';
 import type { UiResponse } from '@devvit/web/shared';
 import { redis } from '@devvit/web/server';
 import { getCurrentDay, removeClue } from '../core/game';
-import { postUrl, redditOps } from '../core/reddit';
+import { deleteAppPost, postUrl, redditOps } from '../core/reddit';
+import { resetGame } from '../core/reset';
 import { runRollover } from '../core/rollover';
 
 export const forms = new Hono();
@@ -39,4 +40,19 @@ forms.post('/remove-clue-submit', async (c) => {
   if (!id || !day) return c.json<UiResponse>({ showToast: 'Pick a clue to remove.' });
   const removed = await removeClue(redis, day, id);
   return c.json<UiResponse>({ showToast: removed ? 'Clue and its votes removed.' : 'That clue was already gone.' });
+});
+
+forms.post('/reset-submit', async (c) => {
+  const { confirm } = await c.req.json<{ confirm?: string }>();
+  if (confirm?.trim().toLowerCase() !== 'reset') return c.json<UiResponse>({ showToast: 'Nothing deleted. Type reset to confirm.' });
+  try {
+    const res = await resetGame(redis, deleteAppPost, new Date());
+    const failed = res.postsFailed ? ` ${res.postsFailed} post(s) couldn’t be deleted; remove them by hand.` : '';
+    return c.json<UiResponse>({
+      showToast: { text: `Deleted ${res.postsDeleted} post(s) and all game data.${failed}`, appearance: res.postsFailed ? 'neutral' : 'success' },
+    });
+  } catch (error) {
+    console.error('[reset]', error);
+    return c.json<UiResponse>({ showToast: 'Reset failed. Check the app logs.' });
+  }
 });

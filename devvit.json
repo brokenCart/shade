@@ -57,12 +57,20 @@
         "location": "subreddit",
         "forUserType": "moderator",
         "endpoint": "/internal/menu/funnel"
+      },
+      {
+        "label": "Shade: delete all posts and reset",
+        "description": "Delete every Shade post and all game data, so the next rollover starts at Shade #1",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/reset"
       }
     ]
   },
   "forms": {
     "rolloverForm": "/internal/form/rollover-submit",
-    "removeClueForm": "/internal/form/remove-clue-submit"
+    "removeClueForm": "/internal/form/remove-clue-submit",
+    "resetForm": "/internal/form/reset-submit"
   },
   "triggers": {
     "onAppInstall": "/internal/triggers/on-app-install",
