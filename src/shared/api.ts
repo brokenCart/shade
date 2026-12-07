@@ -1,18 +1,128 @@
-export type InitResponse = {
-  type: 'init';
-  postId: string;
-  count: number;
-  username: string;
+// Request/response shapes shared by client and server.
+
+export type CellRef = { r: number; c: number };
+
+export type ClueInfo = { text: string; author: string; fromTeam: boolean };
+
+export type Heatmap = {
+  /** "r,c" → count of real guesses. */
+  cells: Record<string, number>;
+  total: number;
+  /** Labeled "Shade team test guesses" shown only while real guesses < 5. */
+  testLayer: string[] | null;
 };
 
-export type IncrementResponse = {
-  type: 'increment';
-  postId: string;
-  count: number;
+export type GuessResult = {
+  r: number;
+  c: number;
+  score: number;
+  peeked: boolean;
+  bullseye: boolean;
+  target: CellRef;
+  /** True when the swatch was added to the season palette. */
+  collected: boolean;
+  archive: boolean;
 };
 
-export type DecrementResponse = {
-  type: 'decrement';
-  postId: string;
-  count: number;
+export type PaletteSwatch = { day: number; hex: string };
+
+export type MyProgress = {
+  guess: GuessResult | null;
+  peeked: boolean;
+  clue: string | null;
+  voted: boolean;
+  shared: boolean;
 };
+
+export type UserStats = {
+  streak: number;
+  bestStreak: number;
+  played: number;
+  bullseyes: number;
+  palette: PaletteSwatch[];
+  season: string;
+};
+
+export type DayMode = 'live' | 'archive';
+
+export type StateResponse = {
+  type: 'state';
+  day: number;
+  currentDay: number;
+  mode: DayMode;
+  dateISO: string;
+  clue1: ClueInfo;
+  /** Only present after the player peeked or guessed. */
+  clue2: ClueInfo | null;
+  playCount: number;
+  /** Target for today's clue round (live days only). */
+  clueTarget: CellRef | null;
+  /** Present after the player guessed (live) — the guess-round heatmap. */
+  heatmap: Heatmap | null;
+  /** Archive: winning clues written for this day's clue target, and its final heatmap. */
+  archiveWinners: ClueInfo[] | null;
+  me: MyProgress;
+  stats: UserStats;
+  loggedIn: boolean;
+  /** True from 23:58 UTC until the next rollover finishes. */
+  rolloverSoon: boolean;
+  /** Link to the latest live day when viewing an archive post. */
+  latestPostUrl: string | null;
+};
+
+export type PeekResponse = { type: 'peek'; clue2: ClueInfo };
+
+export type GuessResponse = {
+  type: 'guess';
+  result: GuessResult;
+  heatmap: Heatmap | null;
+  clue1: ClueInfo;
+  clue2: ClueInfo | null;
+  stats: UserStats;
+};
+
+export type ClueResponse = { type: 'clue'; text: string };
+
+export type VoteChoice = { id: string; text: string; fromTeam: boolean };
+export type CluesResponse = { type: 'clues'; choices: VoteChoice[]; closed: boolean };
+
+export type VoteResponse = { type: 'vote'; votedIds: string[] };
+
+export type ClueStats = {
+  day: number;
+  text: string;
+  votes: number;
+  rank: number;
+  totalClues: number;
+  /** Set when the clue was picked as clue #1 or #2 for the next day. */
+  played: { slot: 1 | 2; guesses: number; avgScore: number } | null;
+};
+
+export type LeaderRow = { name: string; score: number };
+
+export type MeResponse = {
+  type: 'me';
+  stats: UserStats;
+  seasonRank: number | null;
+  cluesmithRank: number | null;
+  yesterdayClue: ClueStats | null;
+  seasonTop: LeaderRow[];
+  cluesmithTop: LeaderRow[];
+};
+
+export type ResultsResponse = {
+  type: 'results';
+  day: number;
+  heatmap: Heatmap;
+  target: CellRef | null;
+  clue1: ClueInfo;
+  clue2: ClueInfo | null;
+  winners: ClueInfo[];
+  top: LeaderRow[];
+};
+
+export type ShareResponse = { type: 'share'; text: string; asUser: boolean };
+
+export type SplashResponse = { type: 'splash'; day: number; clue: string; playCount: number; mode: DayMode };
+
+export type ErrorResponse = { type: 'error'; code: string; message: string };
