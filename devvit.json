@@ -79,5 +79,8 @@
   "scripts": {
     "dev": "vite build --watch",
     "build": "vite build"
+  },
+  "dev": {
+    "subreddit": "shade_daily_dev"
   }
 }
