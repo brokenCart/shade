@@ -1,6 +1,7 @@
 import { useEffect, useState, type MouseEvent, type ReactNode } from 'react';
 import { canRunAsUser, navigateTo, showToast } from '@devvit/web/client';
 import type { ClueInfo, CluesResponse, GuessResult, Heatmap, HistoryResponse, LeaderRow, PastShade, MeResponse, ShareResponse, StateResponse, UserStats } from '../../shared/api';
+import { crayonRank } from '../../shared/ranks';
 import { shareLines } from '../../shared/share';
 import { ErrorCard, Header, HeatLegend, MonthPalette } from '../components/Bits';
 import { GridCanvas } from '../components/GridCanvas';
@@ -126,6 +127,23 @@ function Board({
           )}
         </ol>
       )}
+    </div>
+  );
+}
+
+/** This month's crayon rank, and how far it is to the next one. */
+function RankLine({ points }: { points: number }) {
+  const rank = crayonRank(points);
+  return (
+    <div className="row" style={{ flexWrap: 'wrap', gap: 8 }}>
+      <span className="rank-badge">
+        <Term tip={TIPS.rank} bare>
+          🖍️ <span className="term-word">{rank.title}</span>
+        </Term>
+      </span>
+      <span className="muted" style={{ fontSize: 14 }}>
+        {rank.next ? `${rank.next.toGo} pts to ${rank.next.title}` : 'Top rank this month'}
+      </span>
     </div>
   );
 }
@@ -405,6 +423,7 @@ export function DoneScreen(p: Props) {
             </Term>
           </span>
         </div>
+        {me && <RankLine points={me.seasonMe?.score ?? 0} />}
         <MonthPalette
           season={p.stats.season}
           todayDate={Number((p.dateISO || new Date().toISOString()).slice(8, 10))}

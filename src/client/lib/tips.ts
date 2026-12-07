@@ -2,6 +2,7 @@
 export const TIPS = {
   streak: 'Your streak: days in a row you’ve played. Skip a day and it starts over.',
   best: 'Your longest streak so far.',
+  rank: 'Your crayon rank, from this month’s guess points: Doodler, Sketcher (250), Painter (750), Colorist (1500), Master (2400). Resets each month.',
   bullseye: 'Bullseyes: times you tapped the exact color.',
   swatch: 'A swatch is a day’s color you scored 80 or more on. They fill your palette, which starts fresh each month.',
   palette: 'Your colors this month. Score 80 or more and that day’s color is added as a swatch.',

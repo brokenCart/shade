@@ -55,6 +55,8 @@ Empty entries are ignored. A day with no seed and no player clues shows the clue
 
 **Scoring.** `score = round(100 × max(0, 1 − ΔE / 0.34))`, where ΔE is the OKLab distance. Across the grid, a guess one hue away scores about 91 and one row away about 85. The right hue 3 or 4 rows off scores 40 to 55. Showing clue #2 multiplies the score by 0.7. A score of 80 or more adds the color to your season palette.
 
+**Crayon ranks.** Your monthly guess points give you a title: Doodler, Sketcher (250), Painter (750), Colorist (1500) and Master (2400). It's shown on the home screen and resets with the month.
+
 **Rollover** runs from the cron job (`0 0 * * *` UTC), the install trigger, or the mod menu:
 1. Picks the answer from yesterday's clue colors: a seeded random pick among the colors that got player clues, or color 0 if none did.
 2. Ranks that color's clues by votes, and the top two become clue #1 and #2. Team clues compete on votes too. On a tie, player clues beat team clues and earlier submissions win. Any gap is filled from the seed.

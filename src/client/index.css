@@ -975,6 +975,18 @@ input:focus-visible {
   color: var(--muted);
 }
 
+.rank-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 12px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--purple);
+  color: var(--dark-ink);
+  font: 700 15px/1.2 var(--font);
+  box-shadow: 2px 2px 0 var(--shadow);
+}
+
 .seg {
   display: inline-flex;
   padding: 2px;
