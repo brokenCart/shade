@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { ClueInfo, Heatmap, PaletteSwatch } from '../../shared/api';
 import { cellAt, cellLabel, COLS, ROWS, type Cell } from '../../shared/grid';
 import { buzz, easeOut, reducedMotion } from '../lib/feel';
+import { Wordmark } from './Brand';
 
 /** 5×5 magnified neighbourhood of the selection for precise picks on small screens. */
 export function Loupe({ center, onPick }: { center: Cell; onPick: (c: Cell) => void }) {
@@ -33,16 +34,12 @@ export function Header({ day, archive, streak }: { day: number; archive?: boolea
   return (
     <div className="spread">
       <div className="row">
-        <span className="wordmark" style={{ fontSize: 22 }}>
-          Shade
-        </span>
-        <span className="muted" style={{ fontWeight: 600 }}>
-          #{day}
-        </span>
+        <Wordmark />
+        {day > 0 && <span className="daybadge">#{day}</span>}
         {archive && <span className="pill">Archive</span>}
       </div>
       {streak !== undefined && streak > 0 && (
-        <span className="pill" aria-label={`${streak} day streak`}>
+        <span className="pill streak" aria-label={`${streak} day streak`}>
           🔥 {streak}
         </span>
       )}
@@ -54,7 +51,9 @@ export function ClueLine({ clue, label }: { clue: ClueInfo; label?: string }) {
   return (
     <div className="stack" style={{ gap: 6 }}>
       {label && <span className="tag">{label}</span>}
-      <p className="clue-big">“{clue.text}”</p>
+      <p className="clue-big">
+        <span className="hl">“{clue.text}”</span>
+      </p>
       <span className="muted" style={{ fontSize: 14 }}>
         {clue.fromTeam ? 'from the Shade team' : `Clue by u/${clue.author}`}
       </span>
@@ -80,18 +79,18 @@ export function HeatLegend({ heat, showMine, archive = false }: { heat: Heatmap;
   return (
     <div className="legend">
       <span>
-        <i style={{ background: 'var(--ink)' }} />
+        <i style={{ background: 'var(--ink)', opacity: 0.75 }} />
         {heat.total} {heat.total === 1 ? 'guess' : 'guesses'}{archive ? '' : ' today'}
       </span>
       {showMine && (
         <span>
-          <i style={{ border: '2px solid var(--ink)', background: 'transparent' }} />
+          <i style={{ border: '2px solid var(--ink)', background: 'var(--card)', boxSizing: 'border-box' }} />
           your pick
         </span>
       )}
       {heat.testLayer && (
         <span>
-          <i style={{ border: '1.5px dashed var(--ink)', background: 'transparent' }} />
+          <i style={{ border: '1.5px dashed var(--ink)', background: 'transparent', boxSizing: 'border-box' }} />
           Shade team test guesses
         </span>
       )}
@@ -131,7 +130,10 @@ export function Dots({ count, at }: { count: number; at: number }) {
 export function ErrorCard({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
     <div className="card stack" role="alert">
-      <strong>Something went wrong.</strong>
+      <span className="tag" style={{ background: 'var(--red)' }}>
+        Oops
+      </span>
+      <strong style={{ fontSize: 18 }}>Something went wrong.</strong>
       <span className="muted">{message}</span>
       {onRetry && (
         <button className="btn ghost" onClick={onRetry}>
