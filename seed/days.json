@@ -1,6 +1,6 @@
 {
   "_README": [
-    "PLACEHOLDER — hand-write this file before playtesting. Shade will not invent clues.",
+    "Each entry below is one day's guess round. Edit freely; the rules below are the same ones players follow.",
     "Each entry is the GUESS ROUND for that day: the secret target cell and the two clues players read.",
     "target: cell label like \"F-14\" (row letter A–L top→bottom = light→dark, column 1–30 = hue 0°→348°).",
     "clue1 / clue2: 1–3 words, ≤24 chars, no color words (same rules players follow).",
@@ -12,114 +12,143 @@
   "days": [
     {
       "day": 1,
-      "target": "",
-      "clue1": "",
-      "clue2": "",
-      "extraClues": [],
+      "target": "C-8",
+      "clue1": "New York taxi",
+      "clue2": "Egg yolk",
+      "extraClues": [
+        "Rubber duck",
+        "Mustard"
+      ],
       "testGuesses": []
     },
     {
       "day": 2,
-      "target": "",
-      "clue1": "",
-      "clue2": "",
-      "extraClues": [],
+      "target": "H-22",
+      "clue1": "Denim jacket",
+      "clue2": "Facebook logo",
+      "extraClues": [
+        "Sapphire ring"
+      ],
       "testGuesses": []
     },
     {
       "day": 3,
-      "target": "",
-      "clue1": "",
-      "clue2": "",
-      "extraClues": [],
+      "target": "A-1",
+      "clue1": "Ballet slippers",
+      "clue2": "Strawberry milk",
+      "extraClues": [
+        "Cherry blossom"
+      ],
       "testGuesses": []
     },
     {
       "day": 4,
-      "target": "",
-      "clue1": "",
-      "clue2": "",
-      "extraClues": [],
+      "target": "F-13",
+      "clue1": "Football pitch",
+      "clue2": "Fresh cut grass",
+      "extraClues": [
+        "Frog"
+      ],
       "testGuesses": []
     },
     {
       "day": 5,
-      "target": "",
-      "clue1": "",
-      "clue2": "",
-      "extraClues": [],
+      "target": "J-3",
+      "clue1": "Old brick wall",
+      "clue2": "Barn door",
+      "extraClues": [
+        "Dried rose petals"
+      ],
       "testGuesses": []
     },
     {
       "day": 6,
-      "target": "",
-      "clue1": "",
-      "clue2": "",
-      "extraClues": [],
+      "target": "B-17",
+      "clue1": "Tropical lagoon",
+      "clue2": "Swimming pool",
+      "extraClues": [
+        "Mermaid tail"
+      ],
       "testGuesses": []
     },
     {
       "day": 7,
-      "target": "",
-      "clue1": "",
-      "clue2": "",
-      "extraClues": [],
+      "target": "E-26",
+      "clue1": "Grape bubblegum",
+      "clue2": "Lilac bush",
+      "extraClues": [
+        "Amethyst"
+      ],
       "testGuesses": []
     },
     {
       "day": 8,
-      "target": "",
-      "clue1": "",
-      "clue2": "",
-      "extraClues": [],
+      "target": "L-24",
+      "clue1": "Midnight sky",
+      "clue2": "Police uniform",
+      "extraClues": [
+        "Ink stain"
+      ],
       "testGuesses": []
     },
     {
       "day": 9,
-      "target": "",
-      "clue1": "",
-      "clue2": "",
-      "extraClues": [],
+      "target": "E-5",
+      "clue1": "Traffic cone",
+      "clue2": "Pumpkin",
+      "extraClues": [
+        "Tangerine"
+      ],
       "testGuesses": []
     },
     {
       "day": 10,
-      "target": "",
-      "clue1": "",
-      "clue2": "",
-      "extraClues": [],
+      "target": "A-14",
+      "clue1": "Mint ice cream",
+      "clue2": "Sea glass",
+      "extraClues": [
+        "Pistachio gelato"
+      ],
       "testGuesses": []
     },
     {
       "day": 11,
-      "target": "",
-      "clue1": "",
-      "clue2": "",
-      "extraClues": [],
+      "target": "K-11",
+      "clue1": "Army jacket",
+      "clue2": "Dill pickle",
+      "extraClues": [
+        "Swamp water"
+      ],
       "testGuesses": []
     },
     {
       "day": 12,
-      "target": "",
-      "clue1": "",
-      "clue2": "",
-      "extraClues": [],
+      "target": "C-1",
+      "clue1": "Bubblegum",
+      "clue2": "Flamingo",
+      "extraClues": [
+        "Piggy bank"
+      ],
       "testGuesses": []
     },
     {
       "day": 13,
-      "target": "",
-      "clue1": "",
-      "clue2": "",
-      "extraClues": [],
+      "target": "I-6",
+      "clue1": "Cinnamon stick",
+      "clue2": "Gingerbread man",
+      "extraClues": [
+        "Rusty nail"
+      ],
       "testGuesses": []
     },
     {
       "day": 14,
-      "target": "",
-      "clue1": "",
-      "clue2": "",
-      "extraClues": [],
+      "target": "G-29",
+      "clue1": "Dragon fruit",
+      "clue2": "Barbie convertible",
+      "extraClues": [
+        "Fuchsia"
+      ],
       "testGuesses": []
     }
   ]
