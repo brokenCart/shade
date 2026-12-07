@@ -7,9 +7,17 @@ import type { SplashResponse } from '../shared/api';
 
 type PostData = { day?: number; clue?: string };
 
+function readPostData(): PostData {
+  try {
+    return (context?.postData ?? {}) as PostData;
+  } catch {
+    return {};
+  }
+}
+
 /** Feed preview: wordmark, today's clue, play count, Play. No canvas work until the tap. */
 export const Splash = () => {
-  const pd = (context.postData ?? {}) as PostData;
+  const pd = readPostData();
   const [info, setInfo] = useState<SplashResponse | null>(null);
 
   useEffect(() => {
