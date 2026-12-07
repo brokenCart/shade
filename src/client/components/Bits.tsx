@@ -131,7 +131,7 @@ export function Dots({ count, at }: { count: number; at: number }) {
 export function ErrorCard({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
     <div className="card stack" role="alert">
-      <strong>Hmm, that didn’t work.</strong>
+      <strong>Something went wrong.</strong>
       <span className="muted">{message}</span>
       {onRetry && (
         <button className="btn ghost" onClick={onRetry}>

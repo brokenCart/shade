@@ -61,7 +61,7 @@ export function VoteScreen({ day, streak, target, onSubmit, onDone }: Props) {
         <div className="stack" style={{ gap: 4 }}>
           <span className="tag">Vote · pick up to {MAX_VOTES}</span>
           <span className="display" style={{ fontSize: 21, lineHeight: 1.15 }}>
-            Which clue would you most want to guess from tomorrow?
+            Which clue fits this color best?
           </span>
         </div>
       </div>
@@ -77,7 +77,7 @@ export function VoteScreen({ day, streak, target, onSubmit, onDone }: Props) {
       {choices && choices.length === 0 && (
         <div className="card stack">
           <strong>No clues to vote on yet.</strong>
-          <span className="muted">You’re early! Come back later today to vote on what others wrote.</span>
+          <span className="muted">Check back later today.</span>
         </div>
       )}
       {choices && choices.length > 0 && (

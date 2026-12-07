@@ -43,7 +43,7 @@ export function GuessScreen(p: Props) {
       <Header day={p.day} archive={p.archive} streak={p.streak} />
       {p.extraTop}
       {p.rolloverSoon && !p.archive && (
-        <div className="banner">A new Shade drops at 00:00 UTC. Guesses you lock in now still count for #{p.day}.</div>
+        <div className="banner">The next Shade starts at 00:00 UTC. Guesses locked in before then count for #{p.day}.</div>
       )}
       <ClueLine clue={p.clue1} label={p.archive ? 'This day’s clue' : 'Today’s clue'} />
       {p.clue2 && (
@@ -65,7 +65,7 @@ export function GuessScreen(p: Props) {
             />
             <strong style={{ fontVariantNumeric: 'tabular-nums' }}>{cellLabel(sel.r, sel.c)}</strong>
             <span className="muted" style={{ fontSize: 14 }}>
-              fine-tune below
+              adjust below
             </span>
           </span>
         ) : (
@@ -102,7 +102,7 @@ export function GuessScreen(p: Props) {
 
       {p.hasClue2 && !p.clue2 && (
         <button className="btn quiet" disabled={busy} onClick={() => void run(p.onPeek)}>
-          Stuck? Peek at clue #2 — your score ×0.7
+          Show clue #2 (score ×0.7)
         </button>
       )}
     </div>

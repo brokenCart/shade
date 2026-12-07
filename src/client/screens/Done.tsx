@@ -44,7 +44,7 @@ function Board({ title, rows, unit }: { title: string; rows: LeaderRow[]; unit: 
       <span className="tag">{title}</span>
       {rows.length === 0 ? (
         <span className="muted" style={{ fontSize: 14 }}>
-          Be the first on the board.
+          No scores yet.
         </span>
       ) : (
         <ol style={{ margin: 0, paddingLeft: 18, fontSize: 14 }}>
@@ -138,7 +138,7 @@ export function DoneScreen(p: Props) {
 
       {(!p.clued || !p.voted) && (
         <div className="card stack">
-          <strong>Shape tomorrow’s puzzle</strong>
+          <strong>Tomorrow’s puzzle</strong>
           <div className="row" style={{ flexWrap: 'wrap' }}>
             {!p.clued && (
               <button className="btn" onClick={p.onWriteClue}>
@@ -171,7 +171,7 @@ export function DoneScreen(p: Props) {
           {preview.join('\n')}
         </pre>
         <span className="muted" style={{ fontSize: 13 }}>
-          Posts this as a reply from you to the pinned results comment. No spoilers included.
+          Posts this as your reply to the pinned results comment. It doesn’t show the answer.
         </span>
         {shareError && <span style={{ fontSize: 14 }}>{shareError}</span>}
         <button className="btn ghost" disabled={p.shared || sharing} onClick={(e) => void share(e)}>
@@ -207,8 +207,6 @@ export function DoneScreen(p: Props) {
       )}
 
       <p className="muted" style={{ textAlign: 'center', margin: '6px 0 0' }}>
-        Come back tomorrow to see how your clue did.
-        <br />
         Next Shade in {countdown}.
       </p>
     </div>

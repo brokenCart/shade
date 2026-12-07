@@ -14,7 +14,7 @@ const CARDS = [
   },
   {
     title: 'No color words',
-    body: 'Clues can’t say “blue” or “gold”. They say things like “Old swimming pool”. That’s where the fun is.',
+    body: 'Clues can’t say “blue” or “gold”. They say things like “old swimming pool”.',
   },
   {
     title: 'You write tomorrow',
@@ -98,7 +98,7 @@ export function Tutorial({ onDone }: { onDone: () => void }) {
                 <strong className="display" style={{ fontSize: 26 }}>
                   {score}
                 </strong>
-                /100 — {score === 100 ? 'bullseye!' : score >= 80 ? 'great read.' : 'close-ish. The real grid is bigger!'}
+                /100. {score === 100 ? 'Bullseye.' : 'The real grid has 360 colors.'}
               </span>
             )}
           </div>

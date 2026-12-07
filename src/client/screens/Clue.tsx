@@ -67,7 +67,7 @@ export function ClueScreen({ day, streak, target, existing, onSubmit, onSkip }: 
         >
           <label className="stack" style={{ gap: 6 }}>
             <span className="muted" style={{ fontSize: 14 }}>
-              1–3 words, no color words. Think “old swimming pool”, not “blue”.
+              Up to 3 words. No color words: “old swimming pool”, not “blue”.
             </span>
             <input
               className="input"
@@ -95,7 +95,7 @@ export function ClueScreen({ day, streak, target, existing, onSubmit, onSkip }: 
             {busy ? 'Saving…' : 'Submit clue'}
           </button>
           <button className="btn quiet" type="button" onClick={onSkip}>
-            Skip writing — just vote
+            Skip to voting
           </button>
         </form>
       )}

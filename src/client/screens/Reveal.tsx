@@ -19,11 +19,11 @@ type Props = {
 
 function verdict(score: number, bullseye: boolean): string {
   if (bullseye) return 'Bullseye!';
-  if (score >= 90) return 'So close.';
-  if (score >= 80) return 'Great read.';
-  if (score >= 60) return 'Right neighbourhood.';
-  if (score >= 30) return 'Hmm, a different picture.';
-  return 'The clue took you elsewhere.';
+  if (score >= 90) return 'Very close.';
+  if (score >= 80) return 'Close.';
+  if (score >= 60) return 'Nearby.';
+  if (score >= 30) return 'Off.';
+  return 'Far off.';
 }
 
 export function RevealScreen({ day, result, heat, clue1, clue2, stats, onContinue, continueLabel, footer }: Props) {
@@ -109,7 +109,7 @@ export function RevealScreen({ day, result, heat, clue1, clue2, stats, onContinu
           <div className="spread">
             <span className="tag">Season palette</span>
             <span className="muted" style={{ fontSize: 13 }}>
-              {result.collected ? 'Swatch collected!' : 'Score 80+ to collect a swatch'}
+              {result.collected ? 'Swatch collected' : 'Score 80+ to collect a swatch'}
             </span>
           </div>
           <PaletteStrip swatches={palette} slots={Math.max(7, palette.length + 1)} />

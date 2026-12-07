@@ -131,7 +131,7 @@ export const App = () => {
           extraTop={
             archive ? (
               <div className="banner stack" style={{ gap: 8 }}>
-                <span>Archive · practice round. Unscored, and it won’t touch your streak.</span>
+                <span>Archive. This round isn’t scored and doesn’t affect your streak.</span>
                 {state.latestPostUrl && (
                   <button className="btn ghost" onClick={() => navigateTo(state.latestPostUrl ?? '')}>
                     Play today’s Shade #{state.currentDay}
@@ -171,7 +171,7 @@ export const App = () => {
                 : 'That’s the archive'
               : state.me.clue
                 ? 'Continue'
-                : 'Next: write tomorrow’s clue →'
+                : 'Write tomorrow’s clue'
           }
           footer={
             archive ? (
