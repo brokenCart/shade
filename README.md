@@ -109,6 +109,7 @@ Only strings, hashes, sorted sets and counters are used.
   Reddit only records these events for allowlisted apps and rejects them from playtest versions, as the logs show. The Redis `funnel:{N}` counts are kept either way.
 - **Posting as the user during playtest:** Devvit posts `runAs: 'USER'` comments from the app account unless the person tapping is the app owner. Once the app is approved, comments post as each player.
 - **Look:** a crayon-box theme. Light mode is cream construction paper and dark mode is a green chalkboard. The font is Fredoka (SIL Open Font License, `src/client/fonts/OFL.txt`), bundled with the app so it makes no external requests.
+- **Music:** a music-box loop synthesized with Web Audio in `src/client/lib/music.ts`, so there are no audio files. It starts on the first tap, pauses while the post is hidden, and the speaker button in the header mutes it (remembered per device).
 
 ## Submission checklist
 

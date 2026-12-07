@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { cellAt, scoreGuess, type Cell } from '../../shared/grid';
-import { Dots } from '../components/Bits';
+import { Dots, MuteButton } from '../components/Bits';
 import { Crayons, Wordmark } from '../components/Brand';
 import { buzz } from '../lib/feel';
 
@@ -33,9 +33,12 @@ export function Tutorial({ onDone }: { onDone: () => void }) {
     <div className="screen" style={{ justifyContent: 'center' }}>
       <div className="spread">
         <Wordmark />
-        <button className="btn quiet" onClick={onDone}>
-          Skip
-        </button>
+        <div className="row">
+          <button className="btn quiet" onClick={onDone}>
+            Skip
+          </button>
+          <MuteButton />
+        </div>
       </div>
       <Crayons />
 

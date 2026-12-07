@@ -20,6 +20,7 @@ import { byline } from './lib/clue';
 import { Crayons } from './components/Brand';
 import { appReady, post, get, startJourney } from './lib/api';
 import { store } from './lib/feel';
+import { startMusicOnFirstGesture } from './lib/music';
 import { ClueScreen } from './screens/Clue';
 import { DoneScreen } from './screens/Done';
 import { GuessScreen } from './screens/Guess';
@@ -258,6 +259,8 @@ export const App = () => {
       );
   }
 };
+
+startMusicOnFirstGesture();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

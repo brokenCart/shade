@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { ClueInfo, Heatmap, PaletteSwatch } from '../../shared/api';
 import { cellAt, cellLabel, COLS, ROWS, type Cell } from '../../shared/grid';
 import { buzz, easeOut, reducedMotion } from '../lib/feel';
 import { byline } from '../lib/clue';
+import { isMuted, setMuted, subscribeMuted } from '../lib/music';
 import { Wordmark } from './Brand';
 
 /** 5×5 magnified neighbourhood of the selection for precise picks on small screens. */
@@ -39,12 +40,32 @@ export function Header({ day, archive, streak }: { day: number; archive?: boolea
         {day > 0 && <span className="daybadge">#{day}</span>}
         {archive && <span className="pill">Archive</span>}
       </div>
-      {streak !== undefined && streak > 0 && (
-        <span className="pill streak" aria-label={`${streak} day streak`}>
-          🔥 {streak}
-        </span>
-      )}
+      <div className="row">
+        {streak !== undefined && streak > 0 && (
+          <span className="pill streak" aria-label={`${streak} day streak`}>
+            🔥 {streak}
+          </span>
+        )}
+        <MuteButton />
+      </div>
     </div>
+  );
+}
+
+/** Music on/off. The first tap anywhere starts the music; this turns it off (and back on), remembered per device. */
+export function MuteButton() {
+  const muted = useSyncExternalStore(subscribeMuted, isMuted);
+  return (
+    <button className="mute" aria-label={muted ? 'Turn music on' : 'Turn music off'} onClick={() => setMuted(!muted)}>
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" />
+        {muted ? (
+          <path d="M16 9.5l5 5M21 9.5l-5 5" />
+        ) : (
+          <path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" />
+        )}
+      </svg>
+    </button>
   );
 }
 

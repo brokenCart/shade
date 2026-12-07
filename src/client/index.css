@@ -457,6 +457,31 @@ input:focus-visible {
   box-shadow: 1px 1px 0 var(--shadow);
 }
 
+/* ---------- Music toggle ---------- */
+.mute {
+  appearance: none;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2.5px solid var(--ink);
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 2px 2px 0 var(--shadow);
+  cursor: pointer;
+  transition: transform 160ms var(--spring);
+}
+.mute:active {
+  transform: translate(1px, 1px) scale(0.95);
+  box-shadow: 1px 1px 0 var(--shadow);
+}
+.mute:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
 /* ---------- Done: the day's steps ---------- */
 .steps {
   list-style: none;
