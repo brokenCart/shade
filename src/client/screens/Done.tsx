@@ -2,7 +2,7 @@ import { useEffect, useState, type MouseEvent } from 'react';
 import { canRunAsUser, showToast } from '@devvit/web/client';
 import type { ClueInfo, GuessResult, Heatmap, LeaderRow, MeResponse, ShareResponse, UserStats } from '../../shared/api';
 import { shareLines } from '../../shared/share';
-import { ErrorCard, Header, HeatLegend, PaletteStrip } from '../components/Bits';
+import { ErrorCard, Header, HeatLegend, MonthPalette } from '../components/Bits';
 import { GridCanvas } from '../components/GridCanvas';
 import { Term } from '../components/Term';
 import { TIPS } from '../lib/tips';
@@ -175,7 +175,12 @@ export function DoneScreen(p: Props) {
             <Term tip={TIPS.best}>best {p.stats.bestStreak}</Term> · <Term tip={TIPS.bullseye}>{p.stats.bullseyes} 🎯</Term>
           </span>
         </div>
-        <PaletteStrip swatches={p.stats.palette} slots={daysInSeason} />
+        <MonthPalette
+          season={p.stats.season}
+          todayDate={Number((p.dateISO || new Date().toISOString()).slice(8, 10))}
+          palette={p.stats.palette}
+          seasonDays={p.stats.seasonDays}
+        />
         <span className="muted" style={{ fontSize: 13 }}>
           {p.stats.palette.length} of {daysInSeason} <Term tip={TIPS.swatch}>swatches</Term> this season
         </span>

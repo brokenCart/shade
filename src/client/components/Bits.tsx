@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import type { ClueInfo, Heatmap, PaletteSwatch } from '../../shared/api';
+import type { ClueInfo, Heatmap, PaletteSwatch, SeasonDay } from '../../shared/api';
 import { cellAt, cellLabel, COLS, ROWS, type Cell } from '../../shared/grid';
 import { buzz, easeOut, reducedMotion } from '../lib/feel';
 import { byline } from '../lib/clue';
@@ -83,6 +83,96 @@ export function ClueLine({ clue, label }: { clue: ClueInfo; label?: string }) {
       <span className="muted" style={{ fontSize: 14 }}>
         {clue.fromTeam ? 'from the Shade team' : `Clue by ${byline(clue)}`}
       </span>
+    </div>
+  );
+}
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** Dark text on light swatches, light text on dark ones. */
+function inkOn(hex: string): string {
+  const n = parseInt(hex.slice(1), 16);
+  const lum = 0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255);
+  return lum > 150 ? 'var(--dark-ink)' : '#fff';
+}
+
+/**
+ * The season's palette as a month calendar (weeks start Monday). Each date's bubble shows that day's swatch,
+ * a Shade without a swatch, a date with no Shade, or a date still to come.
+ */
+export function MonthPalette({
+  season,
+  todayDate,
+  palette,
+  seasonDays,
+}: {
+  season: string;
+  todayDate: number;
+  palette: PaletteSwatch[];
+  seasonDays: SeasonDay[];
+}) {
+  const [y = 2026, m = 1] = season.split('-').map(Number);
+  const daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const offset = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7;
+  const hexByDay = new Map(palette.map((s) => [s.day, s.hex]));
+  const month = MONTHS[m - 1] ?? '';
+
+  return (
+    <div className="stack" style={{ gap: 8 }}>
+      <div className="month" role="list" aria-label={`Season palette for ${month}`}>
+        {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => (
+          <span key={`w${i}`} className="wd" aria-hidden>
+            {d}
+          </span>
+        ))}
+        {Array.from({ length: offset }, (_, i) => (
+          <span key={`o${i}`} aria-hidden />
+        ))}
+        {Array.from({ length: daysInMonth }, (_, i) => {
+          const date = i + 1;
+          const shades = (seasonDays ?? []).filter((d) => d.date === date); // missing if the server is older
+          // Usually one Shade a date; extra mod rollovers can add more, so split the bubble between their colors.
+          const hexes = shades.map((d) => hexByDay.get(d.day)).filter((h): h is string => Boolean(h));
+          const fill =
+            hexes.length > 1
+              ? `conic-gradient(${hexes.map((h, k) => `${h} ${(k * 100) / hexes.length}% ${((k + 1) * 100) / hexes.length}%`).join(', ')})`
+              : hexes[0];
+          const kind = fill ? 'swatch' : shades.length ? 'missed' : date > todayDate ? 'upcoming' : 'none';
+          const shadeLabel = shades.length ? `Shade #${shades.map((d) => d.day).join(', #')}` : '';
+          const label = {
+            swatch: `${shadeLabel}: ${hexes.length > 1 ? `${hexes.length} swatches` : 'swatch'} collected`,
+            missed: `${shadeLabel}: no swatch`,
+            none: 'no Shade this day',
+            upcoming: 'still to come',
+          }[kind];
+          return (
+            <span
+              key={date}
+              role="listitem"
+              className={`cell ${kind}${date === todayDate ? ' today' : ''}`}
+              style={fill ? { background: fill, color: inkOn(hexes[0] ?? '#ffffff') } : undefined}
+              title={`${month} ${date}: ${label}`}
+              aria-label={`${month} ${date}: ${label}`}
+            >
+              {date}
+            </span>
+          );
+        })}
+      </div>
+      <div className="legend month-key">
+        <span>
+          <i className="cell-key swatch" /> swatch
+        </span>
+        <span>
+          <i className="cell-key missed" /> no swatch
+        </span>
+        <span>
+          <i className="cell-key none" /> no Shade
+        </span>
+        <span>
+          <i className="cell-key upcoming" /> to come
+        </span>
+      </div>
     </div>
   );
 }

@@ -612,6 +612,73 @@ input:focus-visible {
   box-shadow: inset 0 2px 0 rgb(0 0 0 / 0.14);
 }
 
+/* Done: the season palette as a month calendar. */
+.month {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px 4px;
+  justify-items: center;
+  background: var(--tin);
+  border: 2.5px solid var(--ink);
+  border-radius: 14px;
+  padding: 8px 6px 10px;
+}
+.month .wd {
+  font: 600 10px/1 var(--font);
+  color: var(--muted);
+}
+.month .cell,
+.cell-key {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: 32px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  font: 600 11px/1 var(--font);
+  font-variant-numeric: tabular-nums;
+  box-sizing: border-box;
+}
+.cell-key {
+  display: inline-block;
+  width: 14px;
+  vertical-align: -2px;
+}
+/* Collected: the day's color (set inline). */
+.month .cell.swatch,
+.cell-key.swatch {
+  box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.2);
+}
+.cell-key.swatch {
+  background: conic-gradient(var(--yellow) 0 33%, var(--blue) 0 66%, var(--pink) 0);
+}
+/* A Shade was posted, but no swatch: an empty pan, crossed out (the date stays readable on top). */
+.month .cell.missed,
+.cell-key.missed {
+  color: var(--ink);
+  background:
+    linear-gradient(135deg, transparent 46%, color-mix(in srgb, var(--muted) 70%, transparent) 46% 54%, transparent 54%),
+    var(--pan);
+}
+/* No Shade that day: just a faint dotted ring. */
+.month .cell.none,
+.cell-key.none {
+  color: var(--muted);
+  opacity: 0.55;
+  border: 2px dotted var(--muted);
+}
+/* Still to come: an empty pan waiting for paint. */
+.month .cell.upcoming,
+.cell-key.upcoming {
+  color: var(--muted);
+  background: var(--pan);
+  box-shadow: inset 0 2px 0 rgb(0 0 0 / 0.14);
+}
+.month .cell.today {
+  outline: 2.5px solid var(--ink);
+  outline-offset: 2px;
+}
+
 /* ---------- Scores ---------- */
 
 .score-big {
@@ -692,6 +759,12 @@ input:focus-visible {
   gap: 14px;
   font-size: 13px;
   color: var(--muted);
+}
+.legend.month-key {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 6px 10px;
+  font-size: 12px;
 }
 .legend i {
   display: inline-block;
