@@ -1,0 +1,126 @@
+{
+  "_README": [
+    "PLACEHOLDER — hand-write this file before playtesting. Shade will not invent clues.",
+    "Each entry is the GUESS ROUND for that day: the secret target cell and the two clues players read.",
+    "target: cell label like \"F-14\" (row letter A–L top→bottom = light→dark, column 1–30 = hue 0°→348°).",
+    "clue1 / clue2: 1–3 words, ≤24 chars, no color words (same rules players follow).",
+    "extraClues: optional extra team clues for the same target; they pad the vote list the day before, labeled \"from the Shade team\".",
+    "testGuesses: optional cell labels from real Shade-team playtests; shown as a labeled layer while a day has < 5 real guesses.",
+    "Entries with an empty clue1 or target are ignored; the app then picks a random target and shows a \"seed missing\" clue.",
+    "Reload after editing: upload a new app version (the upgrade trigger re-imports this file) or use the mod menu action \"Shade: reload seed\"."
+  ],
+  "days": [
+    {
+      "day": 1,
+      "target": "",
+      "clue1": "",
+      "clue2": "",
+      "extraClues": [],
+      "testGuesses": []
+    },
+    {
+      "day": 2,
+      "target": "",
+      "clue1": "",
+      "clue2": "",
+      "extraClues": [],
+      "testGuesses": []
+    },
+    {
+      "day": 3,
+      "target": "",
+      "clue1": "",
+      "clue2": "",
+      "extraClues": [],
+      "testGuesses": []
+    },
+    {
+      "day": 4,
+      "target": "",
+      "clue1": "",
+      "clue2": "",
+      "extraClues": [],
+      "testGuesses": []
+    },
+    {
+      "day": 5,
+      "target": "",
+      "clue1": "",
+      "clue2": "",
+      "extraClues": [],
+      "testGuesses": []
+    },
+    {
+      "day": 6,
+      "target": "",
+      "clue1": "",
+      "clue2": "",
+      "extraClues": [],
+      "testGuesses": []
+    },
+    {
+      "day": 7,
+      "target": "",
+      "clue1": "",
+      "clue2": "",
+      "extraClues": [],
+      "testGuesses": []
+    },
+    {
+      "day": 8,
+      "target": "",
+      "clue1": "",
+      "clue2": "",
+      "extraClues": [],
+      "testGuesses": []
+    },
+    {
+      "day": 9,
+      "target": "",
+      "clue1": "",
+      "clue2": "",
+      "extraClues": [],
+      "testGuesses": []
+    },
+    {
+      "day": 10,
+      "target": "",
+      "clue1": "",
+      "clue2": "",
+      "extraClues": [],
+      "testGuesses": []
+    },
+    {
+      "day": 11,
+      "target": "",
+      "clue1": "",
+      "clue2": "",
+      "extraClues": [],
+      "testGuesses": []
+    },
+    {
+      "day": 12,
+      "target": "",
+      "clue1": "",
+      "clue2": "",
+      "extraClues": [],
+      "testGuesses": []
+    },
+    {
+      "day": 13,
+      "target": "",
+      "clue1": "",
+      "clue2": "",
+      "extraClues": [],
+      "testGuesses": []
+    },
+    {
+      "day": 14,
+      "target": "",
+      "clue1": "",
+      "clue2": "",
+      "extraClues": [],
+      "testGuesses": []
+    }
+  ]
+}
