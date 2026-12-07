@@ -1,22 +1,24 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 
 // Only one tip is open at a time.
 let closeOpen: (() => void) | null = null;
 
 /**
  * A game word or icon with a dotted underline. Hovering, focusing or tapping it shows `tip` in a small pop-out;
- * tapping it again, tapping elsewhere or pressing Escape closes it.
+ * tapping it again, tapping elsewhere, scrolling or pressing Escape closes it. The pop-out is rendered at the
+ * top of the page so tilted or animated cards around the word can't cover it.
  */
 export function Term({ tip, children }: { tip: string; children: ReactNode }) {
   const [open, setOpen] = useState(false);
-  const [shift, setShift] = useState(0);
+  const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
   const id = useId();
   const wrap = useRef<HTMLSpanElement>(null);
   const pop = useRef<HTMLSpanElement>(null);
   const openAtTap = useRef(false);
   const hide = useCallback(() => {
     setOpen(false);
-    setShift(0);
+    setPos(null);
   }, []);
 
   const show = () => {
@@ -25,16 +27,19 @@ export function Term({ tip, children }: { tip: string; children: ReactNode }) {
     setOpen(true);
   };
 
-  // Keep the pop-out on screen near the edges.
+  // Below the word (above it if there's no room), kept on screen near the edges.
   useLayoutEffect(() => {
     if (!open || !pop.current || !wrap.current) return;
     // Layout sizes, not getBoundingClientRect: the pop-out may be mid-animation.
     const anchor = wrap.current.getBoundingClientRect();
     const width = pop.current.offsetWidth;
+    const height = pop.current.offsetHeight;
     const margin = 8;
-    const left = anchor.left + anchor.width / 2 - width / 2;
-    const clamped = Math.min(Math.max(left, margin), window.innerWidth - margin - width);
-    setShift(clamped - left);
+    const gap = 10;
+    const left = Math.min(Math.max(anchor.left + anchor.width / 2 - width / 2, margin), window.innerWidth - margin - width);
+    const below = anchor.bottom + gap;
+    const top = below + height > window.innerHeight - margin ? Math.max(margin, anchor.top - gap - height) : below;
+    setPos({ left, top });
   }, [open]);
 
   useEffect(() => {
@@ -46,9 +51,13 @@ export function Term({ tip, children }: { tip: string; children: ReactNode }) {
     const esc = (e: KeyboardEvent) => e.key === 'Escape' && hide();
     document.addEventListener('pointerdown', outside);
     document.addEventListener('keydown', esc);
+    window.addEventListener('scroll', hide, true);
+    window.addEventListener('resize', hide);
     return () => {
       document.removeEventListener('pointerdown', outside);
       document.removeEventListener('keydown', esc);
+      window.removeEventListener('scroll', hide, true);
+      window.removeEventListener('resize', hide);
       if (closeOpen === hide) closeOpen = null;
     };
   }, [open, hide]);
@@ -75,11 +84,19 @@ export function Term({ tip, children }: { tip: string; children: ReactNode }) {
       }}
     >
       {children}
-      {open && (
-        <span ref={pop} id={id} role="tooltip" className="term-tip" style={{ translate: `calc(-50% + ${shift}px) 0` }}>
-          {tip}
-        </span>
-      )}
+      {open &&
+        createPortal(
+          <span
+            ref={pop}
+            id={id}
+            role="tooltip"
+            className="term-tip"
+            style={pos ? { left: pos.left, top: pos.top } : { left: 0, top: 0, visibility: 'hidden' }}
+          >
+            {tip}
+          </span>,
+          document.body
+        )}
     </span>
   );
 }

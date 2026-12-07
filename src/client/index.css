@@ -472,10 +472,8 @@ input:focus-visible {
   outline-offset: 2px;
 }
 .term-tip {
-  position: absolute;
-  z-index: 30;
-  top: calc(100% + 10px);
-  left: 50%;
+  position: fixed;
+  z-index: 100;
   width: max-content;
   max-width: min(240px, calc(100vw - 16px));
   padding: 9px 12px;
@@ -492,10 +490,6 @@ input:focus-visible {
   text-decoration: none;
   cursor: auto;
   animation: tip-in 140ms var(--ease);
-}
-/* The streak pill is tilted; keep its tip level. */
-.pill.streak .term-tip {
-  rotate: 4deg;
 }
 @keyframes tip-in {
   from {
