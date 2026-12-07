@@ -116,6 +116,10 @@ function api(): Plugin {
           if (path === 'clue') return send(res, 200, { type: 'clue', ...(await m.submitClue(deps, ctx, (await readBody(req)).text)) });
           if (path === 'clues') return send(res, 200, { type: 'clues', ...(await m.getVoteChoices(deps, ctx)) });
           if (path === 'vote') return send(res, 200, { type: 'vote', ...(await m.submitVote(deps, ctx, (await readBody(req)).clueIds)) });
+          if (path === 'history') {
+            const days = await m.getHistory(deps, ctx);
+            return send(res, 200, { type: 'history', days: days.map(({ postId: _, ...d }: any) => ({ ...d, url: `/game.html?day=${d.day}&as=${as}` })) });
+          }
           if (path === 'me') return send(res, 200, { type: 'me', ...(await m.getMe(deps, ctx)) });
           if (path === 'share') {
             const s = await m.prepareShare(deps, ctx);

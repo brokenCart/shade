@@ -1,6 +1,6 @@
 import { useEffect, useState, type MouseEvent } from 'react';
 import { canRunAsUser, navigateTo, showToast } from '@devvit/web/client';
-import type { ClueInfo, CluesResponse, GuessResult, Heatmap, LeaderRow, MeResponse, ShareResponse, StateResponse, UserStats } from '../../shared/api';
+import type { ClueInfo, CluesResponse, GuessResult, Heatmap, HistoryResponse, LeaderRow, PastShade, MeResponse, ShareResponse, StateResponse, UserStats } from '../../shared/api';
 import { shareLines } from '../../shared/share';
 import { ErrorCard, Header, HeatLegend, MonthPalette } from '../components/Bits';
 import { GridCanvas } from '../components/GridCanvas';
@@ -124,6 +124,34 @@ function Board({
   );
 }
 
+/** Earlier Shades, newest first. Shows the color only for days you played, so it never spoils a practice round. */
+function PastShades({ days }: { days: PastShade[] }) {
+  return (
+    <div className="card stack">
+      <span className="tag">Past Shades</span>
+      <div className="past-strip">
+        {days.map((d) => (
+          <button
+            key={d.day}
+            className="past-card"
+            onClick={() => navigateTo(d.url)}
+            aria-label={d.mine ? `Shade #${d.day}, you scored ${d.mine.score}` : `Shade #${d.day}, not played: ${d.clue}`}
+          >
+            <span className="past-swatch" style={d.mine ? { background: d.mine.hex } : undefined}>
+              {d.mine ? '' : '?'}
+            </span>
+            <strong>#{d.day}</strong>
+            <span className="past-sub">{d.mine ? `${d.mine.score}/100` : `“${d.clue}”`}</span>
+          </button>
+        ))}
+      </div>
+      <span className="muted" style={{ fontSize: 14 }}>
+        Tap one to see how it went, or practice the ones you missed.
+      </span>
+    </div>
+  );
+}
+
 /** One of the day's three steps: a checked line when done, otherwise a button to do it (or why it can't be done yet). */
 function Step({
   done,
@@ -221,6 +249,13 @@ export function DoneScreen(p: Props) {
       .catch((e: Error) => setMeError(e.message));
   useEffect(() => {
     void fetchMe();
+  }, []);
+
+  const [history, setHistory] = useState<PastShade[]>([]);
+  useEffect(() => {
+    get<HistoryResponse>('history')
+      .then((h) => setHistory(h.days))
+      .catch(() => undefined); // nice to have: leave it out if it fails
   }, []);
 
   const share = async (e: MouseEvent) => {
@@ -385,6 +420,7 @@ export function DoneScreen(p: Props) {
         </div>
       )}
 
+      {history.length > 0 && <PastShades days={history} />}
     </div>
   );
 }

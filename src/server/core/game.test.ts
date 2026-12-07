@@ -6,6 +6,7 @@ import {
   clueCells,
   GameError,
   getDay,
+  getHistory,
   getMe,
   getSplash,
   getState,
@@ -351,5 +352,20 @@ describe('splash', () => {
     const s = await getSplash(w.deps, w.user('alice'));
     expect(s).toMatchObject({ day: 1, playCount: 1, mode: 'live', mine: { score: 100, streak: 1 } });
     expect((await getSplash(w.deps, { uid: null, username: null, postId: w.post1 })).mine).toBeNull();
+  });
+});
+
+describe('past shades', () => {
+  it('lists earlier days newest first, with the color only for days the viewer played', async () => {
+    const w = await world();
+    await submitGuess(w.deps, w.user('alice'), 5, 13);
+    await w.nextDay();
+    await w.nextDay();
+    const days = await getHistory(w.deps, w.user('alice'));
+    expect(days.map((d) => d.day)).toEqual([2, 1]);
+    expect(days[0]?.mine).toBeNull();
+    expect(days[1]).toMatchObject({ day: 1, clue: 'Old swimming pool', mine: { score: 100 } });
+    expect(days[1]?.mine?.hex).toMatch(/^#[0-9a-f]{6}$/i);
+    expect(await getHistory(w.deps, w.user('alice'), 1)).toHaveLength(1);
   });
 });

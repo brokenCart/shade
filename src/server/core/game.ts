@@ -8,6 +8,7 @@ import type {
   LeaderRow,
   MeResponse,
   MyProgress,
+  PastShade,
   ResultsResponse,
   SplashResponse,
   StateResponse,
@@ -204,6 +205,30 @@ export async function getSplash(deps: Deps, ctx: Ctx): Promise<Omit<SplashRespon
     if (g && ctx.uid) mine = { score: g.score, streak: displayStreak(parseUser(await redis.hGetAll(K.user(ctx.uid))), current) };
   }
   return { day, clue: rec.clue1 ?? '', playCount, mode, mine };
+}
+
+// ---------- history ----------
+
+export const HISTORY_DAYS = 7;
+
+/** The last few days before today, newest first, with the viewer's score and the color for days they played. */
+export async function getHistory(deps: Deps, ctx: Ctx, n = HISTORY_DAYS): Promise<Array<Omit<PastShade, 'url'> & { postId: string }>> {
+  const { redis } = deps;
+  const current = await getCurrentDay(redis);
+  const out: Array<Omit<PastShade, 'url'> & { postId: string }> = [];
+  for (let day = current - 1; day >= 1 && out.length < n; day--) {
+    const rec = await getDay(redis, day);
+    if (!rec.postId) continue;
+    const g = ctx.uid ? parseJSON<StoredGuess>(await redis.hGet(K.guesses(day), ctx.uid)) : null;
+    const t = guessTarget(rec);
+    out.push({
+      day,
+      clue: rec.clue1 ?? '',
+      postId: rec.postId,
+      mine: g ? { score: g.score, hex: cellAt(t.r, t.c).hex } : null,
+    });
+  }
+  return out;
 }
 
 // ---------- state ----------

@@ -157,4 +157,9 @@ export type SplashResponse = {
   mine: { score: number; streak: number } | null;
 };
 
+/** An earlier day's post. The color is only shown to players who guessed it, so it never spoils a practice round. */
+export type PastShade = { day: number; clue: string; url: string; mine: { score: number; hex: string } | null };
+
+export type HistoryResponse = { type: 'history'; days: PastShade[] };
+
 export type ErrorResponse = { type: 'error'; code: string; message: string };

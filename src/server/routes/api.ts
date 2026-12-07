@@ -4,6 +4,7 @@ import type {
   ClueResponse,
   CluesResponse,
   ErrorResponse,
+  HistoryResponse,
   GuessResponse,
   MeResponse,
   PeekResponse,
@@ -16,6 +17,7 @@ import type {
 import {
   funnel,
   GameError,
+  getHistory,
   getMe,
   getResults,
   getSplash,
@@ -159,6 +161,15 @@ api.get('/results/:n', async (c) => {
 api.get('/me', async (c) => {
   try {
     return c.json<MeResponse>({ type: 'me', ...(await getMe(deps, await ctx())) });
+  } catch (e) {
+    return fail(c, e);
+  }
+});
+
+api.get('/history', async (c) => {
+  try {
+    const days = await getHistory(deps, await ctx());
+    return c.json<HistoryResponse>({ type: 'history', days: days.map(({ postId, ...d }) => ({ ...d, url: postUrl(postId) })) });
   } catch (e) {
     return fail(c, e);
   }
