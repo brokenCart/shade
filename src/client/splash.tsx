@@ -47,7 +47,7 @@ export const Splash = () => {
         {archive ? 'Practice' : 'Play'}
       </button>
       <p className="muted" style={{ margin: 0, minHeight: '1.3em', fontSize: 15 }}>
-        {info ? (archive ? 'Practice an old day' : `Find the color this clue describes · ${info.playCount} played`) : ' '}
+        {info ? (archive ? 'Practice an old day' : `Find the color this clue describes · ${info.playCount ? `${info.playCount} played` : 'be the first'}`) : ' '}
       </p>
     </div>
   );

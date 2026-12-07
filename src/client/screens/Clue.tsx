@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { CellRef } from '../../shared/api';
 import { cellAt } from '../../shared/grid';
-import { CLUE_MAX_CHARS, normalizeClue, validateClue } from '../../shared/rules';
+import { CLUE_MAX_CHARS, CLUE_MAX_WORDS, normalizeClue, validateClue } from '../../shared/rules';
 import { Header } from '../components/Bits';
 import { buzz } from '../lib/feel';
 
@@ -71,7 +71,7 @@ export function ClueScreen({ day, streak, target, existing, onSubmit, onSkip }: 
         >
           <label className="stack" style={{ gap: 6 }}>
             <span className="muted" style={{ fontSize: 15 }}>
-              Up to 3 words, and no color words like “blue”.
+              Up to {CLUE_MAX_WORDS} words, and no color words like “blue”.
             </span>
             <input
               className="input"

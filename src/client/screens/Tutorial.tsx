@@ -71,7 +71,7 @@ export function Tutorial({ onDone }: { onDone: () => void }) {
               return (
                 <button
                   key={k}
-                  aria-label={`Row ${k / 5 + 1 | 0}, column ${(k % 5) + 1}${isTarget ? ', target' : ''}`}
+                  aria-label={`Row ${Math.floor(k / 5) + 1}, column ${(k % 5) + 1}${isTarget ? ', target' : ''}`}
                   aria-pressed={on}
                   disabled={pick !== null}
                   onClick={() => {
@@ -103,7 +103,7 @@ export function Tutorial({ onDone }: { onDone: () => void }) {
                 <strong className="display" style={{ fontSize: 26 }}>
                   {score}
                 </strong>
-                /100. {score === 100 ? 'Bullseye.' : 'The real grid has 360 colors.'}
+                /100. {score === 100 ? 'Bullseye!' : 'The real grid has 360 colors.'}
               </span>
             )}
           </div>
