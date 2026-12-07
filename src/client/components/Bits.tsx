@@ -80,7 +80,7 @@ export function ClueLine({ clue, label }: { clue: ClueInfo; label?: string }) {
       <p className="clue-big">
         <span className="hl">“{clue.text}”</span>
       </p>
-      <span className="muted" style={{ fontSize: 14 }}>
+      <span className="muted" style={{ fontSize: 15 }}>
         {clue.fromTeam ? 'from the Shade team' : `Clue by ${byline(clue)}`}
       </span>
     </div>

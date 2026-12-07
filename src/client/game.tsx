@@ -188,7 +188,7 @@ export const App = () => {
                       <span className="display" style={{ fontSize: 20 }}>
                         “{w.text}”
                       </span>{' '}
-                      <span className="muted" style={{ fontSize: 13 }}>
+                      <span className="muted" style={{ fontSize: 14 }}>
                         {w.fromTeam ? 'from the Shade team' : `by ${byline(w)}`}
                       </span>
                     </div>
@@ -196,7 +196,7 @@ export const App = () => {
                 ) : (
                   <span className="muted">No player clues were written for this day.</span>
                 )}
-                <span className="muted" style={{ fontSize: 13 }}>
+                <span className="muted" style={{ fontSize: 14 }}>
                   {played.heat?.total ?? 0} players guessed this day. The clue round is closed.
                 </span>
               </div>

@@ -44,7 +44,7 @@ export function ClueScreen({ day, streak, target, existing, onSubmit, onSkip }: 
         <h2 className="display" style={{ fontSize: 26, margin: 0 }}>
           Describe this color without naming it
         </h2>
-        <span className="muted" style={{ fontSize: 14 }}>
+        <span className="muted" style={{ fontSize: 15 }}>
           Players vote on clues for this color. The best one can become tomorrow’s puzzle, and you earn points when
           people guess well from it.
         </span>
@@ -70,7 +70,7 @@ export function ClueScreen({ day, streak, target, existing, onSubmit, onSkip }: 
           }}
         >
           <label className="stack" style={{ gap: 6 }}>
-            <span className="muted" style={{ fontSize: 14 }}>
+            <span className="muted" style={{ fontSize: 15 }}>
               Up to 3 words, and no color words like “blue”.
             </span>
             <input
@@ -89,7 +89,7 @@ export function ClueScreen({ day, streak, target, existing, onSubmit, onSkip }: 
               }}
             />
           </label>
-          <div id="clue-help" className="spread" style={{ fontSize: 14, minHeight: 20 }} aria-live="polite">
+          <div id="clue-help" className="spread" style={{ fontSize: 15, minHeight: 20 }} aria-live="polite">
             <span>{showError && !check.ok ? check.message : serverError ?? ''}</span>
             <span className="muted" style={{ fontVariantNumeric: 'tabular-nums' }}>
               {normalizeClue(text).length}/{CLUE_MAX_CHARS}

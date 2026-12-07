@@ -71,7 +71,7 @@ export function GuessScreen(p: Props) {
               style={{ width: 24, height: 24, borderRadius: '50%', border: '2px solid var(--ink)', background: cellAt(sel.r, sel.c).hex, display: 'inline-block' }}
             />
             <strong style={{ fontVariantNumeric: 'tabular-nums' }}>{cellLabel(sel.r, sel.c)}</strong>
-            <span className="muted" style={{ fontSize: 14 }}>
+            <span className="muted" style={{ fontSize: 15 }}>
               fine-tune below
             </span>
           </span>
@@ -79,7 +79,7 @@ export function GuessScreen(p: Props) {
           <span className="muted">Tap the color it describes.</span>
         )}
         {!p.archive && (
-          <span className="muted" style={{ fontSize: 13 }}>
+          <span className="muted" style={{ fontSize: 14 }}>
             {p.playCount} played
           </span>
         )}

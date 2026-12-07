@@ -71,7 +71,7 @@ export function VoteScreen({ day, streak, target, onSubmit, onDone }: Props) {
           <span className="display" style={{ fontSize: 21, lineHeight: 1.15 }}>
             Which clue fits this color best?
           </span>
-          <span className="muted" style={{ fontSize: 14 }}>
+          <span className="muted" style={{ fontSize: 15 }}>
             The top clue can become tomorrow’s puzzle.
           </span>
         </div>

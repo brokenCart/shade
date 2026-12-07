@@ -114,7 +114,7 @@ export function RevealScreen({ day, result, heat, clue1, clue2, stats, onContinu
       </div>
 
       <GridCanvas target={result.target} mine={{ r: result.r, c: result.c }} heat={heat} label="Reveal: target, your pick and everyone's guesses" />
-      <div className="spread" style={{ fontSize: 14 }}>
+      <div className="spread" style={{ fontSize: 15 }}>
         <span className="row">
           <span style={{ width: 20, height: 20, borderRadius: '50%', border: '2px solid var(--ink)', background: hex, display: 'inline-block' }} />
           Target <strong>{cellLabel(result.target.r, result.target.c)}</strong>
@@ -128,7 +128,7 @@ export function RevealScreen({ day, result, heat, clue1, clue2, stats, onContinu
       <div className="card stack">
         <ClueLine clue={clue1} />
         {clue2 && (
-          <span className="muted" style={{ fontSize: 14 }}>
+          <span className="muted" style={{ fontSize: 15 }}>
             Clue #2: “{clue2.text}” {clue2.fromTeam ? '· from the Shade team' : `· by ${byline(clue2)}`}
           </span>
         )}
@@ -140,7 +140,7 @@ export function RevealScreen({ day, result, heat, clue1, clue2, stats, onContinu
             <span className="tag">
               <Term tip={TIPS.palette}>Season palette</Term>
             </span>
-            <span className="muted" style={{ fontSize: 13 }}>
+            <span className="muted" style={{ fontSize: 14 }}>
               {result.collected ? (
                 <>
                   <Term tip={TIPS.swatch}>Swatch</Term> collected

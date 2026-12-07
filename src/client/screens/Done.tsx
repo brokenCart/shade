@@ -48,11 +48,11 @@ function Board({ title, tip, rank, rows, unit }: { title: string; tip: string; r
         {rank ? ` · you #${rank}` : ''}
       </span>
       {rows.length === 0 ? (
-        <span className="muted" style={{ fontSize: 14 }}>
+        <span className="muted" style={{ fontSize: 15 }}>
           No scores yet.
         </span>
       ) : (
-        <ol className="stack" style={{ margin: 0, padding: 0, gap: 4, listStyle: 'none', fontSize: 14 }}>
+        <ol className="stack" style={{ margin: 0, padding: 0, gap: 4, listStyle: 'none', fontSize: 15 }}>
           {rows.slice(0, 5).map((r, i) => (
             <li key={i} style={{ display: 'flex', gap: 8, alignItems: 'center', minWidth: 0 }}>
               <span className="board-rank" data-rank={i + 1}>
@@ -153,7 +153,7 @@ export function DoneScreen(p: Props) {
           <Step done={p.clued} label="Wrote a clue for tomorrow" todo="Write a clue" onClick={p.onWriteClue} />
           <Step done={p.voted} label="Voted on clues" todo="Vote on clues" onClick={p.onVote} blue />
         </ol>
-        <span className="muted" style={{ fontSize: 14 }}>
+        <span className="muted" style={{ fontSize: 15 }}>
           Next Shade in {countdown}. Its clue comes from today’s players.
         </span>
       </div>
@@ -171,7 +171,7 @@ export function DoneScreen(p: Props) {
               <Term tip={TIPS.streak}>day streak</Term>
             </span>
           </div>
-          <span className="muted" style={{ fontSize: 13 }}>
+          <span className="muted" style={{ fontSize: 14 }}>
             <Term tip={TIPS.best}>best {p.stats.bestStreak}</Term> · <Term tip={TIPS.bullseye}>{p.stats.bullseyes} 🎯</Term>
           </span>
         </div>
@@ -181,7 +181,7 @@ export function DoneScreen(p: Props) {
           palette={p.stats.palette}
           seasonDays={p.stats.seasonDays}
         />
-        <span className="muted" style={{ fontSize: 13 }}>
+        <span className="muted" style={{ fontSize: 14 }}>
           {p.stats.palette.length} of {daysInSeason} <Term tip={TIPS.swatch}>swatches</Term> this season
         </span>
       </div>
@@ -202,10 +202,10 @@ export function DoneScreen(p: Props) {
         <pre style={{ margin: 0, padding: '10px 12px', fontSize: 15, whiteSpace: 'pre-wrap', fontFamily: 'var(--font)', background: 'var(--soft)', borderRadius: 12 }}>
           {preview.join('\n')}
         </pre>
-        <span className="muted" style={{ fontSize: 13 }}>
+        <span className="muted" style={{ fontSize: 14 }}>
           Posts this as your reply to the pinned results comment. It doesn’t show the answer.
         </span>
-        {shareError && <span style={{ fontSize: 14 }}>{shareError}</span>}
+        {shareError && <span style={{ fontSize: 15 }}>{shareError}</span>}
         <button className="btn pink" disabled={p.shared || sharing} onClick={(e) => void share(e)}>
           {p.shared ? 'Shared ✓' : sharing ? 'Sharing…' : 'Share result'}
         </button>
