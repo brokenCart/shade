@@ -457,6 +457,37 @@ input:focus-visible {
   box-shadow: 1px 1px 0 var(--shadow);
 }
 
+/* ---------- Done: the day's steps ---------- */
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+}
+.step-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2.5px dashed var(--ink);
+  font-weight: 700;
+}
+.step[data-done='true'] .step-mark {
+  border-style: solid;
+  background: var(--green);
+  color: var(--dark-ink);
+}
+
 /* ---------- Clue input ---------- */
 
 .input {

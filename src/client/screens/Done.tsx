@@ -67,6 +67,24 @@ function Board({ title, rows, unit }: { title: string; rows: LeaderRow[]; unit: 
   );
 }
 
+/** One of the day's three steps: a checked line when done, otherwise a button to do it. */
+function Step({ done, label, todo, onClick, blue }: { done: boolean; label: string; todo?: string; onClick?: () => void; blue?: boolean }) {
+  return (
+    <li className="step" data-done={done}>
+      <span className="step-mark" aria-hidden>
+        {done ? '✓' : ''}
+      </span>
+      {done || !onClick ? (
+        <span>{label}</span>
+      ) : (
+        <button className={blue ? 'btn blue' : 'btn'} style={{ flex: 1 }} onClick={onClick}>
+          {todo}
+        </button>
+      )}
+    </li>
+  );
+}
+
 export function DoneScreen(p: Props) {
   const [me, setMe] = useState<MeResponse | null>(null);
   const [meError, setMeError] = useState<string | null>(null);
@@ -124,6 +142,18 @@ export function DoneScreen(p: Props) {
       <Header day={p.day} streak={p.stats.streak} />
 
       <div className="card stack">
+        <span className="tag">Your Shade #{p.day}</span>
+        <ol className="steps">
+          <Step done label={`Guessed the color · ${p.result.score}/100`} />
+          <Step done={p.clued} label="Wrote a clue for tomorrow" todo="Write a clue" onClick={p.onWriteClue} />
+          <Step done={p.voted} label="Voted on clues" todo="Vote on clues" onClick={p.onVote} blue />
+        </ol>
+        <span className="muted" style={{ fontSize: 14 }}>
+          Next Shade in {countdown}. Its clue comes from today’s players.
+        </span>
+      </div>
+
+      <div className="card stack">
         <div className="spread">
           <div className="row" style={{ alignItems: 'baseline' }}>
             <span style={{ fontSize: 30 }} aria-hidden>
@@ -144,27 +174,9 @@ export function DoneScreen(p: Props) {
         </span>
       </div>
 
-      {(!p.clued || !p.voted) && (
-        <div className="card stack">
-          <strong>Tomorrow’s puzzle</strong>
-          <div className="row" style={{ flexWrap: 'wrap' }}>
-            {!p.clued && (
-              <button className="btn" onClick={p.onWriteClue}>
-                Write today’s clue
-              </button>
-            )}
-            {!p.voted && (
-              <button className="btn blue" onClick={p.onVote}>
-                Vote on clues
-              </button>
-            )}
-          </div>
-        </div>
-      )}
-
       <div className="card stack">
         <div className="spread">
-          <span className="tag">Today · {p.result.score}/100</span>
+          <span className="tag">Everyone’s guesses</span>
           <button className="btn quiet" style={{ minHeight: 0, padding: 4 }} onClick={p.onRefresh}>
             Refresh
           </button>
@@ -211,14 +223,11 @@ export function DoneScreen(p: Props) {
 
       {me && (
         <div className="card row" style={{ alignItems: 'flex-start', flexWrap: 'wrap', gap: 16 }}>
-          <Board title={`Season${me.seasonRank ? ` · you #${me.seasonRank}` : ''}`} rows={me.seasonTop} unit="pts" />
-          <Board title={`Cluesmiths${me.cluesmithRank ? ` · you #${me.cluesmithRank}` : ''}`} rows={me.cluesmithTop} unit="pts" />
+          <Board title={`Top guessers${me.seasonRank ? ` · you #${me.seasonRank}` : ''}`} rows={me.seasonTop} unit="pts" />
+          <Board title={`Top clue writers${me.cluesmithRank ? ` · you #${me.cluesmithRank}` : ''}`} rows={me.cluesmithTop} unit="pts" />
         </div>
       )}
 
-      <p className="muted" style={{ textAlign: 'center', margin: '6px 0 0' }}>
-        Next Shade in {countdown}.
-      </p>
     </div>
   );
 }
