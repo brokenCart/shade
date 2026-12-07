@@ -71,6 +71,9 @@ export function VoteScreen({ day, streak, target, onSubmit, onDone }: Props) {
           <span className="display" style={{ fontSize: 21, lineHeight: 1.15 }}>
             Which clue fits this color best?
           </span>
+          <span className="muted" style={{ fontSize: 14 }}>
+            The top clue can become tomorrow’s puzzle.
+          </span>
         </div>
       </div>
 
@@ -84,8 +87,8 @@ export function VoteScreen({ day, streak, target, onSubmit, onDone }: Props) {
       )}
       {choices && choices.length === 0 && (
         <div className="card stack">
-          <strong>No clues to vote on yet.</strong>
-          <span className="muted">Check back later today.</span>
+          <strong>No clues for this color yet.</strong>
+          <span className="muted">Check back later today, once more players have written some.</span>
         </div>
       )}
       {choices && choices.length > 0 && (

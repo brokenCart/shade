@@ -72,11 +72,11 @@ export function GuessScreen(p: Props) {
             />
             <strong style={{ fontVariantNumeric: 'tabular-nums' }}>{cellLabel(sel.r, sel.c)}</strong>
             <span className="muted" style={{ fontSize: 14 }}>
-              adjust below
+              fine-tune below
             </span>
           </span>
         ) : (
-          <span className="muted">Tap a color on the grid.</span>
+          <span className="muted">Tap the color it describes.</span>
         )}
         {!p.archive && (
           <span className="muted" style={{ fontSize: 13 }}>
@@ -109,7 +109,7 @@ export function GuessScreen(p: Props) {
 
       {p.hasClue2 && !p.clue2 && (
         <button className="btn quiet" disabled={busy} onClick={() => void run(p.onPeek)}>
-          Show clue #2 (score ×0.7)
+          Stuck? Show clue #2 (×0.7)
         </button>
       )}
     </div>

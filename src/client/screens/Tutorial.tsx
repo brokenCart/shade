@@ -10,16 +10,16 @@ const MINI_TARGET: Cell = { r: 2, c: 8 }; // C-9, a ripe-banana yellow
 
 const CARDS = [
   {
-    title: 'One secret color a day',
-    body: 'Somewhere on the grid is today’s color. You get one clue, written by a player yesterday. Tap where you think it is.',
+    title: 'Guess the color',
+    body: 'Each day there’s one secret color on the grid and one clue, written by another player. Tap where you think the color is.',
   },
   {
-    title: 'No color words',
-    body: 'Clues can’t say “blue” or “gold”. They say things like “old swimming pool”.',
+    title: 'Closer scores more',
+    body: 'You score up to 100 for how close you get. Score 80 or more and the color goes in your season palette.',
   },
   {
-    title: 'You write tomorrow',
-    body: 'After guessing, you get one of four colors to clue. Players vote, and one color’s best clue becomes tomorrow’s puzzle.',
+    title: 'Then you write the clues',
+    body: 'Next you describe a new color in up to 3 words, without color words: “old swimming pool”, not “blue”. Players vote, and the best clue can become tomorrow’s puzzle.',
   },
 ];
 

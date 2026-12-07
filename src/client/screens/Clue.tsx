@@ -9,14 +9,12 @@ type Props = {
   day: number;
   streak: number;
   target: CellRef;
-  /** How many clue colors there are today. */
-  colors: number;
   existing: string | null;
   onSubmit: (text: string) => Promise<void>;
   onSkip: () => void;
 };
 
-export function ClueScreen({ day, streak, target, colors, existing, onSubmit, onSkip }: Props) {
+export function ClueScreen({ day, streak, target, existing, onSubmit, onSkip }: Props) {
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
@@ -46,11 +44,10 @@ export function ClueScreen({ day, streak, target, colors, existing, onSubmit, on
         <h2 className="display" style={{ fontSize: 26, margin: 0 }}>
           Describe this color without naming it
         </h2>
-        {colors > 1 && (
-          <span className="muted" style={{ fontSize: 14 }}>
-            Players get one of {colors} colors today. One of them becomes tomorrow’s puzzle.
-          </span>
-        )}
+        <span className="muted" style={{ fontSize: 14 }}>
+          Players vote on clues for this color. The best one can become tomorrow’s puzzle, and you earn points when
+          people guess well from it.
+        </span>
       </div>
       <div className="swatch-big pop" style={{ background: hex }} role="img" aria-label="Today's clue color" />
 
@@ -74,13 +71,13 @@ export function ClueScreen({ day, streak, target, colors, existing, onSubmit, on
         >
           <label className="stack" style={{ gap: 6 }}>
             <span className="muted" style={{ fontSize: 14 }}>
-              Up to 3 words. No color words: “old swimming pool”, not “blue”.
+              Up to 3 words, and no color words like “blue”.
             </span>
             <input
               className="input"
               value={text}
               maxLength={CLUE_MAX_CHARS + 8}
-              placeholder="Your clue"
+              placeholder="e.g. old swimming pool"
               autoComplete="off"
               autoCapitalize="sentences"
               enterKeyHint="send"

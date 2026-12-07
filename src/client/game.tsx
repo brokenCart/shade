@@ -175,7 +175,7 @@ export const App = () => {
                 : 'That’s the archive'
               : state.me.clue
                 ? 'Continue'
-                : 'Write tomorrow’s clue'
+                : 'Your turn: write a clue'
           }
           footer={
             archive ? (
@@ -211,7 +211,6 @@ export const App = () => {
           day={state.day}
           streak={stats.streak}
           target={state.clueTarget}
-          colors={state.clueColors}
           existing={state.me.clue}
           onSubmit={async (text) => {
             const r = await post<ClueResponse>('clue', { text });
