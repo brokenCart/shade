@@ -27,7 +27,7 @@ The fixture clues live only in `tools/preview/vite.preview.config.ts`. They are 
 
 ## Before you playtest: write the seed
 
-`seed/days.json` is a placeholder. Write 14 days of content in it by hand. Each entry is one day's guess round:
+`seed/days.json` holds 14 days of content. Each entry is one day's guess round:
 
 ```json
 { "day": 1, "target": "F-14", "clue1": "...", "clue2": "...", "extraClues": [], "testGuesses": [] }
@@ -122,7 +122,7 @@ Only strings, hashes, sorted sets and counters are used.
 - [x] Screens for loading, already played, archive, network error with retry, rejected clue, no clues yet, rollover soon, and logged out.
 - [x] Journeys wired, with the Redis funnel counts as a fallback.
 - [x] Client JS and CSS total about 89 KB gzipped, plus a 30 KB font file.
-- [ ] Write `seed/days.json` by hand.
+- [x] Write 14 days of `seed/days.json`.
 - [x] Playtested in r/shade_daily_dev: install created Shade #1 with its pinned comment, the mod rollover created #2 (a repeat did nothing), and share replied to the pinned comment.
 - [ ] Measure time to interactive on a real phone.
 - [ ] Devpost: app listing link, public demo post link, a 1 to 2 minute video, screenshots.
