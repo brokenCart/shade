@@ -5,11 +5,13 @@ import { createPortal } from 'react-dom';
 let closeOpen: (() => void) | null = null;
 
 /**
- * A game word or icon with a dotted underline. Hovering, focusing or tapping it shows `tip` in a small pop-out;
+ * A game word or icon with a dotted underline. With `bare`, only the parts wrapped in `.term-word` are underlined,
+ * so numbers and emoji next to the word aren't (the whole thing still opens the tip).
+ * Hovering, focusing or tapping it shows `tip` in a small pop-out;
  * tapping it again, tapping elsewhere, scrolling or pressing Escape closes it. The pop-out is rendered at the
  * top of the page so tilted or animated cards around the word can't cover it.
  */
-export function Term({ tip, children }: { tip: string; children: ReactNode }) {
+export function Term({ tip, bare = false, children }: { tip: string; bare?: boolean; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
   const id = useId();
@@ -65,7 +67,7 @@ export function Term({ tip, children }: { tip: string; children: ReactNode }) {
   return (
     <span
       ref={wrap}
-      className="term"
+      className={bare ? 'term bare' : 'term'}
       tabIndex={0}
       aria-describedby={open ? id : undefined}
       onPointerEnter={(e) => e.pointerType === 'mouse' && show()}

@@ -96,12 +96,16 @@ export function RevealScreen({ day, result, heat, clue1, clue2, stats, onContinu
         <div className="stack" style={{ alignItems: 'flex-end', gap: 8 }}>
           {result.bullseye && (
             <span className="pill pop">
-              <Term tip="You tapped the exact color.">🎯 Bullseye</Term>
+              <Term tip="You tapped the exact color." bare>
+                🎯 <span className="term-word">Bullseye</span>
+              </Term>
             </span>
           )}
           {result.peeked && (
             <span className="pill">
-              <Term tip={TIPS.peek}>2 clues ×0.7</Term>
+              <Term tip={TIPS.peek} bare>
+                2 <span className="term-word">clues</span> ×0.7
+              </Term>
             </span>
           )}
           {result.archive && <span className="pill">Practice · unscored</span>}

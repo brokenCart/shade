@@ -45,7 +45,7 @@ export function Header({ day, archive, streak }: { day: number; archive?: boolea
       <div className="row">
         {streak !== undefined && streak > 0 && (
           <span className="pill streak">
-            <Term tip={TIPS.streak}>
+            <Term tip={TIPS.streak} bare>
               <span aria-label={`${streak} day streak`}>🔥 {streak}</span>
             </Term>
           </span>

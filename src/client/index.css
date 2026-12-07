@@ -464,11 +464,14 @@ input:focus-visible {
 .term {
   position: relative;
   display: inline-block;
+  cursor: help;
+  border-radius: 4px;
+}
+.term:not(.bare),
+.term .term-word {
   text-decoration: underline dotted;
   text-decoration-thickness: 2px;
   text-underline-offset: 4px;
-  cursor: help;
-  border-radius: 4px;
 }
 .term:focus-visible {
   outline: 3px solid var(--blue);

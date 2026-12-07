@@ -159,8 +159,8 @@ export function DoneScreen(p: Props) {
       </div>
 
       <div className="card stack">
-        <div className="spread">
-          <div className="row" style={{ alignItems: 'baseline' }}>
+        <div className="spread" style={{ flexWrap: 'wrap', rowGap: 4 }}>
+          <div className="row" style={{ alignItems: 'baseline', whiteSpace: 'nowrap' }}>
             <span style={{ fontSize: 30 }} aria-hidden>
               🔥
             </span>
@@ -171,8 +171,14 @@ export function DoneScreen(p: Props) {
               <Term tip={TIPS.streak}>day streak</Term>
             </span>
           </div>
-          <span className="muted" style={{ fontSize: 14 }}>
-            <Term tip={TIPS.best}>best {p.stats.bestStreak}</Term> · <Term tip={TIPS.bullseye}>{p.stats.bullseyes} 🎯</Term>
+          <span className="muted" style={{ fontSize: 14, whiteSpace: 'nowrap' }}>
+            <Term tip={TIPS.best} bare>
+              <span className="term-word">best</span> {p.stats.bestStreak}
+            </Term>{' '}
+            ·{' '}
+            <Term tip={TIPS.bullseye} bare>
+              🎯 {p.stats.bullseyes} <span className="term-word">{p.stats.bullseyes === 1 ? 'bullseye' : 'bullseyes'}</span>
+            </Term>
           </span>
         </div>
         <MonthPalette
