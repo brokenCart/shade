@@ -138,7 +138,7 @@ export const App = () => {
           extraTop={
             archive ? (
               <div className="banner stack" style={{ gap: 8 }}>
-                <span>Archive. This round isn’t scored and doesn’t affect your streak.</span>
+                <span>This round isn’t scored and doesn’t affect your streak.</span>
                 {state.latestPostUrl && (
                   <button className="btn ghost" onClick={() => navigateTo(state.latestPostUrl ?? '')}>
                     Play today’s Shade #{state.currentDay}
@@ -183,7 +183,7 @@ export const App = () => {
           footer={
             archive ? (
               <div className="card stack">
-                <span className="tag">Winning clues written this day</span>
+                <span className="tag">Winners of this day’s clue round</span>
                 {state.archiveWinners?.length ? (
                   state.archiveWinners.map((w, i) => (
                     <div key={i}>
