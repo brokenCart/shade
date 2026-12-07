@@ -1,60 +1,66 @@
 import './index.css';
 
-import { navigateTo } from '@devvit/web/client';
-import { context, requestExpandedMode } from '@devvit/web/client';
-import { StrictMode } from 'react';
+import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { context, requestExpandedMode } from '@devvit/web/client';
+import type { SplashResponse } from '../shared/api';
 
+type PostData = { day?: number; clue?: string };
+
+/** Feed preview: wordmark, today's clue, play count, Play. No canvas work until the tap. */
 export const Splash = () => {
+  const pd = (context.postData ?? {}) as PostData;
+  const [info, setInfo] = useState<SplashResponse | null>(null);
+
+  useEffect(() => {
+    fetch('/api/splash')
+      .then((r) => (r.ok ? (r.json() as Promise<SplashResponse>) : null))
+      .then((d) => d && setInfo(d))
+      .catch(() => undefined);
+  }, []);
+
+  const day = info?.day ?? pd.day;
+  const clue = info?.clue ?? pd.clue;
+  const archive = info?.mode === 'archive';
+
   return (
-    <div className="flex relative flex-col justify-center items-center min-h-screen gap-4 bg-white dark:bg-gray-900">
-      <img
-        className="object-contain w-1/2 max-w-[250px] mx-auto"
-        src="/snoo.png"
-        alt="Snoo"
+    <div
+      className="flex flex-col items-center justify-center h-full gap-4 px-6 text-center"
+      style={{ background: 'var(--bg)' }}
+    >
+      <div
+        aria-hidden
+        style={{
+          width: 'min(260px, 70%)',
+          height: 10,
+          borderRadius: 999,
+          background:
+            'linear-gradient(90deg, oklch(0.7 0.15 0), oklch(0.75 0.15 60), oklch(0.85 0.16 100), oklch(0.72 0.17 150), oklch(0.7 0.12 210), oklch(0.6 0.15 265), oklch(0.62 0.17 320), oklch(0.7 0.15 360))',
+        }}
       />
-      <div className="flex flex-col items-center gap-2">
-        <h1 className="text-2xl font-bold text-center text-gray-900 dark:text-white">
-          Hey {context.username ?? 'user'} 👋
-        </h1>
-        <p className="text-base text-center text-gray-600 dark:text-gray-300">
-          Edit{' '}
-          <span className="bg-[#e5ebee] dark:bg-gray-700 px-1 py-0.5 rounded">
-            src/client/splash.tsx
-          </span>{' '}
-          to get started.
-        </p>
+      <div className="row" style={{ justifyContent: 'center' }}>
+        <span className="wordmark" style={{ fontSize: 30 }}>
+          Shade
+        </span>
+        {day ? (
+          <span className="muted" style={{ fontSize: 20, fontWeight: 600 }}>
+            #{day}
+          </span>
+        ) : null}
+        {archive && <span className="pill">Archive</span>}
       </div>
-      <div className="flex items-center justify-center mt-5">
-        <button
-          className="flex items-center justify-center bg-[#d93900] dark:bg-orange-600 text-white w-auto h-10 rounded-full cursor-pointer transition-colors px-4 hover:bg-[#c23300] dark:hover:bg-orange-700"
-          onClick={(e) => requestExpandedMode(e.nativeEvent, 'game')}
-        >
-          Tap to Start
-        </button>
-      </div>
-      <footer className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-3 text-[0.8em] text-gray-600 dark:text-gray-400">
-        <button
-          className="cursor-pointer hover:text-gray-900 dark:hover:text-white transition-colors"
-          onClick={() => navigateTo('https://developers.reddit.com/docs')}
-        >
-          Docs
-        </button>
-        <span className="text-gray-300 dark:text-gray-600">|</span>
-        <button
-          className="cursor-pointer hover:text-gray-900 dark:hover:text-white transition-colors"
-          onClick={() => navigateTo('https://www.reddit.com/r/Devvit')}
-        >
-          r/Devvit
-        </button>
-        <span className="text-gray-300 dark:text-gray-600">|</span>
-        <button
-          className="cursor-pointer hover:text-gray-900 dark:hover:text-white transition-colors"
-          onClick={() => navigateTo('https://discord.com/invite/R7yu2wh9Qz')}
-        >
-          Discord
-        </button>
-      </footer>
+      <p className="clue-big" style={{ fontSize: 'clamp(26px, 7vw, 40px)', minHeight: '1.1em' }}>
+        {clue ? `“${clue}”` : ' '}
+      </p>
+      <p className="muted" style={{ margin: 0, minHeight: '1.3em', fontSize: 14 }}>
+        {info ? (archive ? 'Practice an old day' : `${info.playCount} ${info.playCount === 1 ? 'player' : 'players'} so far`) : ' '}
+      </p>
+      <button className="btn" style={{ minWidth: 180 }} onClick={(e) => requestExpandedMode(e.nativeEvent, 'game')}>
+        {archive ? 'Practice' : 'Play'}
+      </button>
+      <p className="muted" style={{ margin: 0, fontSize: 12 }}>
+        Find the secret color from one clue
+      </p>
     </div>
   );
 };
