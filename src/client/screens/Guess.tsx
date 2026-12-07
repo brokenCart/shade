@@ -16,6 +16,8 @@ type Props = {
   loggedIn: boolean;
   playCount: number;
   rolloverSoon: boolean;
+  /** The player saw today's answer in yesterday's clue round. */
+  unranked: boolean;
   onPeek: () => Promise<void>;
   onLock: (cell: Cell) => Promise<void>;
   extraTop?: ReactNode;
@@ -42,6 +44,11 @@ export function GuessScreen(p: Props) {
     <div className="screen">
       <Header day={p.day} archive={p.archive} streak={p.streak} />
       {p.extraTop}
+      {p.unranked && !p.archive && (
+        <div className="banner">
+          You saw this color in yesterday’s clue round, so today’s score stays off the leaderboard. Your streak still counts.
+        </div>
+      )}
       {p.rolloverSoon && !p.archive && (
         <div className="banner">The next Shade starts at 00:00 UTC. Guesses locked in before then count for #{p.day}.</div>
       )}

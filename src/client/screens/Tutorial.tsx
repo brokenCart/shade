@@ -19,7 +19,7 @@ const CARDS = [
   },
   {
     title: 'You write tomorrow',
-    body: 'After guessing, you get a fresh color to clue. Everyone votes, and the best clue becomes tomorrow’s puzzle.',
+    body: 'After guessing, you get one of four colors to clue. Players vote, and one color’s best clue becomes tomorrow’s puzzle.',
   },
 ];
 

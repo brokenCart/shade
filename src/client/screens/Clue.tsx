@@ -9,12 +9,14 @@ type Props = {
   day: number;
   streak: number;
   target: CellRef;
+  /** How many clue colors there are today. */
+  colors: number;
   existing: string | null;
   onSubmit: (text: string) => Promise<void>;
   onSkip: () => void;
 };
 
-export function ClueScreen({ day, streak, target, existing, onSubmit, onSkip }: Props) {
+export function ClueScreen({ day, streak, target, colors, existing, onSubmit, onSkip }: Props) {
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
@@ -40,10 +42,15 @@ export function ClueScreen({ day, streak, target, existing, onSubmit, onSkip }: 
     <div className="screen">
       <Header day={day} streak={streak} />
       <div className="stack" style={{ gap: 4 }}>
-        <span className="tag">Your turn · tomorrow’s puzzle</span>
+        <span className="tag">Your turn · write a clue</span>
         <h2 className="display" style={{ fontSize: 26, margin: 0 }}>
           Describe this color without naming it
         </h2>
+        {colors > 1 && (
+          <span className="muted" style={{ fontSize: 14 }}>
+            Players get one of {colors} colors today. One of them becomes tomorrow’s puzzle.
+          </span>
+        )}
       </div>
       <div className="swatch-big pop" style={{ background: hex }} role="img" aria-label="Today's clue color" />
 

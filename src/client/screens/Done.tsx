@@ -201,7 +201,9 @@ export function DoneScreen(p: Props) {
             </span>
           ) : (
             <span className="muted">
+              {y.colorPicked ? '' : 'Your color wasn’t picked this time. '}
               {y.votes} vote{y.votes === 1 ? '' : 's'} · ranked #{y.rank} of {y.totalClues}
+              {y.colorPicked ? '' : ' for your color'}
             </span>
           )}
         </div>

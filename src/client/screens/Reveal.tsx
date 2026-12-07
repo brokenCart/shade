@@ -95,6 +95,7 @@ export function RevealScreen({ day, result, heat, clue1, clue2, stats, onContinu
           {result.bullseye && <span className="pill pop">🎯 Bullseye</span>}
           {result.peeked && <span className="pill">2 clues ×0.7</span>}
           {result.archive && <span className="pill">Practice · unscored</span>}
+          {result.unranked && <span className="pill">Not ranked today</span>}
         </div>
       </div>
 

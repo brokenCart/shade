@@ -131,6 +131,7 @@ export const App = () => {
           loggedIn={state.loggedIn}
           playCount={state.playCount}
           rolloverSoon={state.rolloverSoon}
+          unranked={state.unranked}
           extraTop={
             archive ? (
               <div className="banner stack" style={{ gap: 8 }}>
@@ -210,6 +211,7 @@ export const App = () => {
           day={state.day}
           streak={stats.streak}
           target={state.clueTarget}
+          colors={state.clueColors}
           existing={state.me.clue}
           onSubmit={async (text) => {
             const r = await post<ClueResponse>('clue', { text });
