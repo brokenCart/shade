@@ -59,7 +59,7 @@ Empty entries are ignored. A day with no seed and no player clues shows the clue
 1. Picks the answer from yesterday's clue colors: a seeded random pick among the colors that got player clues, or color 0 if none did.
 2. Ranks that color's clues by votes, and the top two become clue #1 and #2. Team clues compete on votes too. On a tie, player clues beat team clues and earlier submissions win. Any gap is filled from the seed.
 3. Picks new clue colors: four, or two when fewer than 30 players guessed yesterday, so each color still gets enough clues to vote on. Color 0 is the next day's seed target, and it also gets the seed's team clues for voting. The others are seeded random cells that weren't an answer in the last 60 days and are more than 2 cells from today's answer and from each other.
-4. Gives clue authors their points on the cluesmith board. When a player showed clue #2, the two authors split that guess's points 50/50. It also saves the final heatmap.
+4. Gives clue authors their points on the cluesmith board. Each guess credits its score to clue #1, or half to each clue when the player showed clue #2. A clue's points are its average credit per guess, counting at least 5 guesses, so a clue earns up to 100 a day (clue #2 up to 50) however busy the day was. It also saves the final heatmap.
 5. Creates the `Shade #N` post and a distinguished, stickied app comment for score replies.
 
 **Clue colors.** Each player's color comes from a hash of their user ID and the day, so it's the same on every visit. Players only see and vote on clues for their own color. Identical clues for the same color (ignoring case, punctuation and spacing) merge into one entry that sums their votes and credits every author.

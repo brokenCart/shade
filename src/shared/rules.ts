@@ -9,6 +9,8 @@ export const VOTE_CHOICES = 6;
  * so only about 1 in CLUE_GROUPS players has seen tomorrow's color.
  */
 export const CLUE_GROUPS = 4;
+/** A clue's day points are its average credit per guess, as if it had at least this many guesses. */
+export const MIN_CLUE_GUESSES = 5;
 /** Below this many players yesterday, today uses SMALL_AUDIENCE_GROUPS colors so each one gets enough clues to vote on. */
 export const SMALL_AUDIENCE_PLAYERS = 30;
 export const SMALL_AUDIENCE_GROUPS = 2;

@@ -1,5 +1,5 @@
 import { cellKey, gridDistance, pickTarget, seededRandom, type Cell } from '../../shared/grid';
-import { clueGroupsFor } from '../../shared/rules';
+import { clueGroupsFor, MIN_CLUE_GUESSES } from '../../shared/rules';
 import { authorUids, clueCells, clueKey, fnv1a, getCurrentDay, getDay, rankClues, SEED_MISSING_CLUE } from './game';
 import { K } from './keys';
 import { getSeed } from './seed';
@@ -96,13 +96,10 @@ export async function finalizeDay(redis: RedisLike, day: number): Promise<boolea
   if ((await redis.hSetNX(K.day(day), 'finalized', '1')) !== 1) return false;
   const rec = await getDay(redis, day);
   const season = seasonOf(rec.dateISO ?? '');
-  // Everyone who wrote a merged clue gets its full credit.
-  const a1 = authorUids(rec.clue1AuthorUid);
-  const a2 = authorUids(rec.clue2AuthorUid);
-  const points = new Map<string, number>();
-  const add = (uids: string[], n: number) => {
-    for (const uid of uids) points.set(uid, (points.get(uid) ?? 0) + n);
-  };
+  // Each clue earns its average credit per guess that used it, so busy days don't outweigh good clues.
+  // Short days count as MIN_CLUE_GUESSES guesses, so one lucky bullseye isn't worth a full 100.
+  const clue1 = { credit: 0, guesses: 0 };
+  const clue2 = { credit: 0, guesses: 0 };
   for (const raw of Object.values((await redis.hGetAll(K.guesses(day))) ?? {})) {
     let g: StoredGuess;
     try {
@@ -112,13 +109,23 @@ export async function finalizeDay(redis: RedisLike, day: number): Promise<boolea
     }
     if (g.unranked) continue; // the player had seen the answer, so it says nothing about the clue
     if (g.peek) {
-      // Both clues were read: split credit evenly between the two authors.
-      add(a1, g.score / 2);
-      add(a2, g.score / 2);
+      // Both clues were read: split credit evenly between the two clues.
+      clue1.credit += g.score / 2;
+      clue2.credit += g.score / 2;
+      clue2.guesses++;
     } else {
-      add(a1, g.score);
+      clue1.credit += g.score;
     }
+    clue1.guesses++;
   }
+  // Everyone who wrote a merged clue gets its full points.
+  const points = new Map<string, number>();
+  const add = (uids: string[], c: { credit: number; guesses: number }) => {
+    const n = c.credit / Math.max(c.guesses, MIN_CLUE_GUESSES);
+    for (const uid of uids) points.set(uid, (points.get(uid) ?? 0) + n);
+  };
+  add(authorUids(rec.clue1AuthorUid), clue1);
+  add(authorUids(rec.clue2AuthorUid), clue2);
   for (const [uid, pts] of points) {
     if (pts > 0) await redis.zIncrBy(K.lbCluesmith(season), uid, Math.round(pts));
   }

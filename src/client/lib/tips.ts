@@ -8,5 +8,5 @@ export const TIPS = {
   peek: 'You showed clue #2, so your score was multiplied by 0.7.',
   unranked: 'You saw this color in yesterday’s clue round, so this score stays off the leaderboard. Your streak still counts.',
   topGuessers: 'Everyone’s total score for this month.',
-  topClueWriters: 'When players guess from your clue, their scores count as points for you.',
+  topClueWriters: 'Your clue earns the average score of players who guessed from it, up to 100 a day. Days with under 5 guesses count as 5.',
 } as const;

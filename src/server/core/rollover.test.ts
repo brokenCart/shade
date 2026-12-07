@@ -260,8 +260,9 @@ describe('merged clues', () => {
 
     await submitGuess(t.deps, { uid: 't2_p', username: 'p', postId: p2 }, 2, 4); // bullseye on day 2
     await finalizeDay(t.redis, 2);
-    expect(await t.redis.zScore(K.lbCluesmith('2026-12'), `t2_${a}`)).toBe(100);
-    expect(await t.redis.zScore(K.lbCluesmith('2026-12'), `t2_${b}`)).toBe(100);
+    // One guess counts as an average over 5: 100 / 5.
+    expect(await t.redis.zScore(K.lbCluesmith('2026-12'), `t2_${a}`)).toBe(20);
+    expect(await t.redis.zScore(K.lbCluesmith('2026-12'), `t2_${b}`)).toBe(20);
   });
 });
 
@@ -327,12 +328,12 @@ describe('several clue colors', () => {
     expect(await t.redis.zScore(K.lbSeason('2026-12'), `t2_${other}`)).toBe(200);
     expect((await t.redis.hGetAll(K.heat(2))) ?? {}).toEqual({ [`${answer.r},${answer.c}`]: '1' });
     await finalizeDay(t.redis, 2);
-    expect(await t.redis.zScore(K.lbCluesmith('2026-12'), `t2_${writer}`)).toBe(100); // only the ranked guess
+    expect(await t.redis.zScore(K.lbCluesmith('2026-12'), `t2_${writer}`)).toBe(20); // only the ranked guess, averaged over 5
   });
 });
 
 describe('finalizeDay', () => {
-  it('credits the clue #1 author for plain guesses and splits peek guesses', async () => {
+  it('gives each clue its average credit per guess, splitting peek guesses', async () => {
     const t = setup();
     await loadSeedIntoRedis(t.redis, parseSeedFile(SEED));
     await runRollover(t.deps, t.reddit, { source: 'install' });
@@ -345,9 +346,21 @@ describe('finalizeDay', () => {
 
     expect(await finalizeDay(t.redis, 1)).toBe(true);
     expect(await finalizeDay(t.redis, 1)).toBe(false); // once only
-    expect(await t.redis.zScore(K.lbCluesmith('2026-12'), 't2_w1')).toBe(135);
-    expect(await t.redis.zScore(K.lbCluesmith('2026-12'), 't2_w2')).toBe(35);
+    // Clue #1: (100 + 35) over at least 5 guesses. Clue #2: 35 from the one peek, over 5.
+    expect(await t.redis.zScore(K.lbCluesmith('2026-12'), 't2_w1')).toBe(27);
+    expect(await t.redis.zScore(K.lbCluesmith('2026-12'), 't2_w2')).toBe(7);
     expect(await t.redis.hGetAll(K.heatFinal(1))).toEqual({ '5,13': '2' });
+  });
+
+  it('caps a clue at 100 a day however many players guess from it', async () => {
+    const t = setup();
+    await loadSeedIntoRedis(t.redis, parseSeedFile(SEED));
+    await runRollover(t.deps, t.reddit, { source: 'install' });
+    await t.redis.hSet(K.day(1), { clue1AuthorUid: 't2_w1' });
+    const postId = t.posts[0] ?? null;
+    for (let i = 0; i < 12; i++) await submitGuess(t.deps, { uid: `t2_p${i}`, username: `p${i}`, postId }, 5, 13);
+    await finalizeDay(t.redis, 1);
+    expect(await t.redis.zScore(K.lbCluesmith('2026-12'), 't2_w1')).toBe(100);
   });
 });
 
