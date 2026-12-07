@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import type { ClueInfo, Heatmap, PaletteSwatch, SeasonDay } from '../../shared/api';
+import type { CellRef, ClueInfo, Heatmap, PaletteSwatch, SeasonDay } from '../../shared/api';
 import { cellAt, cellLabel, COLS, ROWS, type Cell } from '../../shared/grid';
 import { buzz, easeOut, reducedMotion } from '../lib/feel';
 import { byline } from '../lib/clue';
@@ -191,9 +191,27 @@ export function PaletteStrip({ swatches, slots = 0 }: { swatches: PaletteSwatch[
   );
 }
 
-export function HeatLegend({ heat, showMine, archive = false }: { heat: Heatmap; showMine: boolean; archive?: boolean }) {
+/** "Most picked: C-8, the answer! · 12 players", or null while there are too few guesses to say. */
+function crowdLine(heat: Heatmap, target: CellRef | undefined): string | null {
+  if (heat.total < 3) return null;
+  const counts = Object.entries(heat.cells);
+  const most = Math.max(0, ...counts.map(([, n]) => n));
+  if (most < 2) return null; // everyone picked a different cell
+  const top = counts.filter(([, n]) => n === most).map(([key]) => key);
+  if (top.length > 2) return null;
+  const labels = top.map((key) => {
+    const [r = 0, c = 0] = key.split(',').map(Number);
+    const hit = target && target.r === r && target.c === c;
+    return `${cellLabel(r, c)}${hit ? ', the answer!' : ''}`;
+  });
+  return `Most picked: ${labels.join(' and ')} · ${most} players${top.length > 1 ? ' each' : ''}`;
+}
+
+export function HeatLegend({ heat, showMine, archive = false, target }: { heat: Heatmap; showMine: boolean; archive?: boolean; target?: CellRef }) {
+  const crowd = crowdLine(heat, target);
   return (
     <div className="legend">
+      {crowd && <strong className="crowd-line">{crowd}</strong>}
       <span>
         <i style={{ background: 'var(--ink)', opacity: 0.75 }} />
         {heat.total} {heat.total === 1 ? 'guess' : 'guesses'}{archive ? '' : ' today'}

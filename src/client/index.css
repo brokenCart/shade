@@ -810,6 +810,11 @@ input:focus-visible {
   font-size: 14px;
   color: var(--muted);
 }
+.legend .crowd-line {
+  flex-basis: 100%;
+  font-size: 15px;
+  color: var(--ink);
+}
 .legend .pin-key {
   display: inline-block;
   width: 11px;

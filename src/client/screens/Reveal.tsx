@@ -136,7 +136,7 @@ export function RevealScreen({ day, result, heat, clue1, clue2, stats, onContinu
       )}
 
       <GridCanvas target={result.target} mine={{ r: result.r, c: result.c }} heat={heat} label="Reveal: target, your pick and everyone's guesses" />
-      {heat && <HeatLegend heat={heat} showMine archive={result.archive} />}
+      {heat && <HeatLegend heat={heat} showMine archive={result.archive} target={result.target} />}
 
       <div className="card stack">
         <ClueLine clue={clue1} />

@@ -353,7 +353,7 @@ export function DoneScreen(p: Props) {
           </button>
         </div>
         <GridCanvas target={p.result.target} mine={{ r: p.result.r, c: p.result.c }} heat={p.heat} replay={replay} label="Today's live heatmap" />
-        {p.heat && <HeatLegend heat={p.heat} showMine />}
+        {p.heat && <HeatLegend heat={p.heat} showMine target={p.result.target} />}
       </div>
 
       {meError && <ErrorCard message={meError} onRetry={() => void fetchMe()} />}
