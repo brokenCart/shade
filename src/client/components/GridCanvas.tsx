@@ -1,0 +1,256 @@
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import type { Heatmap } from '../../shared/api';
+import { cellAt, cellLabel, COLS, parseCellKey, ROWS, type Cell } from '../../shared/grid';
+import { buzz, easeOut, reducedMotion } from '../lib/feel';
+
+type Props = {
+  selected?: Cell | null;
+  onSelect?: (cell: Cell) => void;
+  /** Revealed target (animated ripple when it first appears). */
+  target?: Cell | null;
+  /** The player's own guess marker. */
+  mine?: Cell | null;
+  heat?: Heatmap | null;
+  label: string;
+};
+
+const SELECT_MS = 180;
+const RIPPLE_MS = 1100;
+const HEAT_DELAY_MS = 350;
+const HEAT_MS = 400;
+
+function inkColors() {
+  const dark = typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+  return dark ? { ink: '#f3f0ea', paper: '#141312' } : { ink: '#171615', paper: '#f5f3ee' };
+}
+
+export function GridCanvas({ selected = null, onSelect, target = null, mine = null, heat = null, label }: Props) {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [width, setWidth] = useState(0);
+  const anim = useRef({ selAt: 0, revealAt: 0, raf: 0 });
+  const props = useRef({ selected, target, mine, heat });
+  useLayoutEffect(() => {
+    props.current = { selected, target, mine, heat };
+  });
+
+  const cellW = width / COLS;
+  const cellH = cellW * (width < 480 ? 1.6 : 1.2);
+  const height = Math.round(cellH * ROWS);
+
+  useLayoutEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([entry]) => entry && setWidth(Math.floor(entry.contentRect.width)));
+    ro.observe(el);
+    setWidth(Math.floor(el.getBoundingClientRect().width));
+    return () => ro.disconnect();
+  }, []);
+
+  const draw = useCallback(
+    (now: number): boolean => {
+      const canvas = canvasRef.current;
+      if (!canvas || width === 0) return false;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return false;
+      const dpr = Math.min(3, window.devicePixelRatio || 1);
+      if (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) {
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const { ink, paper } = inkColors();
+      const { selected: sel, target: tgt, mine: me, heat: hm } = props.current;
+      const still = reducedMotion();
+      let animating = false;
+
+      ctx.clearRect(0, 0, width, height);
+      const gap = cellW > 14 ? 1 : 0.5;
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          ctx.fillStyle = cellAt(r, c).hex;
+          ctx.fillRect(c * cellW + gap / 2, r * cellH + gap / 2, cellW - gap, cellH - gap);
+        }
+      }
+      const center = (cell: Cell) => [(cell.c + 0.5) * cellW, (cell.r + 0.5) * cellH] as const;
+
+      // Heatmap (fades in after the ripple starts).
+      if (hm && tgt) {
+        const t = still ? 1 : (now - anim.current.revealAt - HEAT_DELAY_MS) / HEAT_MS;
+        if (t < 1) animating = true;
+        const alpha = easeOut(t);
+        if (alpha > 0) {
+          ctx.globalAlpha = alpha;
+          if (hm.testLayer) {
+            ctx.setLineDash([2, 2]);
+            ctx.lineWidth = 1.25;
+            ctx.strokeStyle = ink;
+            for (const key of hm.testLayer) {
+              const cell = parseCellKey(key);
+              if (!cell) continue;
+              const [x, y] = center(cell);
+              ctx.beginPath();
+              ctx.arc(x, y, Math.min(cellW, cellH) * 0.3, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+            ctx.setLineDash([]);
+          }
+          const max = Math.max(1, ...Object.values(hm.cells));
+          for (const [key, n] of Object.entries(hm.cells)) {
+            const cell = parseCellKey(key);
+            if (!cell) continue;
+            const [x, y] = center(cell);
+            const rad = Math.min(cellW, cellH) * (0.18 + 0.3 * Math.sqrt(n / max));
+            ctx.beginPath();
+            ctx.arc(x, y, rad, 0, Math.PI * 2);
+            ctx.fillStyle = ink;
+            ctx.globalAlpha = alpha * 0.72;
+            ctx.fill();
+            ctx.globalAlpha = alpha;
+            ctx.lineWidth = 1;
+            ctx.strokeStyle = paper;
+            ctx.stroke();
+          }
+          ctx.globalAlpha = 1;
+        }
+      }
+
+      // Player's guess marker: a ring with a dot.
+      if (me) {
+        const [x, y] = center(me);
+        const rad = Math.min(cellW, cellH) * 0.42;
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = paper;
+        ctx.beginPath();
+        ctx.arc(x, y, rad + 1.5, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = ink;
+        ctx.beginPath();
+        ctx.arc(x, y, rad, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Target: ripple from the cell, then a bold double outline.
+      if (tgt) {
+        const [x, y] = center(tgt);
+        const t = still ? 1 : (now - anim.current.revealAt) / RIPPLE_MS;
+        if (t < 1) {
+          animating = true;
+          for (let i = 0; i < 3; i++) {
+            const p = easeOut(t * 1.4 - i * 0.2);
+            if (p <= 0 || p >= 1) continue;
+            ctx.globalAlpha = 1 - p;
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = ink;
+            ctx.beginPath();
+            ctx.arc(x, y, 4 + p * Math.max(width, height) * 0.35, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          ctx.globalAlpha = 1;
+        }
+        const grow = 1 + 0.6 * easeOut(Math.min(1, t * 2));
+        const w = cellW * grow;
+        const h = cellH * grow;
+        ctx.fillStyle = cellAt(tgt.r, tgt.c).hex;
+        ctx.fillRect(x - w / 2, y - h / 2, w, h);
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = paper;
+        ctx.strokeRect(x - w / 2 - 1.5, y - h / 2 - 1.5, w + 3, h + 3);
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = ink;
+        ctx.strokeRect(x - w / 2 - 3.5, y - h / 2 - 3.5, w + 7, h + 7);
+      }
+
+      // Selection: the tapped cell grows slightly with a high-contrast outline.
+      if (sel && !tgt) {
+        const t = still ? 1 : (now - anim.current.selAt) / SELECT_MS;
+        if (t < 1) animating = true;
+        const grow = 1 + 0.45 * easeOut(t);
+        const [x, y] = center(sel);
+        const w = cellW * grow;
+        const h = cellH * grow;
+        ctx.fillStyle = cellAt(sel.r, sel.c).hex;
+        ctx.fillRect(x - w / 2, y - h / 2, w, h);
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = paper;
+        ctx.strokeRect(x - w / 2 - 1, y - h / 2 - 1, w + 2, h + 2);
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = ink;
+        ctx.strokeRect(x - w / 2 - 3, y - h / 2 - 3, w + 6, h + 6);
+      }
+      return animating;
+    },
+    [width, height, cellW, cellH]
+  );
+
+  const kick = useCallback(() => {
+    cancelAnimationFrame(anim.current.raf);
+    const loop = (now: number) => {
+      if (draw(now)) anim.current.raf = requestAnimationFrame(loop);
+    };
+    anim.current.raf = requestAnimationFrame(loop);
+  }, [draw]);
+
+  useEffect(() => {
+    anim.current.selAt = performance.now();
+    kick();
+  }, [selected?.r, selected?.c, kick]);
+
+  useEffect(() => {
+    anim.current.revealAt = performance.now();
+    kick();
+  }, [target?.r, target?.c, kick]);
+
+  useEffect(() => {
+    kick();
+    const raf = anim.current;
+    return () => cancelAnimationFrame(raf.raf);
+  }, [heat, mine, width, kick]);
+
+  const pick = (cell: Cell) => {
+    if (!onSelect) return;
+    buzz(6);
+    onSelect(cell);
+  };
+
+  const onPointerUp = (e: PointerEvent<HTMLCanvasElement>) => {
+    if (!onSelect || cellW === 0) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const c = Math.min(COLS - 1, Math.max(0, Math.floor((e.clientX - rect.left) / cellW)));
+    const r = Math.min(ROWS - 1, Math.max(0, Math.floor((e.clientY - rect.top) / cellH)));
+    pick({ r, c });
+  };
+
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (!onSelect) return;
+    const cur = selected ?? { r: Math.floor(ROWS / 2), c: Math.floor(COLS / 2) };
+    const moves: Record<string, [number, number]> = {
+      ArrowUp: [-1, 0],
+      ArrowDown: [1, 0],
+      ArrowLeft: [0, -1],
+      ArrowRight: [0, 1],
+    };
+    const m = moves[e.key];
+    if (!m) return;
+    e.preventDefault();
+    pick({ r: Math.min(ROWS - 1, Math.max(0, cur.r + m[0])), c: (cur.c + m[1] + COLS) % COLS });
+  };
+
+  const described = selected && !target ? `Selected ${cellLabel(selected.r, selected.c)}` : '';
+
+  return (
+    <div className="grid-wrap" ref={wrapRef}>
+      <canvas
+        ref={canvasRef}
+        className="grid-canvas"
+        style={{ aspectRatio: width >= 480 ? '30 / 14.4' : '30 / 19.2', cursor: onSelect ? 'crosshair' : 'default' }}
+        role={onSelect ? 'application' : 'img'}
+        aria-label={`${label}. ${described}${onSelect ? ' Use arrow keys to move.' : ''}`}
+        tabIndex={onSelect ? 0 : -1}
+        onPointerUp={onPointerUp}
+        onKeyDown={onKeyDown}
+      />
+    </div>
+  );
+}

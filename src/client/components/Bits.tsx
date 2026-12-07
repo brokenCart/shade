@@ -1,0 +1,143 @@
+import { useEffect, useState } from 'react';
+import type { ClueInfo, Heatmap, PaletteSwatch } from '../../shared/api';
+import { cellAt, cellLabel, COLS, ROWS, type Cell } from '../../shared/grid';
+import { buzz, easeOut, reducedMotion } from '../lib/feel';
+
+/** 5×5 magnified neighbourhood of the selection for precise picks on small screens. */
+export function Loupe({ center, onPick }: { center: Cell; onPick: (c: Cell) => void }) {
+  const r0 = Math.min(ROWS - 5, Math.max(0, center.r - 2));
+  const cells: Cell[] = [];
+  for (let r = r0; r < r0 + 5; r++) for (let dc = -2; dc <= 2; dc++) cells.push({ r, c: (center.c + dc + COLS) % COLS });
+  return (
+    <div className="loupe" role="group" aria-label="Fine-tune your pick">
+      {cells.map((cell) => {
+        const on = cell.r === center.r && cell.c === center.c;
+        return (
+          <button
+            key={`${cell.r},${cell.c}`}
+            style={{ background: cellAt(cell.r, cell.c).hex }}
+            aria-pressed={on}
+            aria-label={cellLabel(cell.r, cell.c)}
+            onClick={() => {
+              buzz(6);
+              onPick(cell);
+            }}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
+export function Header({ day, archive, streak }: { day: number; archive?: boolean; streak?: number }) {
+  return (
+    <div className="spread">
+      <div className="row">
+        <span className="wordmark" style={{ fontSize: 22 }}>
+          Shade
+        </span>
+        <span className="muted" style={{ fontWeight: 600 }}>
+          #{day}
+        </span>
+        {archive && <span className="pill">Archive</span>}
+      </div>
+      {streak !== undefined && streak > 0 && (
+        <span className="pill" aria-label={`${streak} day streak`}>
+          🔥 {streak}
+        </span>
+      )}
+    </div>
+  );
+}
+
+export function ClueLine({ clue, label }: { clue: ClueInfo; label?: string }) {
+  return (
+    <div className="stack" style={{ gap: 6 }}>
+      {label && <span className="tag">{label}</span>}
+      <p className="clue-big">“{clue.text}”</p>
+      <span className="muted" style={{ fontSize: 14 }}>
+        {clue.fromTeam ? 'from the Shade team' : `Clue by u/${clue.author}`}
+      </span>
+    </div>
+  );
+}
+
+export function PaletteStrip({ swatches, slots = 0 }: { swatches: PaletteSwatch[]; slots?: number }) {
+  const empty = Math.max(0, slots - swatches.length);
+  return (
+    <div className="palette" aria-label={`Season palette: ${swatches.length} swatches`}>
+      {swatches.map((s) => (
+        <span key={s.day} style={{ background: s.hex }} title={`Shade #${s.day}`} data-swatch={s.day} />
+      ))}
+      {Array.from({ length: empty }, (_, i) => (
+        <span key={`e${i}`} className="empty" />
+      ))}
+    </div>
+  );
+}
+
+export function HeatLegend({ heat, showMine }: { heat: Heatmap; showMine: boolean }) {
+  return (
+    <div className="legend">
+      <span>
+        <i style={{ background: 'var(--ink)' }} />
+        {heat.total} {heat.total === 1 ? 'guess' : 'guesses'} today
+      </span>
+      {showMine && (
+        <span>
+          <i style={{ border: '2px solid var(--ink)', background: 'transparent' }} />
+          your pick
+        </span>
+      )}
+      {heat.testLayer && (
+        <span>
+          <i style={{ border: '1.5px dashed var(--ink)', background: 'transparent' }} />
+          Shade team test guesses
+        </span>
+      )}
+    </div>
+  );
+}
+
+/** Counts up to `to` with an ease-out over ~400ms (instant with reduced motion). */
+export function CountUp({ to, className }: { to: number; className?: string }) {
+  const still = reducedMotion();
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (still) return;
+    const start = performance.now();
+    let raf = 0;
+    const tick = (now: number) => {
+      const t = (now - start) / 600;
+      setN(Math.round(to * easeOut(t)));
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [to, still]);
+  return <span className={className}>{still ? to : n}</span>;
+}
+
+export function Dots({ count, at }: { count: number; at: number }) {
+  return (
+    <div className="dots" aria-hidden>
+      {Array.from({ length: count }, (_, i) => (
+        <span key={i} data-on={i === at} />
+      ))}
+    </div>
+  );
+}
+
+export function ErrorCard({ message, onRetry }: { message: string; onRetry?: () => void }) {
+  return (
+    <div className="card stack" role="alert">
+      <strong>Hmm, that didn’t work.</strong>
+      <span className="muted">{message}</span>
+      {onRetry && (
+        <button className="btn ghost" onClick={onRetry}>
+          Try again
+        </button>
+      )}
+    </div>
+  );
+}
