@@ -184,6 +184,16 @@ export function DoneScreen(p: Props) {
     }
   };
 
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(preview.join('\n'));
+      buzz(8);
+      showToast({ text: 'Copied. Paste it anywhere', appearance: 'success' });
+    } catch {
+      showToast('Couldn’t copy here. Try Share result instead');
+    }
+  };
+
   const y = me?.yesterdayClue;
 
   return (
@@ -212,9 +222,14 @@ export function DoneScreen(p: Props) {
           Posts this as your reply to the pinned results comment. It doesn’t show the answer.
         </span>
         {shareError && <span className="field-error">{shareError}</span>}
-        <button className="btn pink" disabled={p.shared || sharing} onClick={(e) => void share(e)}>
-          {p.shared ? 'Shared ✓' : sharing ? 'Sharing…' : 'Share result'}
-        </button>
+        <div className="row" style={{ gap: 10 }}>
+          <button className="btn pink" style={{ flex: '1 1 auto' }} disabled={p.shared || sharing} onClick={(e) => void share(e)}>
+            {p.shared ? 'Shared ✓' : sharing ? 'Sharing…' : 'Share result'}
+          </button>
+          <button className="btn ghost" style={{ flex: 'none', width: 'auto', whiteSpace: 'nowrap', paddingInline: 18 }} onClick={() => void copy()}>
+            Copy text
+          </button>
+        </div>
       </div>
 
       <div className="card stack">
