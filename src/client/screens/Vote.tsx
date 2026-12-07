@@ -49,6 +49,8 @@ export function VoteScreen({ day, streak, target, onSubmit, onDone }: Props) {
     }
   };
 
+  const empty = choices?.length === 0;
+
   return (
     <div className="screen">
       <Header day={day} streak={streak} />
@@ -67,12 +69,12 @@ export function VoteScreen({ day, streak, target, onSubmit, onDone }: Props) {
           aria-label="The color being clued"
         />
         <div className="stack" style={{ gap: 4 }}>
-          <span className="tag">Vote · pick up to {MAX_VOTES}</span>
+          <span className="tag">{empty ? 'Vote' : `Vote · pick up to ${MAX_VOTES}`}</span>
           <span className="display" style={{ fontSize: 21, lineHeight: 1.15 }}>
-            Which clue fits this color best?
+            {empty ? 'Nothing to vote on yet' : 'Which clue fits this color best?'}
           </span>
           <span className="muted" style={{ fontSize: 15 }}>
-            The top clue can become tomorrow’s puzzle.
+            {empty ? 'Nobody else has written a clue for this color so far.' : 'The top clue can become tomorrow’s puzzle.'}
           </span>
         </div>
       </div>
@@ -85,10 +87,11 @@ export function VoteScreen({ day, streak, target, onSubmit, onDone }: Props) {
           ))}
         </div>
       )}
-      {choices && choices.length === 0 && (
+      {empty && (
         <div className="card stack">
-          <strong>No clues for this color yet.</strong>
-          <span className="muted">Check back later today, once more players have written some.</span>
+          <span>
+            Check back later today. <strong>Vote on clues</strong> stays on your checklist until the next Shade.
+          </span>
         </div>
       )}
       {choices && choices.length > 0 && (
@@ -114,9 +117,15 @@ export function VoteScreen({ day, streak, target, onSubmit, onDone }: Props) {
           {busy ? 'Voting…' : picked.length ? `Vote for ${picked.length} clue${picked.length > 1 ? 's' : ''}` : 'Pick a clue'}
         </button>
       )}
-      <button className="btn quiet" onClick={onDone}>
-        {choices?.length ? 'Skip voting' : 'Continue'}
-      </button>
+      {empty ? (
+        <button className="btn" onClick={onDone}>
+          See today’s results
+        </button>
+      ) : (
+        <button className="btn quiet" onClick={onDone}>
+          Skip voting
+        </button>
+      )}
     </div>
   );
 }
