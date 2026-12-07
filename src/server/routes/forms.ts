@@ -1,22 +1,42 @@
 import { Hono } from 'hono';
 import type { UiResponse } from '@devvit/web/shared';
-
-type ExampleFormValues = {
-  message?: string;
-};
+import { redis } from '@devvit/web/server';
+import { getCurrentDay, removeClue } from '../core/game';
+import { postUrl, redditOps } from '../core/reddit';
+import { runRollover } from '../core/rollover';
 
 export const forms = new Hono();
 
-forms.post('/example-submit', async (c) => {
-  const { message } = await c.req.json<ExampleFormValues>();
-  const trimmedMessage = typeof message === 'string' ? message.trim() : '';
+forms.post('/rollover-submit', async (c) => {
+  const { day } = await c.req.json<{ day?: string }>();
+  const expectedDay = Number(day);
+  if (!Number.isInteger(expectedDay) || expectedDay < 1) return c.json<UiResponse>({ showToast: 'Enter a day number.' });
+  try {
+    const result = await runRollover({ redis, now: () => new Date() }, redditOps, { source: 'menu', expectedDay });
+    switch (result.status) {
+      case 'created':
+        return c.json<UiResponse>({
+          showToast: { text: `Shade #${result.day} is live.`, appearance: 'success' },
+          navigateTo: postUrl(result.postId),
+        });
+      case 'exists':
+        return c.json<UiResponse>({ showToast: `Shade #${result.day} already exists — nothing changed.` });
+      case 'busy':
+        return c.json<UiResponse>({ showToast: `Shade #${result.day} is already being created.` });
+      default:
+        return c.json<UiResponse>({ showToast: `Skipped: ${result.reason}.` });
+    }
+  } catch (error) {
+    console.error('[rollover:menu]', error);
+    return c.json<UiResponse>({ showToast: 'Rollover failed — check the app logs.' });
+  }
+});
 
-  return c.json<UiResponse>(
-    {
-      showToast: trimmedMessage
-        ? `Form says: ${trimmedMessage}`
-        : 'Form submitted with no message',
-    },
-    200
-  );
+forms.post('/remove-clue-submit', async (c) => {
+  const { clueId } = await c.req.json<{ clueId?: string[] | string }>();
+  const id = Array.isArray(clueId) ? clueId[0] : clueId;
+  const day = await getCurrentDay(redis);
+  if (!id || !day) return c.json<UiResponse>({ showToast: 'Pick a clue to remove.' });
+  const removed = await removeClue(redis, day, id);
+  return c.json<UiResponse>({ showToast: removed ? 'Clue and its votes removed.' : 'That clue was already gone.' });
 });

@@ -5,8 +5,8 @@
     "dir": "dist/client",
     "entrypoints": {
       "default": {
-        "inline": true,
-        "entry": "splash.html"
+        "entry": "splash.html",
+        "height": "regular"
       },
       "game": {
         "entry": "game.html"
@@ -17,29 +17,62 @@
     "dir": "dist/server",
     "entry": "index.cjs"
   },
+  "permissions": {
+    "redis": true,
+    "journeys": true,
+    "reddit": {
+      "enable": true,
+      "scope": "user",
+      "asUser": ["SUBMIT_COMMENT"]
+    }
+  },
   "menu": {
     "items": [
       {
-        "label": "Create a new post",
-        "description": "shade-daily",
+        "label": "Shade: run rollover now",
+        "description": "Create the next Shade day immediately",
         "location": "subreddit",
         "forUserType": "moderator",
-        "endpoint": "/internal/menu/post-create"
+        "endpoint": "/internal/menu/rollover-now"
       },
       {
-        "label": "Example form",
-        "description": "Show a simple form",
+        "label": "Shade: remove a clue",
+        "description": "Remove a player clue (and its votes) from today's clue round",
         "location": "subreddit",
         "forUserType": "moderator",
-        "endpoint": "/internal/menu/example-form"
+        "endpoint": "/internal/menu/remove-clue"
+      },
+      {
+        "label": "Shade: reload seed",
+        "description": "Re-import seed/days.json from this app version",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/reload-seed"
+      },
+      {
+        "label": "Shade: today's funnel",
+        "description": "Show today's play funnel counts",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/funnel"
       }
     ]
   },
   "forms": {
-    "exampleForm": "/internal/form/example-submit"
+    "rolloverForm": "/internal/form/rollover-submit",
+    "removeClueForm": "/internal/form/remove-clue-submit"
   },
   "triggers": {
-    "onAppInstall": "/internal/triggers/on-app-install"
+    "onAppInstall": "/internal/triggers/on-app-install",
+    "onAppUpgrade": "/internal/triggers/on-app-upgrade"
+  },
+  "scheduler": {
+    "tasks": {
+      "daily-rollover": {
+        "endpoint": "/internal/scheduler/daily-rollover",
+        "cron": "0 0 * * *"
+      }
+    }
   },
   "scripts": {
     "dev": "vite build --watch",

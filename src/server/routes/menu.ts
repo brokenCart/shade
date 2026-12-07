@@ -1,42 +1,64 @@
 import { Hono } from 'hono';
 import type { UiResponse } from '@devvit/web/shared';
-import { context } from '@devvit/web/server';
-import { createPost } from '../core/post';
+import { redis } from '@devvit/web/server';
+import { getCurrentDay, listCluesForMod } from '../core/game';
+import { K } from '../core/keys';
 
 export const menu = new Hono();
 
-menu.post('/post-create', async (c) => {
-  try {
-    const post = await createPost();
-
-    return c.json<UiResponse>(
-      {
-        navigateTo: `https://reddit.com/r/${context.subredditName}/comments/${post.id}`,
-      },
-      200
-    );
-  } catch (error) {
-    console.error(`Error creating post: ${error}`);
-    return c.json<UiResponse>(
-      {
-        showToast: 'Failed to create post',
-      },
-      400
-    );
-  }
-});
-
-menu.post('/example-form', async (c) => {
-  return c.json<UiResponse>(
-    {
-      showForm: {
-        name: 'exampleForm',
-        form: {
-          title: 'Example form',
-          fields: [{ name: 'message', label: 'Message', type: 'string' }],
-        },
+/** Moderator: create the next day now (asks for confirmation of the exact day number). */
+menu.post('/rollover-now', async (c) => {
+  const next = (await getCurrentDay(redis)) + 1;
+  return c.json<UiResponse>({
+    showForm: {
+      name: 'rolloverForm',
+      form: {
+        title: `Create Shade #${next} now?`,
+        description:
+          'Runs the daily rollover immediately: picks the winning clues, posts the new day and pins its results comment. Submitting the same day twice does nothing extra.',
+        acceptLabel: `Create Shade #${next}`,
+        fields: [{ name: 'day', label: 'Day to create', type: 'string', defaultValue: String(next), required: true }],
       },
     },
-    200
-  );
+  });
+});
+
+/** Moderator: remove a clue from today's clue round (and its votes). */
+menu.post('/remove-clue', async (c) => {
+  const day = await getCurrentDay(redis);
+  const clues = day ? await listCluesForMod(redis, day) : [];
+  if (!clues.length) return c.json<UiResponse>({ showToast: 'No player clues to moderate today.' });
+  return c.json<UiResponse>({
+    showForm: {
+      name: 'removeClueForm',
+      form: {
+        title: `Remove a clue from Shade #${day}`,
+        acceptLabel: 'Remove clue',
+        fields: [
+          {
+            name: 'clueId',
+            label: 'Clue',
+            type: 'select',
+            required: true,
+            options: clues.map((x) => ({ label: x.label.slice(0, 120), value: x.id })),
+          },
+        ],
+      },
+    },
+  });
+});
+
+/** Moderator: re-import seed/days.json from the current app version. */
+menu.post('/reload-seed', async (c) => {
+  const { importBundledSeed } = await import('../core/seedFile');
+  const n = await importBundledSeed(redis);
+  return c.json<UiResponse>({ showToast: n ? `Loaded ${n} seed days.` : 'Seed file has no usable days yet (still a placeholder?).' });
+});
+
+/** Moderator: today's funnel counts (Redis fallback for Journeys). */
+menu.post('/funnel', async (c) => {
+  const day = await getCurrentDay(redis);
+  const f = (await redis.hGetAll(K.funnel(day))) ?? {};
+  const steps = ['splash_open', 'guess_locked', 'clue_submitted', 'vote_cast', 'share_tapped'];
+  return c.json<UiResponse>({ showToast: `#${day} ` + steps.map((s) => `${s.split('_')[0]} ${f[s] ?? 0}`).join(' · ') });
 });

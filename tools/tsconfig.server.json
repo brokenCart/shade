@@ -8,13 +8,15 @@
       "node"
     ],
     "exactOptionalPropertyTypes": false,
-    "rootDir": "../src/server"
+    "rootDir": ".."
   },
   "include": [
-    "../src/server/**/*"
+    "../src/server/**/*",
+    "../seed/*.json"
   ],
   "exclude": [
-    "../src/**/*.test.ts"
+    "../src/**/*.test.ts",
+    "../src/server/test/**"
   ],
   "references": [
     {

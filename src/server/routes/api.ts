@@ -1,93 +1,187 @@
-import { Hono } from 'hono';
-import { context, redis, reddit } from '@devvit/web/server';
+import { Hono, type Context as HonoContext } from 'hono';
+import { context, reddit, redis } from '@devvit/web/server';
 import type {
-  DecrementResponse,
-  IncrementResponse,
-  InitResponse,
+  ClueResponse,
+  CluesResponse,
+  ErrorResponse,
+  GuessResponse,
+  MeResponse,
+  PeekResponse,
+  ResultsResponse,
+  ShareResponse,
+  SplashResponse,
+  StateResponse,
+  VoteResponse,
 } from '../../shared/api';
-
-type ErrorResponse = {
-  status: 'error';
-  message: string;
-};
+import {
+  funnel,
+  GameError,
+  getMe,
+  getResults,
+  getState,
+  getVoteChoices,
+  peek,
+  prepareShare,
+  resolveDay,
+  submitClue,
+  submitGuess,
+  submitVote,
+  undoShare,
+  type Ctx,
+} from '../core/game';
+import { K } from '../core/keys';
+import { appReady, endDailyJourney, JOURNEY_HEADER, journeyStep, startJourney } from '../core/journeys';
+import { postUrl } from '../core/reddit';
+import type { Deps } from '../core/types';
 
 export const api = new Hono();
 
-api.get('/init', async (c) => {
-  const { postId } = context;
+const deps: Deps = { redis, now: () => new Date() };
 
-  if (!postId) {
-    console.error('API Init Error: postId not found in devvit context');
-    return c.json<ErrorResponse>(
-      {
-        status: 'error',
-        message: 'postId is required but missing from context',
-      },
-      400
-    );
-  }
+/** Identity always comes from the Devvit request context, never from the client. */
+async function ctx(): Promise<Ctx> {
+  const uid = context.userId ?? null;
+  let username = context.username ?? null;
+  if (uid && !username) username = (await reddit.getCurrentUsername()) ?? null;
+  return { uid, username, postId: context.postId ?? null };
+}
 
+async function body<T>(c: HonoContext): Promise<Partial<T>> {
   try {
-    const [count, username] = await Promise.all([
-      redis.get('count'),
-      reddit.getCurrentUsername(),
-    ]);
+    return (await c.req.json<T>()) ?? {};
+  } catch {
+    return {};
+  }
+}
 
-    return c.json<InitResponse>({
-      type: 'init',
-      postId: postId,
-      count: count ? parseInt(count) : 0,
-      username: username ?? 'anonymous',
-    });
-  } catch (error) {
-    console.error(`API Init Error for post ${postId}:`, error);
-    let errorMessage = 'Unknown error during initialization';
-    if (error instanceof Error) {
-      errorMessage = `Initialization failed: ${error.message}`;
+function fail(c: HonoContext, e: unknown) {
+  if (e instanceof GameError) {
+    return c.json<ErrorResponse>({ type: 'error', code: e.code, message: e.message }, e.status);
+  }
+  console.error('[api]', e);
+  return c.json<ErrorResponse>({ type: 'error', code: 'server', message: 'Something went wrong. Try again.' }, 500);
+}
+
+api.get('/splash', async (c) => {
+  try {
+    const { day, mode, rec } = await resolveDay(redis, context.postId ?? null);
+    const playCount = await redis.hLen(K.guesses(day));
+    if (mode === 'live') await funnel(redis, day, 'splash_open');
+    return c.json<SplashResponse>({ type: 'splash', day, clue: rec.clue1 ?? '', playCount, mode });
+  } catch (e) {
+    return fail(c, e);
+  }
+});
+
+api.get('/state', async (c) => {
+  try {
+    const { latestPostId, ...state } = await getState(deps, await ctx());
+    return c.json<StateResponse>({ ...state, latestPostUrl: latestPostId ? postUrl(latestPostId) : null });
+  } catch (e) {
+    return fail(c, e);
+  }
+});
+
+api.post('/journey/start', async (c) => {
+  return c.json({ journeyId: await startJourney() });
+});
+
+api.post('/journey/ready', async (c) => {
+  await appReady();
+  return c.json({ ok: true });
+});
+
+api.post('/peek', async (c) => {
+  try {
+    return c.json<PeekResponse>({ type: 'peek', clue2: await peek(deps, await ctx()) });
+  } catch (e) {
+    return fail(c, e);
+  }
+});
+
+api.post('/guess', async (c) => {
+  try {
+    const { r, c: col, peeked } = await body<{ r: number; c: number; peeked: boolean }>(c);
+    const out = await submitGuess(deps, await ctx(), r, col, peeked === true);
+    if (out.firstTime) {
+      await endDailyJourney(c.req.header(JOURNEY_HEADER), out.result.score, out.stats.streak);
     }
-    return c.json<ErrorResponse>(
-      { status: 'error', message: errorMessage },
-      400
-    );
+    return c.json<GuessResponse>({
+      type: 'guess',
+      result: out.result,
+      heatmap: out.heatmap,
+      clue1: out.clue1,
+      clue2: out.result.peeked || !out.result.archive ? out.clue2 : null,
+      stats: out.stats,
+    });
+  } catch (e) {
+    return fail(c, e);
   }
 });
 
-api.post('/increment', async (c) => {
-  const { postId } = context;
-  if (!postId) {
-    return c.json<ErrorResponse>(
-      {
-        status: 'error',
-        message: 'postId is required',
-      },
-      400
-    );
+api.post('/clue', async (c) => {
+  try {
+    const { text } = await body<{ text: string }>(c);
+    const out = await submitClue(deps, await ctx(), text);
+    await journeyStep(c.req.header(JOURNEY_HEADER), 'clue_submitted');
+    return c.json<ClueResponse>({ type: 'clue', text: out.text });
+  } catch (e) {
+    return fail(c, e);
   }
-
-  const count = await redis.incrBy('count', 1);
-  return c.json<IncrementResponse>({
-    count,
-    postId,
-    type: 'increment',
-  });
 });
 
-api.post('/decrement', async (c) => {
-  const { postId } = context;
-  if (!postId) {
-    return c.json<ErrorResponse>(
-      {
-        status: 'error',
-        message: 'postId is required',
-      },
-      400
-    );
+api.get('/clues', async (c) => {
+  try {
+    return c.json<CluesResponse>({ type: 'clues', ...(await getVoteChoices(deps, await ctx())) });
+  } catch (e) {
+    return fail(c, e);
   }
+});
 
-  const count = await redis.incrBy('count', -1);
-  return c.json<DecrementResponse>({
-    count,
-    postId,
-    type: 'decrement',
-  });
+api.post('/vote', async (c) => {
+  try {
+    const { clueIds } = await body<{ clueIds: string[] }>(c);
+    const out = await submitVote(deps, await ctx(), clueIds);
+    await journeyStep(c.req.header(JOURNEY_HEADER), 'vote_cast', String(out.votedIds.length));
+    return c.json<VoteResponse>({ type: 'vote', ...out });
+  } catch (e) {
+    return fail(c, e);
+  }
+});
+
+api.get('/results/:n', async (c) => {
+  try {
+    return c.json<ResultsResponse>({ type: 'results', ...(await getResults(deps, Number(c.req.param('n')))) });
+  } catch (e) {
+    return fail(c, e);
+  }
+});
+
+api.get('/me', async (c) => {
+  try {
+    return c.json<MeResponse>({ type: 'me', ...(await getMe(deps, await ctx())) });
+  } catch (e) {
+    return fail(c, e);
+  }
+});
+
+/** Explicit tap only: posts the score as the player, replying to the pinned results comment. */
+api.post('/share', async (c) => {
+  const who = await ctx();
+  let prepared: Awaited<ReturnType<typeof prepareShare>> | null = null;
+  try {
+    prepared = await prepareShare(deps, who);
+    const comment = await reddit.submitComment({
+      id: prepared.pinnedCommentId as `t1_${string}`,
+      text: prepared.text,
+      runAs: 'USER',
+    });
+    await funnel(redis, prepared.day, 'share_tapped');
+    await journeyStep(c.req.header(JOURNEY_HEADER), 'share_tapped');
+    const asUser = Boolean(who.username) && comment.authorName?.toLowerCase() === who.username?.toLowerCase();
+    return c.json<ShareResponse>({ type: 'share', text: prepared.text, asUser });
+  } catch (e) {
+    if (prepared && who.uid) await undoShare(redis, prepared.day, who.uid);
+    return fail(c, e);
+  }
 });
