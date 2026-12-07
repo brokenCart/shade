@@ -2,7 +2,7 @@ import { Hono } from 'hono';
 import type { UiResponse } from '@devvit/web/shared';
 import { redis } from '@devvit/web/server';
 import { getCurrentDay, removeClue } from '../core/game';
-import { deleteAppPost, postUrl, redditOps } from '../core/reddit';
+import { deleteAppComment, deleteAppPost, postUrl, redditOps } from '../core/reddit';
 import { resetGame } from '../core/reset';
 import { runRollover } from '../core/rollover';
 
@@ -46,10 +46,13 @@ forms.post('/reset-submit', async (c) => {
   const { confirm } = await c.req.json<{ confirm?: string }>();
   if (confirm?.trim().toLowerCase() !== 'reset') return c.json<UiResponse>({ showToast: 'Nothing deleted. Type reset to confirm.' });
   try {
-    const res = await resetGame(redis, deleteAppPost, new Date());
-    const failed = res.postsFailed ? ` ${res.postsFailed} post(s) couldn’t be deleted; remove them by hand.` : '';
+    const res = await resetGame(redis, { deletePost: deleteAppPost, deleteComment: deleteAppComment }, new Date());
+    const failed = res.failed ? ` ${res.failed} couldn’t be deleted; remove them by hand.` : '';
     return c.json<UiResponse>({
-      showToast: { text: `Deleted ${res.postsDeleted} post(s) and all game data.${failed}`, appearance: res.postsFailed ? 'neutral' : 'success' },
+      showToast: {
+        text: `Deleted ${res.postsDeleted} post(s), ${res.commentsDeleted} pinned comment(s) and all game data.${failed}`,
+        appearance: res.failed ? 'neutral' : 'success',
+      },
     });
   } catch (error) {
     console.error('[reset]', error);

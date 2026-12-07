@@ -73,7 +73,7 @@ menu.post('/reset', async (c) => {
       form: {
         title: `Delete Shade #1 to #${day}?`,
         description:
-          'Deletes every Shade post and all scores, streaks, palettes, clues and votes. This can’t be undone. The seed stays. The next rollover creates Shade #1.',
+          'Deletes every Shade post and its pinned comment, and all scores, streaks, palettes, clues and votes. This can’t be undone. The seed stays. The next rollover creates Shade #1.',
         acceptLabel: 'Delete everything',
         fields: [{ name: 'confirm', label: 'Type reset to confirm', type: 'string', required: true }],
       },

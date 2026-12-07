@@ -359,13 +359,14 @@ describe('resetGame', () => {
     await peek(t.deps, as(a, t.posts[1] ?? null));
   }
 
-  it('deletes every post and all game data but keeps the seed', async () => {
+  it('deletes every post, its pinned comment and all game data but keeps the seed', async () => {
     await playTwoDays();
     expect(leftovers().length).toBeGreaterThan(10);
     const deleted: string[] = [];
-    const res = await resetGame(t.redis, async (id) => void deleted.push(id), t.deps.now());
-    expect(res).toEqual({ days: 2, postsDeleted: 2, postsFailed: 0 });
-    expect(deleted.sort()).toEqual([...t.posts].sort());
+    const del = async (id: string) => void deleted.push(id);
+    const res = await resetGame(t.redis, { deletePost: del, deleteComment: del }, t.deps.now());
+    expect(res).toEqual({ days: 2, postsDeleted: 2, commentsDeleted: 2, failed: 0 });
+    expect(deleted.sort()).toEqual([...t.posts, ...t.comments].sort());
     expect(leftovers()).toEqual([]);
     expect(await t.redis.hGetAll(K.seed(1))).not.toEqual({});
 
@@ -378,12 +379,15 @@ describe('resetGame', () => {
     await playTwoDays();
     const res = await resetGame(
       t.redis,
-      async (id) => {
-        if (id === t.posts[0]) throw new Error('gone');
+      {
+        deletePost: async (id) => {
+          if (id === t.posts[0]) throw new Error('gone');
+        },
+        deleteComment: async () => {},
       },
       t.deps.now()
     );
-    expect(res).toEqual({ days: 2, postsDeleted: 1, postsFailed: 1 });
+    expect(res).toEqual({ days: 2, postsDeleted: 1, commentsDeleted: 2, failed: 1 });
     expect(leftovers()).toEqual([]);
   });
 });

@@ -29,11 +29,22 @@ function isPostId(id: string): id is `t3_${string}` {
   return id.startsWith('t3_');
 }
 
-/** Delete one of the app's own posts (its comments go with it). */
+function isCommentId(id: string): id is `t1_${string}` {
+  return id.startsWith('t1_');
+}
+
+/** Delete one of the app's own posts. Its page and comments stay up as "[deleted]". */
 export async function deleteAppPost(postId: string): Promise<void> {
   if (!isPostId(postId)) throw new Error(`not a post id: ${postId}`);
   const post = await reddit.getPostById(postId);
   await post.delete();
+}
+
+/** Delete one of the app's own comments. */
+export async function deleteAppComment(commentId: string): Promise<void> {
+  if (!isCommentId(commentId)) throw new Error(`not a comment id: ${commentId}`);
+  const comment = await reddit.getCommentById(commentId);
+  await comment.delete();
 }
 
 export function postUrl(postId: string): string {
