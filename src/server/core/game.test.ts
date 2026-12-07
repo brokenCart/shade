@@ -386,3 +386,20 @@ describe('archive days you played', () => {
     expect((await getSplash(w.deps, w.user('carol'))).mine).toBeNull();
   });
 });
+
+describe('today board', () => {
+  it('ranks only today’s scores and starts fresh each day', async () => {
+    const w = await world();
+    await submitGuess(w.deps, w.user('alice'), 5, 13);
+    await submitGuess(w.deps, w.user('bob'), 11, 29);
+    const day1 = await getMe(w.deps, w.user('bob'));
+    expect(day1.todayTop.map((r) => r.name)).toEqual(['alice', 'bob']);
+    expect(day1.todayRank).toBe(2);
+    expect(day1.todayMe).toMatchObject({ name: 'bob', me: true });
+    await w.nextDay();
+    const day2 = await getMe(w.deps, w.user('bob'));
+    expect(day2.todayTop).toEqual([]);
+    expect(day2.todayRank).toBeNull();
+    expect(day2.seasonTop).toHaveLength(2); // the month keeps counting
+  });
+});

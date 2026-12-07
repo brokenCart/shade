@@ -134,6 +134,10 @@ export type MeResponse = {
   /** The viewer's own rows, for showing below the top 5; null when they aren't on that board. */
   seasonMe: LeaderRow | null;
   cluesmithMe: LeaderRow | null;
+  /** Today's guess scores (live day only). */
+  todayTop: LeaderRow[];
+  todayRank: number | null;
+  todayMe: LeaderRow | null;
 };
 
 export type ResultsResponse = {

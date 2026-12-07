@@ -975,6 +975,32 @@ input:focus-visible {
   color: var(--muted);
 }
 
+.seg {
+  display: inline-flex;
+  padding: 2px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--soft);
+}
+.seg-tab {
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  padding: 3px 10px;
+  background: transparent;
+  color: var(--muted);
+  font: 700 13px/1.2 var(--font);
+  cursor: pointer;
+}
+.seg-tab[aria-selected='true'] {
+  background: var(--ink);
+  color: var(--card);
+}
+.seg-tab:focus-visible {
+  outline: 2px dashed var(--blue);
+  outline-offset: 2px;
+}
+
 .board-row {
   display: flex;
   gap: 8px;

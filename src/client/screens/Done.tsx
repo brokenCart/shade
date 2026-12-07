@@ -1,4 +1,4 @@
-import { useEffect, useState, type MouseEvent } from 'react';
+import { useEffect, useState, type MouseEvent, type ReactNode } from 'react';
 import { canRunAsUser, navigateTo, showToast } from '@devvit/web/client';
 import type { ClueInfo, CluesResponse, GuessResult, Heatmap, HistoryResponse, LeaderRow, PastShade, MeResponse, ShareResponse, StateResponse, UserStats } from '../../shared/api';
 import { shareLines } from '../../shared/share';
@@ -69,6 +69,7 @@ function Board({
   mine,
   unit,
   empty,
+  control,
 }: {
   title: string;
   tip: string;
@@ -78,6 +79,8 @@ function Board({
   mine: LeaderRow | null;
   unit: string;
   empty: string;
+  /** Shown next to the title, e.g. Today / This month tabs. */
+  control?: ReactNode;
 }) {
   const top = rows.slice(0, 5);
   const below = mine && rank && rank > top.length ? { ...mine, rank } : null;
@@ -97,10 +100,13 @@ function Board({
   );
   return (
     <div className="stack" style={{ gap: 6, flex: '1 1 220px', minWidth: 0 }}>
-      <span className="tag">
-        <Term tip={tip}>{title}</Term>
-        {rank ? ` · you #${rank}` : ''}
-      </span>
+      <div className="spread" style={{ flexWrap: 'wrap', gap: 8 }}>
+        <span className="tag">
+          <Term tip={tip}>{title}</Term>
+          {rank ? ` · you #${rank}` : ''}
+        </span>
+        {control}
+      </div>
       {rows.length === 0 ? (
         <span className="muted" style={{ fontSize: 15 }}>
           {empty}
@@ -121,6 +127,36 @@ function Board({
         </ol>
       )}
     </div>
+  );
+}
+
+type Period = 'today' | 'month';
+
+/** Top guessers, today or for the month: today gives everyone a fresh chance, the month rewards coming back. */
+function GuesserBoard({ me }: { me: MeResponse }) {
+  const [period, setPeriod] = useState<Period>('today');
+  const today = period === 'today';
+  const tab = (id: Period, label: string) => (
+    <button role="tab" aria-selected={period === id} className="seg-tab" onClick={() => setPeriod(id)}>
+      {label}
+    </button>
+  );
+  return (
+    <Board
+      title="Top guessers"
+      tip={today ? TIPS.topGuessersToday : TIPS.topGuessers}
+      rank={today ? me.todayRank : me.seasonRank}
+      rows={today ? me.todayTop : me.seasonTop}
+      mine={today ? me.todayMe : me.seasonMe}
+      unit="pts"
+      empty={today ? 'No scores yet today.' : 'No scores yet this month.'}
+      control={
+        <div className="seg" role="tablist" aria-label="Leaderboard period">
+          {tab('today', 'Today')}
+          {tab('month', 'Month')}
+        </div>
+      }
+    />
   );
 }
 
@@ -415,7 +451,7 @@ export function DoneScreen(p: Props) {
 
       {me && (
         <div className="card row" style={{ alignItems: 'flex-start', flexWrap: 'wrap', gap: 16 }}>
-          <Board title="Top guessers" tip={TIPS.topGuessers} rank={me.seasonRank} rows={me.seasonTop} mine={me.seasonMe} unit="pts" empty="No scores yet this month." />
+          <GuesserBoard me={me} />
           <Board title="Top clue writers" tip={TIPS.topClueWriters} rank={me.cluesmithRank} rows={me.cluesmithTop} mine={me.cluesmithMe} unit="pts" empty="Clue points are added when each day ends." />
         </div>
       )}

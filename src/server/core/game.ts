@@ -642,12 +642,14 @@ export async function getMe(deps: Deps, ctx: Ctx): Promise<Omit<MeResponse, 'typ
   const rec = await getDay(redis, current);
   const season = seasonFor(rec, deps);
   const uid = ctx.uid;
-  const [stats, seasonTop, cluesmithTop, seasonMe, cluesmithMe] = await Promise.all([
+  const [stats, seasonTop, cluesmithTop, seasonMe, cluesmithMe, todayTop, todayMe] = await Promise.all([
     getStats(redis, uid, current, season),
     topRows(redis, K.lbSeason(season), 5, uid),
     topRows(redis, K.lbCluesmith(season), 5, uid),
     myRow(redis, K.lbSeason(season), ctx),
     myRow(redis, K.lbCluesmith(season), ctx),
+    topRows(redis, K.scores(current), 5, uid),
+    myRow(redis, K.scores(current), ctx),
   ]);
   return {
     stats,
@@ -655,6 +657,9 @@ export async function getMe(deps: Deps, ctx: Ctx): Promise<Omit<MeResponse, 'typ
     cluesmithTop,
     seasonMe,
     cluesmithMe,
+    todayTop,
+    todayMe,
+    todayRank: uid ? await rankOf(redis, K.scores(current), uid) : null,
     seasonRank: uid ? await rankOf(redis, K.lbSeason(season), uid) : null,
     cluesmithRank: uid ? await rankOf(redis, K.lbCluesmith(season), uid) : null,
     yesterdayClue: uid ? await yesterdayClueStats(redis, uid, current) : null,
