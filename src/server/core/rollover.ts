@@ -1,5 +1,6 @@
-import { cellKey, pickTarget, type Cell } from '../../shared/grid';
-import { authorUids, clueKey, getCurrentDay, getDay, rankClues, SEED_MISSING_CLUE } from './game';
+import { cellKey, gridDistance, pickTarget, seededRandom, type Cell } from '../../shared/grid';
+import { CLUE_GROUPS } from '../../shared/rules';
+import { authorUids, clueCells, clueKey, fnv1a, getCurrentDay, getDay, rankClues, SEED_MISSING_CLUE } from './game';
 import { K } from './keys';
 import { getSeed } from './seed';
 import { seasonOf, utcDateISO } from './time';
@@ -18,12 +19,34 @@ const RECENT_WINDOW = 60;
 /** `authorUid` lists every author of a merged clue, comma-separated. `author` is the first one's name. */
 type ChosenClue = { text: string; author: string; authorUid: string; id: string };
 
-/** Pick clue #1 and #2 for day N from day N−1's votes, filling gaps from the seed. */
-export async function chooseClues(redis: RedisLike, day: number, target: Cell): Promise<[ChosenClue | null, ChosenClue | null]> {
+/**
+ * Which of day N−1's clue colors becomes day N's answer: a seeded-random pick among the colors that got
+ * player clues, so nobody knows ahead of time whose color it will be. With no player clues, color 0 (which
+ * carries the seed's color and team clues).
+ */
+export async function chooseGroup(redis: RedisLike, day: number, groups: number): Promise<number> {
+  if (groups <= 1 || day <= 1) return 0;
+  const ranked = await rankClues(redis, day - 1);
+  const withClues = [...new Set(ranked.filter((x) => !x.clue.fromTeam && x.group < groups).map((x) => x.group))].sort(
+    (a, b) => a - b
+  );
+  if (!withClues.length) return 0;
+  const rand = seededRandom(fnv1a(`pick:${day}`));
+  return withClues[Math.floor(rand() * withClues.length)] ?? 0;
+}
+
+/** Pick clue #1 and #2 for day N from day N−1's votes for one clue color, filling gaps from the seed. */
+export async function chooseClues(
+  redis: RedisLike,
+  day: number,
+  target: Cell,
+  group = 0
+): Promise<[ChosenClue | null, ChosenClue | null]> {
   const picked: ChosenClue[] = [];
   if (day > 1) {
     for (const x of await rankClues(redis, day - 1)) {
       if (picked.length === 2) break;
+      if (x.group !== group) continue;
       if (x.clue.fromTeam) continue; // team clues come from the seed fallback below
       picked.push({
         text: x.clue.text,
@@ -45,14 +68,23 @@ export async function chooseClues(redis: RedisLike, day: number, target: Cell): 
   return [picked[0] ?? null, picked[1] ?? null];
 }
 
-/** Choose clueTarget[N]: from seed N+1 if present, else seeded-random avoiding recent and nearby cells. */
-export async function chooseClueTarget(redis: RedisLike, day: number, guessTarget: Cell): Promise<Cell> {
-  const seed = await getSeed(redis, day + 1);
-  if (seed) return seed.target;
+/**
+ * Choose day N's clue colors, one per group. Color 0 is seed N+1's target when there is one. The rest are
+ * seeded-random: not a recent answer, not near today's answer, and not near each other.
+ */
+export async function chooseClueTargets(redis: RedisLike, day: number, guessTarget: Cell): Promise<Cell[]> {
   const recentRows = await redis.zRange(K.recentTargets, day - RECENT_WINDOW, '+inf', { by: 'score' });
   const recent = new Set(recentRows.map((x) => x.member));
   recent.add(cellKey(guessTarget.r, guessTarget.c));
-  return pickTarget(day, recent, guessTarget);
+  const seed = await getSeed(redis, day + 1);
+  const cells: Cell[] = seed ? [seed.target] : [];
+  for (let salt = 0; cells.length < CLUE_GROUPS && salt < 400; salt++) {
+    const cell = pickTarget(day, recent, guessTarget, 0x5ade + salt * 0x9e37);
+    if (cells.some((c) => gridDistance(c, cell) <= 2)) continue;
+    cells.push(cell);
+    recent.add(cellKey(cell.r, cell.c));
+  }
+  return cells;
 }
 
 /** Credit clue authors for day N's guesses and snapshot its heatmap. Runs once per day. */
@@ -74,6 +106,7 @@ export async function finalizeDay(redis: RedisLike, day: number): Promise<boolea
     } catch {
       continue;
     }
+    if (g.unranked) continue; // the player had seen the answer, so it says nothing about the clue
     if (g.peek) {
       // Both clues were read: split credit evenly between the two authors.
       add(a1, g.score / 2);
@@ -135,17 +168,22 @@ export async function runRollover(
 
   const prev = day > 1 ? await getDay(redis, day - 1) : null;
 
-  // 1. Guess round for day N = yesterday's clue target + its winning clues.
+  // 1. Guess round for day N = one of yesterday's clue colors + its winning clues.
+  const prevCells = prev ? clueCells(prev) : [];
   let guessTarget: Cell;
-  if (prev?.clueR !== undefined && prev.clueC !== undefined) {
-    guessTarget = { r: Number(prev.clueR), c: Number(prev.clueC) };
+  let fromGroup = '';
+  const group = await chooseGroup(redis, day, prevCells.length);
+  const fromPrev = prevCells[group];
+  if (fromPrev) {
+    guessTarget = fromPrev;
+    fromGroup = String(group);
   } else {
     guessTarget = (await getSeed(redis, day))?.target ?? pickTarget(day, new Set(), null, 0x1);
   }
-  const [c1, c2] = await chooseClues(redis, day, guessTarget);
+  const [c1, c2] = await chooseClues(redis, day, guessTarget, group);
 
-  // 2. New clue-round target.
-  const clueTarget = await chooseClueTarget(redis, day, guessTarget);
+  // 2. New clue-round colors.
+  const clueTargets = await chooseClueTargets(redis, day, guessTarget);
 
   // 3. Close out yesterday.
   if (day > 1) await finalizeDay(redis, day - 1);
@@ -163,12 +201,12 @@ export async function runRollover(
     clue2Author: c2?.author ?? '',
     clue2AuthorUid: c2?.authorUid ?? '',
     clue2Id: c2?.id ?? '',
-    clueR: String(clueTarget.r),
-    clueC: String(clueTarget.c),
+    clueCells: clueTargets.map((c) => cellKey(c.r, c.c)).join(';'),
+    fromGroup,
   };
   await redis.hSet(K.day(day), fields);
 
-  // Team clues for today's vote padding: the seed for tomorrow's guess round.
+  // Team clues for today's vote padding: the seed for tomorrow's guess round (clue color 0).
   const nextSeed = await getSeed(redis, day + 1);
   if (nextSeed) {
     const texts = [nextSeed.clue1, nextSeed.clue2, ...nextSeed.extraClues].filter(Boolean);
@@ -178,11 +216,8 @@ export async function runRollover(
     }
   }
 
-  await redis.zAdd(
-    K.recentTargets,
-    { member: cellKey(guessTarget.r, guessTarget.c), score: day },
-    { member: cellKey(clueTarget.r, clueTarget.c), score: day }
-  );
+  // Only answers count as used: the clue colors nobody guessed can come back later.
+  await redis.zAdd(K.recentTargets, { member: cellKey(guessTarget.r, guessTarget.c), score: day });
 
   // 5. Post.
   let rec: DayRecord = await getDay(redis, day);

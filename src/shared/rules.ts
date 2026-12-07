@@ -4,6 +4,11 @@ export const CLUE_MAX_CHARS = 24;
 export const CLUE_MAX_WORDS = 3;
 export const MAX_VOTES = 2;
 export const VOTE_CHOICES = 6;
+/**
+ * Each day has this many clue colors. Every player is given one, and one of them becomes tomorrow's answer,
+ * so only about 1 in CLUE_GROUPS players has seen tomorrow's color.
+ */
+export const CLUE_GROUPS = 4;
 
 export const BANNED_COLOR_WORDS = [
   'red', 'orange', 'yellow', 'green', 'blue', 'purple', 'violet', 'pink', 'brown',

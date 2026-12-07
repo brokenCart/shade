@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { cellKey, gridDistance } from '../../shared/grid';
+import { cellKey, gridDistance, parseCellKey, type Cell } from '../../shared/grid';
 import { createFakeRedis } from '../test/fakeRedis';
-import { getDay, getState, submitClue, submitGuess, submitVote, peek, SEED_MISSING_CLUE } from './game';
+import { namesIn } from '../test/groups';
+import { clueCells, getDay, getState, submitClue, submitGuess, submitVote, peek, SEED_MISSING_CLUE } from './game';
 import { K } from './keys';
 import { finalizeDay, runRollover } from './rollover';
 import { loadSeedIntoRedis, parseSeedFile } from './seed';
@@ -58,8 +59,10 @@ describe('runRollover', () => {
     const d1 = await getDay(t.redis, 1);
     expect(d1).toMatchObject({ guessR: '5', guessC: '13', clue1: 'Old swimming pool', clue2: 'Hospital scrubs', ready: '1' });
     expect(d1.clue1AuthorUid).toBe('');
-    // Clue target for day 1 = seed for day 2's guess round.
-    expect([d1.clueR, d1.clueC]).toEqual(['2', '4']);
+    // Four clue colors for day 1. Color 0 = the seed for day 2's guess round.
+    expect(clueCells(d1)).toHaveLength(4);
+    expect(clueCells(d1)[0]).toEqual({ r: 2, c: 4 });
+    expect(d1.fromGroup).toBe('');
     expect(t.posts).toHaveLength(1);
     expect(d1.pinnedCommentId).toBe(t.comments[0]);
     expect(await t.redis.get(K.dayCurrent)).toBe('1');
@@ -101,36 +104,43 @@ describe('runRollover', () => {
   it('carries yesterday’s top-voted player clue into the next guess round', async () => {
     await runRollover(t.deps, t.reddit, { source: 'install' });
     const postId = t.posts[0] ?? null;
-    const alice = { uid: 't2_alice', username: 'alice', postId };
-    const bob = { uid: 't2_bob', username: 'bob', postId };
-    const cara = { uid: 't2_cara', username: 'cara', postId };
-    await submitClue(t.deps, alice, 'Banana peel');
-    await submitClue(t.deps, bob, 'Rubber boots');
-    const aliceId = await t.redis.hGet(K.userClue(1), 't2_alice');
-    const bobId = await t.redis.hGet(K.userClue(1), 't2_bob');
-    await submitVote(t.deps, cara, [bobId]);
-    await submitVote(t.deps, alice, [bobId]);
-    await submitVote(t.deps, bob, [aliceId]);
+    const [aliceName = '', bobName = '', caraName = ''] = namesIn(0, 1, 3);
+    const as = (name: string) => ({ uid: `t2_${name}`, username: name, postId });
+    await submitClue(t.deps, as(aliceName), 'Banana peel');
+    await submitClue(t.deps, as(bobName), 'Rubber boots');
+    const aliceId = await t.redis.hGet(K.userClue(1), `t2_${aliceName}`);
+    const bobId = await t.redis.hGet(K.userClue(1), `t2_${bobName}`);
+    await submitVote(t.deps, as(caraName), [bobId]);
+    await submitVote(t.deps, as(aliceName), [bobId]);
+    await submitVote(t.deps, as(bobName), [aliceId]);
 
     await runRollover(t.deps, t.reddit, { source: 'menu', expectedDay: 2 });
     const d2 = await getDay(t.redis, 2);
-    expect(d2).toMatchObject({ clue1: 'Rubber boots', clue1Author: 'bob', clue1AuthorUid: 't2_bob', clue2: 'Banana peel' });
+    expect(d2).toMatchObject({
+      clue1: 'Rubber boots',
+      clue1Author: bobName,
+      clue1AuthorUid: `t2_${bobName}`,
+      clue2: 'Banana peel',
+      fromGroup: '0',
+    });
     expect([d2.guessR, d2.guessC]).toEqual(['2', '4']); // = day 1's clue target
   });
 
   it('breaks vote ties by earliest submission and ranks player clues above team clues', async () => {
     await runRollover(t.deps, t.reddit, { source: 'install' });
     const postId = t.posts[0] ?? null;
-    await submitClue(t.deps, { uid: 't2_a', username: 'a', postId }, 'First idea');
+    const [a = '', b = ''] = namesIn(0, 1, 2);
+    await submitClue(t.deps, { uid: `t2_${a}`, username: a, postId }, 'First idea');
     t.setNow('2026-12-08T00:10:00Z');
-    await submitClue(t.deps, { uid: 't2_b', username: 'b', postId }, 'Second idea');
+    await submitClue(t.deps, { uid: `t2_${b}`, username: b, postId }, 'Second idea');
     await runRollover(t.deps, t.reddit, { source: 'menu', expectedDay: 2 });
     expect(await getDay(t.redis, 2)).toMatchObject({ clue1: 'First idea', clue2: 'Second idea' });
   });
 
   it('falls back to the seed when there are fewer than two player clues', async () => {
     await runRollover(t.deps, t.reddit, { source: 'install' });
-    await submitClue(t.deps, { uid: 't2_a', username: 'a', postId: t.posts[0] ?? null }, 'Lemon drop');
+    const [a = ''] = namesIn(0, 1, 1);
+    await submitClue(t.deps, { uid: `t2_${a}`, username: a, postId: t.posts[0] ?? null }, 'Lemon drop');
     await runRollover(t.deps, t.reddit, { source: 'menu', expectedDay: 2 });
     expect(await getDay(t.redis, 2)).toMatchObject({ clue1: 'Lemon drop', clue2: 'Ripe banana', clue2AuthorUid: '' });
   });
@@ -141,20 +151,22 @@ describe('runRollover', () => {
     expect((await getDay(bare.redis, 1)).clue1).toBe(SEED_MISSING_CLUE);
   });
 
-  it('picks random clue targets away from recent targets and yesterday', async () => {
+  it('picks clue colors apart from each other, from today’s answer, and from recent answers', async () => {
     const bare = setup();
+    const answers: string[] = [];
     for (let d = 1; d <= 20; d++) {
       await runRollover(bare.deps, bare.reddit, { source: 'menu', expectedDay: d });
       const rec = await getDay(bare.redis, d);
       const guess = { r: Number(rec.guessR), c: Number(rec.guessC) };
-      const clue = { r: Number(rec.clueR), c: Number(rec.clueC) };
-      expect(gridDistance(guess, clue)).toBeGreaterThan(2);
-      const earlier = [];
-      for (let e = 1; e < d; e++) {
-        const er = await getDay(bare.redis, e);
-        earlier.push(cellKey(Number(er.clueR), Number(er.clueC)));
+      expect(answers).not.toContain(cellKey(guess.r, guess.c));
+      answers.push(cellKey(guess.r, guess.c));
+      const cells = clueCells(rec);
+      expect(cells).toHaveLength(4);
+      for (const [i, cell] of cells.entries()) {
+        expect(gridDistance(guess, cell)).toBeGreaterThan(2);
+        expect(answers).not.toContain(cellKey(cell.r, cell.c));
+        for (const other of cells.slice(i + 1)) expect(gridDistance(cell, other)).toBeGreaterThan(2);
       }
-      expect(earlier).not.toContain(cellKey(clue.r, clue.c));
     }
   });
 
@@ -183,21 +195,88 @@ describe('merged clues', () => {
     await loadSeedIntoRedis(t.redis, parseSeedFile(SEED));
     await runRollover(t.deps, t.reddit, { source: 'install' });
     const p1 = t.posts[0] ?? null;
-    await submitClue(t.deps, { uid: 't2_a', username: 'a', postId: p1 }, 'Banana peel');
+    const [a = '', b = ''] = namesIn(0, 1, 2);
+    await submitClue(t.deps, { uid: `t2_${a}`, username: a, postId: p1 }, 'Banana peel');
     t.setNow('2026-12-08T00:10:00Z');
-    await submitClue(t.deps, { uid: 't2_b', username: 'b', postId: p1 }, 'banana peel');
+    await submitClue(t.deps, { uid: `t2_${b}`, username: b, postId: p1 }, 'banana peel');
     await runRollover(t.deps, t.reddit, { source: 'menu', expectedDay: 2 });
 
     const d2 = await getDay(t.redis, 2);
-    expect(d2).toMatchObject({ clue1: 'Banana peel', clue1Author: 'a', clue1AuthorUid: 't2_a,t2_b' });
+    expect(d2).toMatchObject({ clue1: 'Banana peel', clue1Author: a, clue1AuthorUid: `t2_${a},t2_${b}` });
     const p2 = t.posts[1] ?? null;
     const state = await getState(t.deps, { uid: 't2_p', username: 'p', postId: p2 });
-    expect(state.clue1).toEqual({ text: 'Banana peel', author: 'a', fromTeam: false, coAuthors: 1 });
+    expect(state.clue1).toEqual({ text: 'Banana peel', author: a, fromTeam: false, coAuthors: 1 });
 
     await submitGuess(t.deps, { uid: 't2_p', username: 'p', postId: p2 }, 2, 4); // bullseye on day 2
     await finalizeDay(t.redis, 2);
-    expect(await t.redis.zScore(K.lbCluesmith('2026-12'), 't2_a')).toBe(100);
-    expect(await t.redis.zScore(K.lbCluesmith('2026-12'), 't2_b')).toBe(100);
+    expect(await t.redis.zScore(K.lbCluesmith('2026-12'), `t2_${a}`)).toBe(100);
+    expect(await t.redis.zScore(K.lbCluesmith('2026-12'), `t2_${b}`)).toBe(100);
+  });
+});
+
+describe('several clue colors', () => {
+  const day1 = async () => {
+    const t = setup();
+    await loadSeedIntoRedis(t.redis, parseSeedFile(SEED));
+    await runRollover(t.deps, t.reddit, { source: 'install' });
+    const p1 = t.posts[0] ?? null;
+    const as = (name: string, postId = p1) => ({ uid: `t2_${name}`, username: name, postId });
+    return { t, p1, as, cells: clueCells(await getDay(t.redis, 1)) };
+  };
+
+  it('makes the answer one of the colors that got player clues, with that color’s best clue', async () => {
+    const { t, as, cells } = await day1();
+    const [one = ''] = namesIn(1, 1, 1, 'one');
+    const [two = ''] = namesIn(2, 1, 1, 'two');
+    await submitClue(t.deps, as(one), 'Taxi roof');
+    await submitClue(t.deps, as(two), 'Wet moss');
+    await runRollover(t.deps, t.reddit, { source: 'menu', expectedDay: 2 });
+    const d2 = await getDay(t.redis, 2);
+    const picked = Number(d2.fromGroup);
+    expect([1, 2]).toContain(picked);
+    expect({ r: Number(d2.guessR), c: Number(d2.guessC) }).toEqual(cells[picked]);
+    expect(d2.clue1).toBe(picked === 1 ? 'Taxi roof' : 'Wet moss');
+    // The other color's clue isn't used as clue #2, and color 0's seed doesn't match this answer.
+    expect(d2.clue2).toBe('');
+  });
+
+  it('falls back to color 0 (the seed) when nobody wrote a clue', async () => {
+    const { t, cells } = await day1();
+    await runRollover(t.deps, t.reddit, { source: 'menu', expectedDay: 2 });
+    const d2 = await getDay(t.redis, 2);
+    expect(d2).toMatchObject({ fromGroup: '0', clue1: 'Ripe banana', clue2: 'School bus' });
+    expect({ r: Number(d2.guessR), c: Number(d2.guessC) }).toEqual(cells[0]);
+  });
+
+  it('keeps players who were shown the answer yesterday off the boards, heatmap and clue credit', async () => {
+    const { t, as } = await day1();
+    const [saw = '', writer = ''] = namesIn(1, 1, 2, 's');
+    const [other = ''] = namesIn(2, 1, 1, 'o');
+    // Day 1: both players guess (which reveals their clue color). The writer's clue makes color 1 the answer.
+    await submitGuess(t.deps, as(saw), 5, 13);
+    await submitGuess(t.deps, as(other), 5, 13);
+    await submitClue(t.deps, as(writer), 'Taxi roof');
+    await runRollover(t.deps, t.reddit, { source: 'menu', expectedDay: 2 });
+    const d2 = await getDay(t.redis, 2);
+    expect(d2.fromGroup).toBe('1');
+    const p2 = t.posts[1] ?? null;
+    const answer: Cell = parseCellKey(`${d2.guessR},${d2.guessC}`) ?? { r: 0, c: 0 };
+
+    expect((await getState(t.deps, as(saw, p2))).unranked).toBe(true);
+    expect((await getState(t.deps, as(other, p2))).unranked).toBe(false);
+    // The writer never guessed on day 1, so they were never shown the color.
+    expect((await getState(t.deps, as(writer, p2))).unranked).toBe(false);
+
+    const sawOut = await submitGuess(t.deps, as(saw, p2), answer.r, answer.c);
+    expect(sawOut.result).toMatchObject({ score: 100, unranked: true });
+    expect(sawOut.stats.streak).toBe(2); // the streak still counts
+    await submitGuess(t.deps, as(other, p2), answer.r, answer.c);
+
+    expect(await t.redis.zScore(K.lbSeason('2026-12'), `t2_${saw}`)).toBe(100); // day 1 only
+    expect(await t.redis.zScore(K.lbSeason('2026-12'), `t2_${other}`)).toBe(200);
+    expect((await t.redis.hGetAll(K.heat(2))) ?? {}).toEqual({ [`${answer.r},${answer.c}`]: '1' });
+    await finalizeDay(t.redis, 2);
+    expect(await t.redis.zScore(K.lbCluesmith('2026-12'), `t2_${writer}`)).toBe(100); // only the ranked guess
   });
 });
 

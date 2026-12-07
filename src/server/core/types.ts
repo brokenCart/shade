@@ -49,14 +49,20 @@ export type DayRecord = {
   clue2Author?: string;
   clue2AuthorUid?: string;
   clue2Id?: string;
+  /** Older days: their single clue color. */
   clueR?: string;
   clueC?: string;
+  /** Today's clue colors, one per group: "r,c;r,c;…". */
+  clueCells?: string;
+  /** Which of yesterday's clue groups this day's answer came from ('' when it didn't come from a clue round). */
+  fromGroup?: string;
   pinnedCommentId?: string;
   finalized?: string;
   ready?: string;
 };
 
-export type StoredGuess = { r: number; c: number; score: number; peek: boolean; ts: number };
+/** `unranked`: the player was shown this answer in yesterday's clue round, so the guess stays off the boards. */
+export type StoredGuess = { r: number; c: number; score: number; peek: boolean; ts: number; unranked?: boolean };
 
 export type StoredClue = {
   text: string;
@@ -64,6 +70,8 @@ export type StoredClue = {
   authorName: string;
   ts: number;
   fromTeam?: boolean;
+  /** Which of the day's clue colors this clue describes (0 when missing). */
+  group?: number;
 };
 
 export type UserRecord = {

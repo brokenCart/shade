@@ -51,7 +51,13 @@ function api(): Plugin {
       ['ana', 6, 16], ['ben', 6, 17], ['cy', 5, 16], ['dee', 7, 15], ['eli', 6, 18], ['fox', 4, 17],
     ];
     for (const [name, r, c] of guesses) await game.submitGuess(deps, { uid: `t2_${name}`, username: name, postId: p1 }, r, c);
-    for (const [name, text] of [['ana', 'Lemon sherbet'], ['ben', 'Taxi roof'], ['cy', 'Mustard jar']]) {
+    // Clue writers given clue color 0 (the seed's yellow), so the fixture clues fit tomorrow's answer.
+    const writers = 'gus hal ivy jo kim lou mo ned oz pia rex sue tom uma val wes xia yan zed abe bo cal dot eve fay gil'
+      .split(' ')
+      .filter((name) => game.groupOf(`t2_${name}`, 1, 4) === 0)
+      .slice(0, 3);
+    for (const [i, text] of ['Lemon sherbet', 'Taxi roof', 'Mustard jar'].entries()) {
+      const name = writers[i] ?? `w${i}`;
       await game.submitClue(deps, { uid: `t2_${name}`, username: name, postId: p1 }, text);
     }
     await rollover.runRollover(deps, reddit, { source: 'menu', expectedDay: 2 });

@@ -13,7 +13,7 @@ import type {
   UserStats,
   VoteChoice,
 } from '../../shared/api';
-import { cellAt, finalScore, isBullseye, isValidCell, PALETTE_THRESHOLD, seededRandom } from '../../shared/grid';
+import { cellAt, finalScore, isBullseye, isValidCell, PALETTE_THRESHOLD, parseCellKey, seededRandom } from '../../shared/grid';
 import { MAX_VOTES, VOTE_CHOICES, validateClue } from '../../shared/rules';
 import { shareMarkdown } from '../../shared/share';
 import { K } from './keys';
@@ -121,9 +121,34 @@ export function guessTarget(rec: DayRecord): CellRef {
   return { r: Number(rec.guessR), c: Number(rec.guessC) };
 }
 
-export function clueTarget(rec: DayRecord): CellRef | null {
-  if (rec.clueR === undefined || rec.clueC === undefined) return null;
-  return { r: Number(rec.clueR), c: Number(rec.clueC) };
+/** A day's clue colors, one per group. Older days stored a single color in clueR/clueC. */
+export function clueCells(rec: DayRecord): CellRef[] {
+  if (rec.clueCells) return rec.clueCells.split(';').map(parseCellKey).filter((c): c is CellRef => c !== null);
+  if (rec.clueR === undefined || rec.clueC === undefined) return [];
+  return [{ r: Number(rec.clueR), c: Number(rec.clueC) }];
+}
+
+/** Which of a day's clue colors a player gets. Fixed for the day and spread evenly across players. */
+export function groupOf(uid: string, day: number, groups: number): number {
+  return groups > 1 ? fnv1a(`${uid}:${day}:group`) % groups : 0;
+}
+
+/** The clue color a player describes and votes on today. */
+export function clueTargetFor(rec: DayRecord, uid: string | null, day: number): CellRef | null {
+  const cells = clueCells(rec);
+  if (!uid || !cells.length) return null;
+  return cells[groupOf(uid, day, cells.length)] ?? null;
+}
+
+/**
+ * True when the player already saw this day's answer: they guessed yesterday (which is when the clue color
+ * is revealed) and were given the clue color that got picked.
+ */
+export async function sawAnswer(redis: RedisLike, uid: string, day: number, rec: DayRecord): Promise<boolean> {
+  if (day <= 1 || rec.fromGroup === undefined || rec.fromGroup === '') return false;
+  if (!(await redis.hGet(K.guesses(day - 1), uid))) return false;
+  const prev = await getDay(redis, day - 1);
+  return groupOf(uid, day - 1, clueCells(prev).length) === Number(rec.fromGroup);
 }
 
 export function clueInfo(rec: DayRecord, slot: 1 | 2): ClueInfo | null {
@@ -176,6 +201,7 @@ function toGuessResult(g: StoredGuess, target: CellRef, archive: boolean): Guess
     target,
     collected: !archive && g.score >= PALETTE_THRESHOLD,
     archive,
+    unranked: Boolean(g.unranked),
   };
 }
 
@@ -227,7 +253,9 @@ export async function getState(deps: Deps, ctx: Ctx): Promise<Omit<StateResponse
     hasClue2: Boolean(rec.clue2),
     playCount,
     // Tomorrow's answer comes from today's clue colors, so only send one after the player has guessed today.
-    clueTarget: live && me.guess ? clueTarget(rec) : null,
+    clueTarget: live && me.guess ? clueTargetFor(rec, uid, day) : null,
+    clueColors: clueCells(rec).length,
+    unranked: live && uid ? await sawAnswer(redis, uid, day, rec) : false,
     heatmap: me.guess ? await heatmap(redis, day) : null,
     archiveWinners,
     me,
@@ -278,7 +306,16 @@ export async function submitGuess(deps: Deps, ctx: Ctx, r: unknown, c: unknown, 
     // Practice: scored for display only, never stored, no streaks.
     const score = finalScore(cell, target, archivePeeked);
     return {
-      result: { ...cell, score, peeked: archivePeeked, bullseye: isBullseye(cell, target), target, collected: false, archive: true },
+      result: {
+        ...cell,
+        score,
+        peeked: archivePeeked,
+        bullseye: isBullseye(cell, target),
+        target,
+        collected: false,
+        archive: true,
+        unranked: false,
+      },
       heatmap: await heatmap(redis, day, true),
       clue1,
       clue2: clueInfo(rec, 2),
@@ -293,15 +330,19 @@ export async function submitGuess(deps: Deps, ctx: Ctx, r: unknown, c: unknown, 
   await rateLimit(deps, uid);
   const peeked = (await redis.hGet(K.peeks(day), uid)) === '1';
   const score = finalScore(cell, target, peeked);
-  const stored: StoredGuess = { ...cell, score, peek: peeked, ts: deps.now().getTime() };
+  const unranked = await sawAnswer(redis, uid, day, rec);
+  const stored: StoredGuess = { ...cell, score, peek: peeked, ts: deps.now().getTime(), ...(unranked ? { unranked } : {}) };
   const firstTime = (await redis.hSetNX(K.guesses(day), uid, JSON.stringify(stored))) === 1;
   const final = firstTime ? stored : (parseJSON<StoredGuess>(await redis.hGet(K.guesses(day), uid)) ?? stored);
 
   if (firstTime) {
     const bullseye = isBullseye(cell, target);
-    await redis.hIncrBy(K.heat(day), `${cell.r},${cell.c}`, 1);
-    await redis.zAdd(K.scores(day), { member: uid, score });
-    await redis.zIncrBy(K.lbSeason(season), uid, score);
+    if (!unranked) {
+      // A player who saw the answer yesterday stays off the heatmap and the boards; streak and palette still count.
+      await redis.hIncrBy(K.heat(day), `${cell.r},${cell.c}`, 1);
+      await redis.zAdd(K.scores(day), { member: uid, score });
+      await redis.zIncrBy(K.lbSeason(season), uid, score);
+    }
     if (ctx.username) await redis.hSet(K.names, { [uid]: ctx.username });
     await recordPlay(redis, uid, day, score, bullseye);
     if (score >= PALETTE_THRESHOLD) {
@@ -318,7 +359,7 @@ export async function submitGuess(deps: Deps, ctx: Ctx, r: unknown, c: unknown, 
     stats: await getStats(redis, uid, current, season),
     day,
     firstTime,
-    clueTarget: clueTarget(rec),
+    clueTarget: clueTargetFor(rec, uid, day),
   };
 }
 
@@ -326,7 +367,7 @@ export async function submitGuess(deps: Deps, ctx: Ctx, r: unknown, c: unknown, 
 
 export async function submitClue(deps: Deps, ctx: Ctx, raw: unknown): Promise<{ text: string; day: number }> {
   const { redis } = deps;
-  const { day, mode } = await resolveDay(redis, ctx.postId);
+  const { day, mode, rec } = await resolveDay(redis, ctx.postId);
   if (mode !== 'live') throw new GameError('closed', 'The clue round for this day is closed.', 409);
   const uid = requireUser(ctx);
   await rateLimit(deps, uid);
@@ -338,7 +379,13 @@ export async function submitClue(deps: Deps, ctx: Ctx, raw: unknown): Promise<{ 
   if ((await redis.hSetNX(K.userClue(day), uid, id)) !== 1) {
     throw new GameError('already_clued', 'You already wrote today’s clue.', 409);
   }
-  const clue: StoredClue = { text: check.text, authorUid: uid, authorName: ctx.username ?? 'someone', ts: deps.now().getTime() };
+  const clue: StoredClue = {
+    text: check.text,
+    authorUid: uid,
+    authorName: ctx.username ?? 'someone',
+    ts: deps.now().getTime(),
+    group: groupOf(uid, day, clueCells(rec).length),
+  };
   await redis.hSet(K.clues(day), { [id]: JSON.stringify(clue) });
   if (ctx.username) await redis.hSet(K.names, { [uid]: ctx.username });
   await funnel(redis, day, 'clue_submitted');
@@ -368,6 +415,8 @@ export function clueKey(text: string): string {
 export type ClueGroup = {
   id: string;
   ids: string[];
+  /** Which clue color it describes. */
+  group: number;
   clue: StoredClue;
   authors: Array<{ uid: string; name: string }>;
 };
@@ -376,12 +425,14 @@ async function clueGroups(redis: RedisLike, day: number): Promise<ClueGroup[]> {
   const clues = (await allClues(redis, day)).sort((a, b) => a.clue.ts - b.clue.ts || a.id.localeCompare(b.id));
   const groups = new Map<string, ClueGroup>();
   for (const x of clues) {
-    const key = `${x.clue.fromTeam ? 'team' : 'player'}:${clueKey(x.clue.text)}`;
+    const group = x.clue.group ?? 0;
+    const key = `${group}:${x.clue.fromTeam ? 'team' : 'player'}:${clueKey(x.clue.text)}`;
     const g = groups.get(key);
     if (!g) {
       groups.set(key, {
         id: x.id,
         ids: [x.id],
+        group,
         clue: x.clue,
         authors: x.clue.fromTeam ? [] : [{ uid: x.clue.authorUid, name: x.clue.authorName }],
       });
@@ -397,11 +448,12 @@ async function clueGroups(redis: RedisLike, day: number): Promise<ClueGroup[]> {
 
 export async function getVoteChoices(deps: Deps, ctx: Ctx): Promise<Omit<CluesResponse, 'type'>> {
   const { redis } = deps;
-  const { day, mode } = await resolveDay(redis, ctx.postId);
+  const { day, mode, rec } = await resolveDay(redis, ctx.postId);
   if (mode !== 'live') return { choices: [], closed: true };
   const uid = ctx.uid ?? 'anon';
-  // Leave out the player's own clue, including when someone else wrote the same words.
-  const clues = (await clueGroups(redis, day)).filter((g) => !g.authors.some((a) => a.uid === ctx.uid));
+  const mine = groupOf(uid, day, clueCells(rec).length);
+  // Only clues for this player's color, leaving out their own (including when someone else wrote the same words).
+  const clues = (await clueGroups(redis, day)).filter((g) => g.group === mine && !g.authors.some((a) => a.uid === ctx.uid));
   const real = clues.filter((x) => !x.clue.fromTeam);
   const team = clues.filter((x) => x.clue.fromTeam);
   const seed = fnv1a(`${uid}:${day}`);
@@ -417,7 +469,7 @@ export async function getVoteChoices(deps: Deps, ctx: Ctx): Promise<Omit<CluesRe
 
 export async function submitVote(deps: Deps, ctx: Ctx, ids: unknown): Promise<{ votedIds: string[] }> {
   const { redis } = deps;
-  const { day, mode } = await resolveDay(redis, ctx.postId);
+  const { day, mode, rec } = await resolveDay(redis, ctx.postId);
   if (mode !== 'live') throw new GameError('closed', 'Voting for this day is closed.', 409);
   const uid = requireUser(ctx);
   await rateLimit(deps, uid);
@@ -427,6 +479,8 @@ export async function submitVote(deps: Deps, ctx: Ctx, ids: unknown): Promise<{ 
   const groups = await clueGroups(redis, day);
   const picked = [...new Set(ids as string[])].map((id) => groups.find((g) => g.ids.includes(id)));
   if (picked.some((g) => !g)) throw new GameError('bad_vote', 'That clue is no longer available.', 404);
+  const mine = groupOf(uid, day, clueCells(rec).length);
+  if (picked.some((g) => g?.group !== mine)) throw new GameError('bad_vote', 'You can only vote on clues for your color.');
   if (picked.some((g) => g?.authors.some((a) => a.uid === uid))) throw new GameError('own_clue', 'You can’t vote for your own clue.');
   // Votes go to each group's first clue, so two copies of one clue count as one pick.
   const unique = [...new Set(picked.map((g) => g?.id ?? ''))];
@@ -482,18 +536,23 @@ export async function yesterdayClueStats(redis: RedisLike, uid: string, today: n
   if (y < 1) return null;
   const clueId = await redis.hGet(K.userClue(y), uid);
   if (!clueId) return null;
-  const ranked = await rankClues(redis, y);
+  const all = await rankClues(redis, y);
+  const group = all.find((x) => x.ids.includes(clueId))?.group;
+  // Rank only against clues for the same color.
+  const ranked = all.filter((x) => x.group === group);
   const idx = ranked.findIndex((x) => x.ids.includes(clueId));
   const mine = ranked[idx];
   if (!mine) return null;
   const next = await getDay(redis, today);
+  // Older days had one color, so it was always the one picked.
+  const colorPicked = next.fromGroup === undefined ? true : next.fromGroup === String(mine.group);
   const slot: 1 | 2 | null = next.clue1Id === mine.id ? 1 : next.clue2Id === mine.id ? 2 : null;
   let played: ClueStats['played'] = null;
   if (slot) {
     const guesses = Object.values((await redis.hGetAll(K.guesses(today))) ?? {})
       .map((g) => parseJSON<StoredGuess>(g))
       .filter((g): g is StoredGuess => g !== null)
-      .filter((g) => slot === 1 || g.peek);
+      .filter((g) => !g.unranked && (slot === 1 || g.peek));
     const avg = guesses.length ? guesses.reduce((s, g) => s + g.score, 0) / guesses.length : 0;
     played = { slot, guesses: guesses.length, avgScore: Math.round(avg) };
   }
@@ -503,6 +562,7 @@ export async function yesterdayClueStats(redis: RedisLike, uid: string, today: n
     votes: mine.votes,
     rank: idx + 1,
     totalClues: ranked.filter((x) => !x.clue.fromTeam).length,
+    colorPicked,
     played,
   };
 }
@@ -581,11 +641,14 @@ export async function undoShare(redis: RedisLike, day: number, uid: string): Pro
 
 export async function listCluesForMod(redis: RedisLike, day: number): Promise<Array<{ id: string; label: string }>> {
   const ranked = await rankClues(redis, day);
+  const colors = new Set(ranked.map((x) => x.group)).size;
   return ranked
     .filter((x) => !x.clue.fromTeam)
     .map((x) => ({
       id: x.id,
-      label: `“${x.clue.text}” by ${x.authors.map((a) => `u/${a.name}`).join(', ')} (${x.votes} votes)`,
+      label:
+        `“${x.clue.text}” by ${x.authors.map((a) => `u/${a.name}`).join(', ')} (${x.votes} votes` +
+        (colors > 1 ? `, color ${x.group + 1})` : ')'),
     }));
 }
 

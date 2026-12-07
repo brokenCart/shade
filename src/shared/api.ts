@@ -23,6 +23,8 @@ export type GuessResult = {
   /** True when the swatch was added to the season palette. */
   collected: boolean;
   archive: boolean;
+  /** The player saw this color in yesterday's clue round, so the score stays off the leaderboard. */
+  unranked: boolean;
 };
 
 export type PaletteSwatch = { day: number; hex: string };
@@ -58,8 +60,12 @@ export type StateResponse = {
   /** Whether a second clue exists (its text stays hidden until peek/guess). */
   hasClue2: boolean;
   playCount: number;
-  /** Target for today's clue round (live days only, and only after the player guessed). */
+  /** This player's color for today's clue round (live days only, and only after the player guessed). */
   clueTarget: CellRef | null;
+  /** How many clue colors today has. */
+  clueColors: number;
+  /** The player saw today's answer in yesterday's clue round (their guess won't be ranked). */
+  unranked: boolean;
   /** Present after the player guessed (live): the guess-round heatmap. */
   heatmap: Heatmap | null;
   /** Archive: winning clues written for this day's clue target, and its final heatmap. */
@@ -99,6 +105,8 @@ export type ClueStats = {
   votes: number;
   rank: number;
   totalClues: number;
+  /** Whether this clue's color was the one picked for the next day. */
+  colorPicked: boolean;
   /** Set when the clue was picked as clue #1 or #2 for the next day. */
   played: { slot: 1 | 2; guesses: number; avgScore: number } | null;
 };
