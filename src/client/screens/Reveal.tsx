@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { ClueInfo, GuessResult, Heatmap, UserStats } from '../../shared/api';
-import { cellAt, cellLabel, scoreGuess } from '../../shared/grid';
+import { cellAt, cellLabel, PEEK_MULTIPLIER, scoreGuess } from '../../shared/grid';
 import { ClueLine, CountUp, Header, HeatLegend, PaletteStrip } from '../components/Bits';
 import { byline } from '../lib/clue';
 import { GridCanvas } from '../components/GridCanvas';
@@ -122,7 +122,7 @@ export function RevealScreen({ day, result, heat, clue1, clue2, stats, onContinu
           {result.peeked && (
             <span className="pill">
               <Term tip={TIPS.peek} bare>
-                2 <span className="term-word">clues</span> ×0.7
+                2 <span className="term-word">clues</span>: {scoreGuess(result, result.target)} × {PEEK_MULTIPLIER} = {result.score}
               </Term>
             </span>
           )}
