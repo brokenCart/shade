@@ -1,6 +1,6 @@
 import { useEffect, useState, type MouseEvent } from 'react';
-import { canRunAsUser, showToast } from '@devvit/web/client';
-import type { ClueInfo, GuessResult, Heatmap, LeaderRow, MeResponse, ShareResponse, UserStats } from '../../shared/api';
+import { canRunAsUser, navigateTo, showToast } from '@devvit/web/client';
+import type { ClueInfo, GuessResult, Heatmap, LeaderRow, MeResponse, ShareResponse, StateResponse, UserStats } from '../../shared/api';
 import { shareLines } from '../../shared/share';
 import { ErrorCard, Header, HeatLegend, MonthPalette } from '../components/Bits';
 import { GridCanvas } from '../components/GridCanvas';
@@ -25,19 +25,40 @@ type Props = {
   onRefresh: () => Promise<void>;
 };
 
-function useCountdown(): string {
+/**
+ * Time left until the next Shade (UTC midnight after this post's day), or null once it has passed.
+ * After that, `url` is the new post's link as soon as it's up.
+ */
+function useNextShade(dateISO: string): { left: string | null; url: string | null } {
+  const [y, m, d] = (dateISO || new Date().toISOString()).slice(0, 10).split('-').map(Number);
+  const deadline = Date.UTC(y ?? 2026, (m ?? 1) - 1, (d ?? 1) + 1);
   const calc = () => {
-    const now = new Date();
-    const next = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
-    const s = Math.max(0, Math.floor((next - now.getTime()) / 1000));
+    const s = Math.floor((deadline - Date.now()) / 1000);
+    if (s <= 0) return null;
     return `${Math.floor(s / 3600)}h ${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}m`;
   };
-  const [t, setT] = useState(calc);
+  const [left, setLeft] = useState(calc);
+  const [url, setUrl] = useState<string | null>(null);
   useEffect(() => {
-    const id = window.setInterval(() => setT(calc()), 30_000);
+    const id = window.setInterval(() => setLeft(calc()), 30_000);
     return () => window.clearInterval(id);
-  }, []);
-  return t;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [deadline]);
+  // Once it's past midnight, check for the new post every minute until it's up.
+  const over = left === null;
+  useEffect(() => {
+    if (!over || url) return;
+    const check = () =>
+      get<StateResponse>('state')
+        .then((s) => {
+          if (s.latestPostUrl) setUrl(s.latestPostUrl);
+        })
+        .catch(() => undefined);
+    void check();
+    const id = window.setInterval(() => void check(), 60_000);
+    return () => window.clearInterval(id);
+  }, [over, url]);
+  return { left, url };
 }
 
 function Board({
@@ -126,7 +147,7 @@ export function DoneScreen(p: Props) {
   const [meError, setMeError] = useState<string | null>(null);
   const [sharing, setSharing] = useState(false);
   const [shareError, setShareError] = useState<string | null>(null);
-  const countdown = useCountdown();
+  const next = useNextShade(p.dateISO);
   const [refreshing, setRefreshing] = useState(false);
   const [replay, setReplay] = useState(0);
   const refresh = async () => {
@@ -208,9 +229,22 @@ export function DoneScreen(p: Props) {
           <Step done={p.voted} label="Voted on clues" todo="Vote on clues" onClick={p.onVote} blue />
         </ol>
         {p.clued && p.voted && <strong style={{ fontSize: 17 }}>All done for today. Nice work!</strong>}
-        <span className="muted" style={{ fontSize: 15 }}>
-          Next Shade in {countdown}. Its clue comes from today’s players.
-        </span>
+        {next.left ? (
+          <span className="muted" style={{ fontSize: 15 }}>
+            Next Shade in {next.left}. Its clue comes from today’s players.
+          </span>
+        ) : next.url ? (
+          <>
+            <strong style={{ fontSize: 17 }}>A new Shade is live!</strong>
+            <button className="btn" onClick={() => navigateTo(next.url ?? '')}>
+              Play Shade #{p.day + 1}
+            </button>
+          </>
+        ) : (
+          <span className="muted" style={{ fontSize: 15 }}>
+            Shade #{p.day + 1} is being posted. It’ll show up here in a minute.
+          </span>
+        )}
       </div>
 
       <div className="card stack">
