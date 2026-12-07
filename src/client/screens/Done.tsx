@@ -1,6 +1,6 @@
 import { useEffect, useState, type MouseEvent } from 'react';
 import { canRunAsUser, navigateTo, showToast } from '@devvit/web/client';
-import type { ClueInfo, GuessResult, Heatmap, LeaderRow, MeResponse, ShareResponse, StateResponse, UserStats } from '../../shared/api';
+import type { ClueInfo, CluesResponse, GuessResult, Heatmap, LeaderRow, MeResponse, ShareResponse, StateResponse, UserStats } from '../../shared/api';
 import { shareLines } from '../../shared/share';
 import { ErrorCard, Header, HeatLegend, MonthPalette } from '../components/Bits';
 import { GridCanvas } from '../components/GridCanvas';
@@ -124,14 +124,36 @@ function Board({
   );
 }
 
-/** One of the day's three steps: a checked line when done, otherwise a button to do it. */
-function Step({ done, label, todo, onClick, blue }: { done: boolean; label: string; todo?: string; onClick?: () => void; blue?: boolean }) {
+/** One of the day's three steps: a checked line when done, otherwise a button to do it (or why it can't be done yet). */
+function Step({
+  done,
+  label,
+  todo,
+  onClick,
+  blue,
+  waiting,
+}: {
+  done: boolean;
+  label: string;
+  todo?: string;
+  onClick?: () => void;
+  blue?: boolean;
+  /** Shown instead of the button while there's nothing to do yet, with a way to check again. */
+  waiting?: { text: string; onRetry: () => void; busy: boolean } | null;
+}) {
   return (
     <li className="step" data-done={done}>
       <span className="step-mark" aria-hidden>
         {done ? '✓' : ''}
       </span>
-      {done || !onClick ? (
+      {!done && waiting ? (
+        <span className="spread" style={{ flex: 1, gap: 8 }}>
+          <span className="muted">{waiting.text}</span>
+          <button className="btn quiet" style={{ minHeight: 0, padding: 4, flex: 'none' }} aria-busy={waiting.busy} onClick={waiting.onRetry}>
+            {waiting.busy ? 'Checking…' : 'Check again'}
+          </button>
+        </span>
+      ) : done || !onClick ? (
         <span>{label}</span>
       ) : (
         <button className={blue ? 'btn blue' : 'btn'} style={{ flex: 1 }} onClick={onClick}>
@@ -148,6 +170,21 @@ export function DoneScreen(p: Props) {
   const [sharing, setSharing] = useState(false);
   const [shareError, setShareError] = useState<string | null>(null);
   const next = useNextShade(p.dateISO);
+  // How many clues there are to vote on, so the checklist doesn't send players to an empty vote.
+  const [voteChoices, setVoteChoices] = useState<number | null>(null);
+  const [checkingVotes, setCheckingVotes] = useState(false);
+  const countVoteChoices = () =>
+    get<CluesResponse>('clues')
+      .then((c) => setVoteChoices(c.choices.length))
+      .catch(() => setVoteChoices(null)); // unknown: keep the button, the vote screen explains errors
+  const checkVotes = () => {
+    if (p.voted) return;
+    setCheckingVotes(true);
+    void countVoteChoices().finally(() => setCheckingVotes(false));
+  };
+  useEffect(() => {
+    if (!p.voted) void countVoteChoices();
+  }, [p.voted]);
   const [refreshing, setRefreshing] = useState(false);
   const [replay, setReplay] = useState(0);
   const refresh = async () => {
@@ -156,6 +193,7 @@ export function DoneScreen(p: Props) {
     buzz(6);
     try {
       await p.onRefresh();
+      checkVotes();
     } finally {
       setRefreshing(false);
       setReplay((n) => n + 1); // replay the dots and pin, so it's clear the map was redrawn
@@ -226,7 +264,14 @@ export function DoneScreen(p: Props) {
         <ol className="steps">
           <Step done label={`Guessed the color · ${p.result.score}/100`} />
           <Step done={p.clued} label="Wrote a clue for tomorrow" todo="Write a clue" onClick={p.onWriteClue} />
-          <Step done={p.voted} label="Voted on clues" todo="Vote on clues" onClick={p.onVote} blue />
+          <Step
+            done={p.voted}
+            label="Voted on clues"
+            todo="Vote on clues"
+            onClick={p.onVote}
+            blue
+            waiting={voteChoices === 0 ? { text: 'No clues to vote on yet', onRetry: checkVotes, busy: checkingVotes } : null}
+          />
         </ol>
         {p.clued && p.voted && <strong style={{ fontSize: 17 }}>All done for today. Nice work!</strong>}
         {next.left ? (
