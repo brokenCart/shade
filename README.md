@@ -2,7 +2,7 @@
 
 A daily color-clue game for Reddit, built on Devvit Web for the Game of the Day Hackathon 2026.
 
-Each day has one secret color on a 30 × 12 OKLCH grid. You read yesterday's best player-written clue and tap the color you think it means. Then you write a clue for a brand-new color (no color words allowed) and vote on other players' clues. The top clue becomes tomorrow's puzzle.
+Each day has one secret color on a 30 × 12 OKLCH grid. You read the clue a player wrote yesterday and tap the color you think it means. Then you write a clue for a new color, without using color words, and vote on other players' clues. The top clue becomes tomorrow's puzzle.
 
 ## Quick start
 
@@ -16,10 +16,10 @@ npm run dev            # devvit playtest in your test subreddit
 
 ### Local preview (no Reddit needed)
 
-`npm run preview:local` serves the client with Vite and answers `/api/*` with the **real** server logic (`src/server/core`) over an in-memory Redis. It boots with two days of fixture data, so day 1 is already an archive.
+`npm run preview:local` serves the client with Vite and answers `/api/*` with the server logic in `src/server/core`, backed by an in-memory Redis. It starts with two days of fixture data, so day 1 is already an archive.
 
 - `/game.html`: today (day 2)
-- `/game.html?day=1`: archive / practice mode
+- `/game.html?day=1`: archive mode
 - `/game.html?as=alice`: play as another user
 - `/splash.html`: the feed preview
 
@@ -27,18 +27,18 @@ The fixture clues live only in `tools/preview/vite.preview.config.ts`. They are 
 
 ## Before you playtest: write the seed
 
-`seed/days.json` is a **placeholder**. Hand-write 14 days of content in it. Each entry is that day's guess round:
+`seed/days.json` is a placeholder. Write 14 days of content in it by hand. Each entry is one day's guess round:
 
 ```json
 { "day": 1, "target": "F-14", "clue1": "...", "clue2": "...", "extraClues": [], "testGuesses": [] }
 ```
 
-- `target`: a cell label. The row letter A–L runs light → dark; the column 1–30 runs through hue 0° → 348°. The preview (or the selection label in the game) shows each cell's label.
-- `clue1` / `clue2` must follow the player rules. Anything that breaks them is skipped with a warning in the logs.
-- `extraClues` (optional): more team clues for the same target, used to pad voting the day before.
-- `testGuesses` (optional): cells from **real** Shade-team playtests. They show as a labeled dashed layer until a day has 5 real guesses.
+- `target`: a cell label. Rows A to L go from light to dark. Columns 1 to 30 go through hue 0° to 348°. The preview and the in-game selection label both show each cell's label.
+- `clue1` and `clue2` must follow the player rules. Clues that break them are skipped, with a warning in the logs.
+- `extraClues` (optional): more team clues for the same target, used to fill out voting the day before.
+- `testGuesses` (optional): cells from real Shade team playtests. They show as a labeled dashed layer until the day has 5 real guesses.
 
-Empty entries are ignored. A day with no seed and no player clues shows the clue "Seed missing". The seed is imported into Redis on install and on every upgrade, or with the mod action **Shade: reload seed**.
+Empty entries are ignored. A day with no seed and no player clues shows the clue "Seed missing". The seed is imported into Redis on install, on every upgrade, and by the mod action **Shade: reload seed**.
 
 ## How it works
 
@@ -47,75 +47,74 @@ Empty entries are ignored. A day with no seed and no player clues shows the clue
 | Grid, OKLab scoring (scale 0.34), target picker | `src/shared/grid.ts` |
 | Clue rules, banned color words, profanity filter | `src/shared/rules.ts` |
 | Share text | `src/shared/share.ts` |
-| Guess / peek / clue / vote / streak / leaderboards | `src/server/core/game.ts`, `users.ts` |
-| Daily rollover (idempotent, resumable) | `src/server/core/rollover.ts` |
+| Guess, peek, clue, vote, streak, leaderboards | `src/server/core/game.ts`, `users.ts` |
+| Daily rollover | `src/server/core/rollover.ts` |
 | API routes, triggers, scheduler, mod menu, forms | `src/server/routes/` |
 | Journeys telemetry | `src/server/core/journeys.ts` |
 | Canvas grid, loupe, screens | `src/client/` |
 
-**Scoring.** `score = round(100 × max(0, 1 − ΔE / 0.34))`, where ΔE is the OKLab distance. Measured over the whole grid: a neighbouring hue scores about 91 and a neighbouring row about 85. The right hue 3–4 rows off scores about 40–55. Peeking at clue #2 multiplies the score by 0.7. A score of 80 or more collects the swatch into your season palette.
+**Scoring.** `score = round(100 × max(0, 1 − ΔE / 0.34))`, where ΔE is the OKLab distance. Across the grid, a guess one hue away scores about 91 and one row away about 85. The right hue 3 or 4 rows off scores 40 to 55. Showing clue #2 multiplies the score by 0.7. A score of 80 or more adds the color to your season palette.
 
-**Rollover** (cron `0 0 * * *` UTC, the install trigger, or the mod menu):
-1. Ranks yesterday's clues by votes, with player clues ahead of team clues and earlier submissions winning ties. Fills any gap from the seed.
-2. Picks the new clue target from the next day's seed. With no seed, it picks a seeded-random cell, never one used in the last 60 days and never within 2 cells of today's target.
-3. Credits clue authors on the cluesmith board. Peek guesses split their credit 50/50 between the two authors. It also snapshots the final heatmap.
-4. Creates the `Shade #N` post and a distinguished, stickied app comment that score shares reply to.
+**Rollover** runs from the cron job (`0 0 * * *` UTC), the install trigger, or the mod menu:
+1. Ranks yesterday's clues by votes. Player clues rank above team clues, and earlier submissions win ties. Any gap is filled from the seed.
+2. Picks the next clue target from the next day's seed. Without a seed, it picks a seeded random cell that wasn't used in the last 60 days and isn't within 2 cells of today's target.
+3. Gives clue authors their points on the cluesmith board. When a player showed clue #2, the two authors split that guess's points 50/50. It also saves the final heatmap.
+4. Creates the `Shade #N` post and a distinguished, stickied app comment for score replies.
 
-A `rollover:{N}` lock plus per-step checks (post already made? comment already made?) mean a double-fire or a crash-and-retry never posts twice. The tests cover this.
+A `rollover:{N}` lock and a check before each step (post made? comment made?) stop a double run or a retry after a crash from posting twice. Unit tests cover this.
 
-**Integrity.** All scoring and validation run on the server. User identity comes only from the Devvit context. One guess, clue and ballot per user per day is enforced with `hSetNX`. Write endpoints are rate-limited per user. The guess target is never in any response before that player's guess (tested).
+**Server checks.** All scoring and validation run on the server. User identity comes only from the Devvit context. `hSetNX` limits each user to one guess, one clue and one ballot per day. Write endpoints are rate-limited per user. No response contains the guess target before that player has guessed, and a unit test checks this.
 
-**Sharing** follows Reddit's *Commenting Game Scores* guidance. It's a separate, explicit **Share result** button with a preview of the exact text. The client asks for permission with `canRunAsUser`, then the server posts with `runAs: 'USER'` as a reply to the pinned comment. It's never automatic, never top-level, and never required.
+**Sharing** follows Reddit's *Commenting Game Scores* guidance. The done screen has a **Share result** button that shows the exact text first. The client asks for permission with `canRunAsUser`, then the server posts the text with `runAs: 'USER'` as a reply to the pinned comment. Nothing is posted unless the player taps the button.
 
 ### Moderator menu (subreddit ⋯ menu)
 
-- **Shade: run rollover now**: asks you to confirm the exact day number. Submitting the same number twice does nothing.
+- **Shade: run rollover now**: asks you to confirm the day number. Submitting the same number again does nothing.
 - **Shade: remove a clue**: removes a player clue and its votes from today's round.
-- **Shade: reload seed**: re-imports `seed/days.json`.
-- **Shade: today's funnel**: shows the Redis funnel counts (`splash → guess → clue → vote → share`).
+- **Shade: reload seed**: imports `seed/days.json` again.
+- **Shade: today's funnel**: shows today's Redis funnel counts (splash, guess, clue, vote, share).
 
 ## Redis keys
 
-These are the spec's §5 keys plus a few helpers:
+The spec's keys, plus these:
 
 | Key | Type | Contents |
 |---|---|---|
-| `postDay` | hash | postId → day |
-| `peeks:{N}` | hash | who peeked before guessing |
+| `postDay` | hash | postId to day |
+| `peeks:{N}` | hash | users who showed clue #2 before guessing |
 | `shares:{N}` | hash | one share per user per day |
-| `heatFinal:{N}` | hash | final heatmap snapshot |
-| `names` | hash | uid → username, for the boards |
+| `heatFinal:{N}` | hash | final heatmap |
+| `names` | hash | uid to username, for the boards |
 | `clueSeq` | string | clue ID counter |
 | `rate:{uid}:{minute}` | string | rate limiting |
 | `funnel:{N}` | hash | funnel counts |
 
 Only strings, hashes, sorted sets and counters are used.
 
-## Notes and deviations from the spec
+## Notes and differences from the spec
 
-- **Journeys** are wired through `@devvit/analytics` (`permissions.journeys: true`):
-  - The journey starts when a live player opens the game from Play.
-  - Locking in a guess ends it as complete, with the score and `streak:N` attached.
+- **Journeys** use `@devvit/analytics` (`permissions.journeys: true`):
+  - A journey starts when a player opens today's game from Play.
+  - Locking in a guess completes it, with the score and `streak:N` attached.
   - Clue, vote and share are recorded as interactions.
 
-  Reddit only accepts these events from allowlisted apps, and playtest versions are rejected (the receipts say so in the logs). That's why the Redis `funnel:{N}` fallback always runs.
-- **Posting as the user during playtest:** Devvit posts `runAs: 'USER'` comments from the app account unless the app owner is the one tapping. After approval they post as each player.
-- **Display font:** a system serif stack (Iowan / Palatino / Georgia), not a downloaded web font. This keeps the app free of external requests and avoids layout shift.
-- The Devvit MCP server couldn't run on this machine: its `sharp` install script is blocked by npm's install-scripts policy. Platform APIs were checked against the SDK 0.15.4 type definitions and the docs at developers.reddit.com instead.
+  Reddit only records these events for allowlisted apps and rejects them from playtest versions, as the logs show. The Redis `funnel:{N}` counts are kept either way.
+- **Posting as the user during playtest:** Devvit posts `runAs: 'USER'` comments from the app account unless the person tapping is the app owner. Once the app is approved, comments post as each player.
+- **Display font:** a system serif stack (Iowan, Palatino, Georgia) instead of a downloaded web font, so the app makes no external requests.
 
 ## Submission checklist
 
-- [x] The install trigger creates Shade #1 and its pinned comment. It's playable solo with labeled seed/team content.
-- [x] The rollover menu action makes the next day from the top clue. Re-submitting the same day does nothing (unit-tested).
+- [x] The install trigger creates Shade #1 and its pinned comment. One player can play it alone using the labeled seed and team content.
+- [x] The rollover menu action creates the next day from the top clue. Submitting the same day again does nothing (unit-tested).
 - [x] One guess, clue and ballot per user per day, enforced on the server.
-- [x] The hidden target never appears before the guess (unit-tested).
-- [x] Streak math with skipped days. Archive plays are unscored and leave streaks alone.
-- [x] Sharing only replies to the pinned comment, as the user, on an explicit tap.
+- [x] The hidden target is never sent before the guess (unit-tested).
+- [x] Streaks handle skipped days. Archive plays aren't scored and don't change streaks.
+- [x] Sharing only replies to the pinned comment, as the user, when they tap Share.
 - [x] Banned color words, the profanity filter and mod clue removal.
-- [x] Designed states: loading skeleton, already played, archive, network error with retry, clue rejected, no clues yet, rollover banner, logged out.
-- [x] Journeys wired, plus the Redis funnel fallback.
-- [x] Client JS + CSS is about 87 KB gzipped.
-- [ ] Hand-write `seed/days.json`.
-- [x] Playtested in r/shade_daily_dev: install → Shade #1 with pinned comment, mod rollover → #2 (repeat is a no-op), share replies to the pinned comment.
-- [ ] Measure load-to-interactive on a real phone.
-- [ ] Devpost: app listing link, public demo post link, a 1–2 minute video, screenshots.
+- [x] Screens for loading, already played, archive, network error with retry, rejected clue, no clues yet, rollover soon, and logged out.
+- [x] Journeys wired, with the Redis funnel counts as a fallback.
+- [x] Client JS and CSS total about 87 KB gzipped.
+- [ ] Write `seed/days.json` by hand.
+- [x] Playtested in r/shade_daily_dev: install created Shade #1 with its pinned comment, the mod rollover created #2 (a repeat did nothing), and share replied to the pinned comment.
+- [ ] Measure time to interactive on a real phone.
+- [ ] Devpost: app listing link, public demo post link, a 1 to 2 minute video, screenshots.
