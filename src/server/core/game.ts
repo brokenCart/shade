@@ -528,14 +528,22 @@ export async function rankClues(
 
 // ---------- me / results ----------
 
-async function topRows(redis: RedisLike, key: string, n = 10): Promise<LeaderRow[]> {
+async function topRows(redis: RedisLike, key: string, n = 10, uid: string | null = null): Promise<LeaderRow[]> {
   const rows = await redis.zRange(key, 0, n - 1, { by: 'rank', reverse: true });
   if (!rows.length) return [];
   const names = await redis.hMGet(
     K.names,
     rows.map((r) => r.member)
   );
-  return rows.map((r, i) => ({ name: names[i] ?? 'someone', score: Math.round(r.score) }));
+  return rows.map((r, i) => ({ name: names[i] ?? 'someone', score: Math.round(r.score), ...(r.member === uid ? { me: true } : {}) }));
+}
+
+async function myRow(redis: RedisLike, key: string, ctx: Ctx): Promise<LeaderRow | null> {
+  if (!ctx.uid) return null;
+  const score = await redis.zScore(key, ctx.uid);
+  if (typeof score !== 'number') return null;
+  const name = ctx.username ?? (await redis.hGet(K.names, ctx.uid)) ?? 'you';
+  return { name, score: Math.round(score), me: true };
 }
 
 async function rankOf(redis: RedisLike, key: string, uid: string): Promise<number | null> {
@@ -585,15 +593,19 @@ export async function getMe(deps: Deps, ctx: Ctx): Promise<Omit<MeResponse, 'typ
   const rec = await getDay(redis, current);
   const season = seasonFor(rec, deps);
   const uid = ctx.uid;
-  const [stats, seasonTop, cluesmithTop] = await Promise.all([
+  const [stats, seasonTop, cluesmithTop, seasonMe, cluesmithMe] = await Promise.all([
     getStats(redis, uid, current, season),
-    topRows(redis, K.lbSeason(season)),
-    topRows(redis, K.lbCluesmith(season)),
+    topRows(redis, K.lbSeason(season), 5, uid),
+    topRows(redis, K.lbCluesmith(season), 5, uid),
+    myRow(redis, K.lbSeason(season), ctx),
+    myRow(redis, K.lbCluesmith(season), ctx),
   ]);
   return {
     stats,
     seasonTop,
     cluesmithTop,
+    seasonMe,
+    cluesmithMe,
     seasonRank: uid ? await rankOf(redis, K.lbSeason(season), uid) : null,
     cluesmithRank: uid ? await rankOf(redis, K.lbCluesmith(season), uid) : null,
     yesterdayClue: uid ? await yesterdayClueStats(redis, uid, current) : null,

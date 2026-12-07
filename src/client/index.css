@@ -891,9 +891,10 @@ input:focus-visible {
   display: inline-grid;
   place-items: center;
   flex: none;
-  width: 22px;
+  min-width: 22px;
   height: 22px;
-  border-radius: 50%;
+  padding: 0 5px;
+  border-radius: 999px;
   font: 700 13px/1 var(--font);
   color: var(--ink);
   background: var(--soft);
@@ -909,6 +910,25 @@ input:focus-visible {
 .board-rank[data-rank='3'] {
   color: var(--dark-ink);
   background: var(--pink);
+}
+
+.board-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  margin: 0 -6px;
+  padding: 2px 6px;
+  border-radius: 10px;
+}
+.board-row.me {
+  font-weight: 700;
+  background: color-mix(in oklab, var(--yellow) 28%, transparent);
+}
+.board-gap {
+  padding-left: 7px;
+  line-height: 1;
+  color: var(--muted);
 }
 
 @keyframes enter {

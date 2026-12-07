@@ -118,7 +118,8 @@ export type ClueStats = {
   played: { slot: 1 | 2; guesses: number; avgScore: number } | null;
 };
 
-export type LeaderRow = { name: string; score: number };
+/** `me` marks the viewer's own row. */
+export type LeaderRow = { name: string; score: number; me?: boolean };
 
 export type MeResponse = {
   type: 'me';
@@ -128,6 +129,9 @@ export type MeResponse = {
   yesterdayClue: ClueStats | null;
   seasonTop: LeaderRow[];
   cluesmithTop: LeaderRow[];
+  /** The viewer's own rows, for showing below the top 5; null when they aren't on that board. */
+  seasonMe: LeaderRow | null;
+  cluesmithMe: LeaderRow | null;
 };
 
 export type ResultsResponse = {

@@ -6,6 +6,7 @@ import {
   clueCells,
   GameError,
   getDay,
+  getMe,
   getState,
   getVoteChoices,
   listCluesForMod,
@@ -322,5 +323,21 @@ describe('beat percent', () => {
     const mid = await submitGuess(w.deps, w.user('carol'), 5, 15);
     expect(mid.result.beat).toBe(50); // above bob, below alice
     expect((await getState(w.deps, w.user('alice'))).me.guess?.beat).toBe(100);
+  });
+});
+
+describe('leaderboard rows', () => {
+  it('marks the viewer in the top 5 and returns their row when they are further down', async () => {
+    const w = await world();
+    for (let i = 0; i < 6; i++) await submitGuess(w.deps, w.user(`p${i}`), 5, 13 - i); // p0 best
+    await submitGuess(w.deps, w.user('last'), 11, 29);
+    const best = await getMe(w.deps, w.user('p0'));
+    expect(best.seasonTop[0]).toMatchObject({ name: 'p0', me: true });
+    expect(best.seasonTop).toHaveLength(5);
+    const low = await getMe(w.deps, w.user('last'));
+    expect(low.seasonTop.some((r) => r.me)).toBe(false);
+    expect(low.seasonRank).toBe(7);
+    expect(low.seasonMe).toMatchObject({ name: 'last', me: true });
+    expect(low.cluesmithMe).toBeNull();
   });
 });

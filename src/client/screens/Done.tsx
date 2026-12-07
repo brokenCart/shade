@@ -45,6 +45,7 @@ function Board({
   tip,
   rank,
   rows,
+  mine,
   unit,
   empty,
 }: {
@@ -52,9 +53,27 @@ function Board({
   tip: string;
   rank: number | null;
   rows: LeaderRow[];
+  /** The viewer's own row, shown under the top 5 when they're further down. */
+  mine: LeaderRow | null;
   unit: string;
   empty: string;
 }) {
+  const top = rows.slice(0, 5);
+  const below = mine && rank && rank > top.length ? { ...mine, rank } : null;
+  const line = (r: LeaderRow, n: number) => (
+    <li key={n} className={r.me ? 'board-row me' : 'board-row'}>
+      <span className="board-rank" data-rank={n}>
+        {n}
+      </span>
+      <span style={{ flex: '1 1 auto', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+        u/{r.name}
+        {r.me ? ' (you)' : ''}
+      </span>
+      <span className="muted" style={{ flex: 'none', fontVariantNumeric: 'tabular-nums' }}>
+        {r.score} {unit}
+      </span>
+    </li>
+  );
   return (
     <div className="stack" style={{ gap: 6, flex: '1 1 220px', minWidth: 0 }}>
       <span className="tag">
@@ -67,19 +86,17 @@ function Board({
         </span>
       ) : (
         <ol className="stack" style={{ margin: 0, padding: 0, gap: 4, listStyle: 'none', fontSize: 15 }}>
-          {rows.slice(0, 5).map((r, i) => (
-            <li key={i} style={{ display: 'flex', gap: 8, alignItems: 'center', minWidth: 0 }}>
-              <span className="board-rank" data-rank={i + 1}>
-                {i + 1}
-              </span>
-              <span style={{ flex: '1 1 auto', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                u/{r.name}
-              </span>
-              <span className="muted" style={{ flex: 'none', fontVariantNumeric: 'tabular-nums' }}>
-                {r.score} {unit}
-              </span>
-            </li>
-          ))}
+          {top.map((r, i) => line(r, i + 1))}
+          {below && (
+            <>
+              {below.rank > top.length + 1 && (
+                <li className="board-gap" aria-hidden>
+                  ⋮
+                </li>
+              )}
+              {line(below, below.rank)}
+            </>
+          )}
         </ol>
       )}
     </div>
@@ -269,8 +286,8 @@ export function DoneScreen(p: Props) {
 
       {me && (
         <div className="card row" style={{ alignItems: 'flex-start', flexWrap: 'wrap', gap: 16 }}>
-          <Board title="Top guessers" tip={TIPS.topGuessers} rank={me.seasonRank} rows={me.seasonTop} unit="pts" empty="No scores yet this month." />
-          <Board title="Top clue writers" tip={TIPS.topClueWriters} rank={me.cluesmithRank} rows={me.cluesmithTop} unit="pts" empty="Clue points are added when each day ends." />
+          <Board title="Top guessers" tip={TIPS.topGuessers} rank={me.seasonRank} rows={me.seasonTop} mine={me.seasonMe} unit="pts" empty="No scores yet this month." />
+          <Board title="Top clue writers" tip={TIPS.topClueWriters} rank={me.cluesmithRank} rows={me.cluesmithTop} mine={me.cluesmithMe} unit="pts" empty="Clue points are added when each day ends." />
         </div>
       )}
 
