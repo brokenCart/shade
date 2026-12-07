@@ -78,7 +78,7 @@ export function RevealScreen({ day, result, heat, clue1, clue2, stats, onContinu
   return (
     <div className="screen">
       <Header day={day} archive={result.archive} streak={stats.streak} />
-      <div className="spread" style={{ alignItems: 'flex-end' }}>
+      <div className="spread" style={{ alignItems: 'flex-start' }}>
         <div ref={scoreRef}>
           <div className="row" style={{ alignItems: 'baseline', gap: 6 }}>
             <CountUp to={result.score} className="score-big" />
@@ -93,14 +93,23 @@ export function RevealScreen({ day, result, heat, clue1, clue2, stats, onContinu
             {verdict(scoreGuess(result, result.target), result.bullseye)}
           </span>
         </div>
-        <div className="stack" style={{ alignItems: 'flex-end', gap: 8 }}>
-          {result.bullseye && (
-            <span className="pill pop">
-              <Term tip="You tapped the exact color." bare>
-                🎯 <span className="term-word">Bullseye</span>
-              </Term>
-            </span>
-          )}
+        <div className="compare" aria-label={`Target ${cellLabel(result.target.r, result.target.c)}, you picked ${cellLabel(result.r, result.c)}`}>
+          <figure>
+            <span className="compare-swatch" style={{ background: hex }} />
+            <figcaption>
+              Target <strong>{cellLabel(result.target.r, result.target.c)}</strong>
+            </figcaption>
+          </figure>
+          <figure>
+            <span className="compare-swatch mine" style={{ background: cellAt(result.r, result.c).hex }} />
+            <figcaption>
+              Yours <strong>{cellLabel(result.r, result.c)}</strong>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+      {(result.peeked || result.archive || result.unranked) && (
+        <div className="row" style={{ flexWrap: 'wrap', gap: 8 }}>
           {result.peeked && (
             <span className="pill">
               <Term tip={TIPS.peek} bare>
@@ -115,18 +124,9 @@ export function RevealScreen({ day, result, heat, clue1, clue2, stats, onContinu
             </span>
           )}
         </div>
-      </div>
+      )}
 
       <GridCanvas target={result.target} mine={{ r: result.r, c: result.c }} heat={heat} label="Reveal: target, your pick and everyone's guesses" />
-      <div className="spread" style={{ fontSize: 15 }}>
-        <span className="row">
-          <span style={{ width: 20, height: 20, borderRadius: '50%', border: '2px solid var(--ink)', background: hex, display: 'inline-block' }} />
-          Target <strong>{cellLabel(result.target.r, result.target.c)}</strong>
-        </span>
-        <span className="muted">
-          You picked <strong>{cellLabel(result.r, result.c)}</strong>
-        </span>
-      </div>
       {heat && <HeatLegend heat={heat} showMine archive={result.archive} />}
 
       <div className="card stack">

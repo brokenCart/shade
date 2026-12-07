@@ -676,6 +676,44 @@ input:focus-visible {
 
 /* ---------- Scores ---------- */
 
+/* Reveal: the target and the player's pick, side by side. */
+.compare {
+  display: flex;
+  gap: 12px;
+  flex: none;
+}
+.compare figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.compare-swatch {
+  display: block;
+  width: 58px;
+  height: 58px;
+  border: 2.5px solid var(--line);
+  border-radius: 46% 54% 50% 50% / 52% 46% 54% 48%;
+  box-shadow: 3px 3px 0 var(--shadow);
+  transform: rotate(-3deg);
+}
+.compare-swatch.mine {
+  border-radius: 54% 46% 48% 52% / 46% 54% 46% 54%;
+  transform: rotate(4deg);
+}
+.compare figcaption {
+  font-size: 13px;
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.2;
+}
+.compare figcaption strong {
+  display: block;
+  color: var(--ink);
+  font-size: 15px;
+}
+
 .score-big {
   font: 700 clamp(60px, 19vw, 88px) / 0.95 var(--font);
   font-variant-numeric: tabular-nums;

@@ -180,7 +180,7 @@ export function MonthPalette({
 export function PaletteStrip({ swatches, slots = 0 }: { swatches: PaletteSwatch[]; slots?: number }) {
   const empty = Math.max(0, slots - swatches.length);
   return (
-    <div className="palette" aria-label={`Season palette: ${swatches.length} swatches`}>
+    <div className="palette" aria-label={`Season palette: ${swatches.length} ${swatches.length === 1 ? 'swatch' : 'swatches'}`}>
       {swatches.map((s) => (
         <span key={s.day} style={{ background: s.hex }} title={`Shade #${s.day}`} data-swatch={s.day} />
       ))}
