@@ -3,6 +3,7 @@ import type { CellRef, ClueInfo, Heatmap, PaletteSwatch, SeasonDay } from '../..
 import { cellAt, cellLabel, COLS, ROWS, type Cell } from '../../shared/grid';
 import { buzz, easeOut, reducedMotion } from '../lib/feel';
 import { byline } from '../lib/clue';
+import { openHelp } from '../lib/help';
 import { isMuted, setMuted, subscribeMuted } from '../lib/music';
 import { Wordmark } from './Brand';
 import { TIPS } from '../lib/tips';
@@ -36,23 +37,34 @@ export function Loupe({ center, onPick }: { center: Cell; onPick: (c: Cell) => v
 
 export function Header({ day, archive, streak }: { day: number; archive?: boolean; streak?: number }) {
   return (
-    <div className="spread">
-      <div className="row">
+    <div className="spread" style={{ gap: 8 }}>
+      <div className="row" style={{ gap: 8 }}>
         <Wordmark />
         {day > 0 && <span className="daybadge">#{day}</span>}
         {archive && <span className="pill">Archive</span>}
       </div>
-      <div className="row">
-        {streak !== undefined && streak > 0 && (
+      <div className="row" style={{ gap: 8 }}>
+        {/* An old day's post doesn't change the streak, so it isn't shown there (and leaves room on small phones). */}
+        {!archive && streak !== undefined && streak > 0 && (
           <span className="pill streak">
             <Term tip={TIPS.streak} bare>
               <span aria-label={`${streak} day streak`}>🔥 {streak}</span>
             </Term>
           </span>
         )}
+        <HelpButton />
         <MuteButton />
       </div>
     </div>
+  );
+}
+
+/** Opens the how-to-play cards over the current screen. */
+export function HelpButton() {
+  return (
+    <button className="mute help" aria-label="How to play" onClick={openHelp}>
+      ?
+    </button>
   );
 }
 

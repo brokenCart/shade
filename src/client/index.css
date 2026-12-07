@@ -523,6 +523,9 @@ input:focus-visible {
   cursor: pointer;
   transition: transform 160ms var(--spring);
 }
+.mute.help {
+  font: 700 20px/1 var(--font);
+}
 .mute:active {
   transform: translate(1px, 1px) scale(0.95);
   box-shadow: 1px 1px 0 var(--shadow);

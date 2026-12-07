@@ -23,7 +23,8 @@ const CARDS = [
   },
 ];
 
-export function Tutorial({ onDone }: { onDone: () => void }) {
+/** `revisit`: opened from the header's "?" button, so it closes back to the game instead of starting it. */
+export function Tutorial({ onDone, revisit = false }: { onDone: () => void; revisit?: boolean }) {
   const [i, setI] = useState(0);
   const [pick, setPick] = useState<Cell | null>(null);
   const practice = i === CARDS.length;
@@ -67,7 +68,7 @@ export function Tutorial({ onDone }: { onDone: () => void }) {
         <Wordmark />
         <div className="row">
           <button className="btn quiet" onClick={onDone}>
-            Skip
+            {revisit ? 'Close' : 'Skip'}
           </button>
           <MuteButton />
         </div>
@@ -188,10 +189,10 @@ export function Tutorial({ onDone }: { onDone: () => void }) {
           <button
             className="btn"
             style={{ flex: 1 }}
-            disabled={practice && !pick}
+            disabled={practice && !pick && !revisit}
             onClick={() => (practice ? onDone() : go(i + 1))}
           >
-            {practice ? 'Play today’s Shade' : 'Next'}
+            {practice ? (revisit ? 'Back to the game' : 'Play today’s Shade') : 'Next'}
           </button>
         </div>
       </div>
