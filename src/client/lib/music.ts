@@ -109,11 +109,27 @@ function tick() {
   }
 }
 
+/**
+ * Unlock audio during a tap: resume the context and start a silent one-sample sound right now. WebKit (iPhone,
+ * and the Reddit app there) keeps audio locked unless a sound actually starts inside the tap; resume() alone
+ * isn't enough when the context was first touched outside one.
+ */
+function unlockNow(c: AudioContext) {
+  if (c.state !== 'running') c.resume().catch(() => undefined);
+  try {
+    const silent = c.createBufferSource();
+    silent.buffer = c.createBuffer(1, 1, c.sampleRate);
+    silent.connect(c.destination);
+    silent.start(0);
+  } catch {
+    // ignore
+  }
+}
+
 function play() {
   const c = setup();
   if (!c || !master) return;
-  // Resuming only works during a real tap, so try again on every call until the audio runs.
-  if (c.state !== 'running') c.resume().catch(() => undefined);
+  unlockNow(c);
   if (timer) return;
   nextTime = c.currentTime + 0.08;
   timer = window.setInterval(tick, 50);
@@ -155,11 +171,11 @@ export function setMuted(next: boolean): void {
 
 /**
  * Start the music on the player's first tap or key press (unless muted), and pause it while the post is hidden.
- * Phones only unlock audio when a tap ends (pointerup / touchend / click), not on pointerdown, so listen for those
- * and keep listening until the audio is actually running.
+ * Only events every browser counts as a tap can unlock audio (iPhone doesn't count pointerup), and it keeps
+ * listening until the audio is actually running.
  */
 export function startMusicOnFirstGesture(): void {
-  const events = ['pointerup', 'touchend', 'click', 'keydown'] as const;
+  const events = ['touchend', 'click', 'mousedown', 'keydown'] as const;
   const stop = () => events.forEach((e) => window.removeEventListener(e, unlock, true));
   function unlock() {
     if (muted) return; // the mute button starts it if they turn music back on
