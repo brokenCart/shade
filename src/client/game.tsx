@@ -2,7 +2,7 @@ import './index.css';
 
 import { StrictMode, useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { navigateTo } from '@devvit/web/client';
+import { navigateTo, showToast } from '@devvit/web/client';
 import type {
   ClueInfo,
   ClueResponse,
@@ -218,6 +218,7 @@ export const App = () => {
           existing={state.me.clue}
           onSubmit={async (text) => {
             const r = await post<ClueResponse>('clue', { text });
+            showToast({ text: 'Clue saved. Good luck!', appearance: 'success' });
             setState({ ...state, me: { ...state.me, clue: r.text } });
             setStep(state.me.voted ? 'done' : 'vote');
           }}
@@ -234,6 +235,7 @@ export const App = () => {
           target={state.clueTarget}
           onSubmit={async (ids) => {
             await post<VoteResponse>('vote', { clueIds: ids });
+            showToast({ text: ids.length > 1 ? 'Votes saved' : 'Vote saved', appearance: 'success' });
             setState({ ...state, me: { ...state.me, voted: true } });
             setStep('done');
           }}
