@@ -78,6 +78,8 @@ export type StateResponse = {
   /** Archive: winning clues written for this day's clue target, and its final heatmap. */
   archiveWinners: ClueInfo[] | null;
   me: MyProgress;
+  /** Archive: the player's own result from when this day was live (null if they didn't play it). */
+  pastGuess: GuessResult | null;
   stats: UserStats;
   loggedIn: boolean;
   /** True from 23:58 UTC until the next rollover finishes. */
@@ -153,7 +155,7 @@ export type SplashResponse = {
   clue: string;
   playCount: number;
   mode: DayMode;
-  /** The viewer's result when they've already played this (live) day. */
+  /** The viewer's result when they played this day (for an archive post, from when it was live). */
   mine: { score: number; streak: number } | null;
 };
 

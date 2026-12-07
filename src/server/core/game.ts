@@ -199,10 +199,12 @@ export async function getSplash(deps: Deps, ctx: Ctx): Promise<Omit<SplashRespon
   const { day, current, mode, rec } = await resolveDay(redis, ctx.postId);
   const playCount = await redis.hLen(K.guesses(day));
   let mine: SplashResponse['mine'] = null;
-  if (mode === 'live') {
-    await funnel(redis, day, 'splash_open');
-    const g = ctx.uid ? parseJSON<StoredGuess>(await redis.hGet(K.guesses(day), ctx.uid)) : null;
-    if (g && ctx.uid) mine = { score: g.score, streak: displayStreak(parseUser(await redis.hGetAll(K.user(ctx.uid))), current) };
+  if (mode === 'live') await funnel(redis, day, 'splash_open');
+  const g = ctx.uid ? parseJSON<StoredGuess>(await redis.hGet(K.guesses(day), ctx.uid)) : null;
+  if (g && ctx.uid) {
+    // The streak only means something on today's post.
+    const streak = mode === 'live' ? displayStreak(parseUser(await redis.hGetAll(K.user(ctx.uid))), current) : 0;
+    mine = { score: g.score, streak };
   }
   return { day, clue: rec.clue1 ?? '', playCount, mode, mine };
 }
@@ -286,7 +288,11 @@ export async function getState(deps: Deps, ctx: Ctx): Promise<Omit<StateResponse
   }
 
   let archiveWinners: ClueInfo[] | null = null;
+  let pastGuess: GuessResult | null = null;
   if (!live) {
+    const stored = uid ? parseJSON<StoredGuess>(await redis.hGet(K.guesses(day), uid)) : null;
+    // Shown as a past result, not a practice round: no palette animation, worded for that day.
+    if (stored && uid) pastGuess = { ...(await toGuessResult(redis, day, uid, stored, guessTarget(rec))), archive: true, collected: false };
     const next = await getDay(redis, day + 1);
     archiveWinners = [clueInfo(next, 1), clueInfo(next, 2)].filter((c): c is ClueInfo => c !== null);
   }
@@ -302,16 +308,17 @@ export async function getState(deps: Deps, ctx: Ctx): Promise<Omit<StateResponse
     mode,
     dateISO: rec.dateISO ?? '',
     clue1: clueInfo(rec, 1) ?? { text: SEED_MISSING_CLUE, author: TEAM_NAME, fromTeam: true },
-    clue2: me.peeked || me.guess ? clueInfo(rec, 2) : null,
+    clue2: me.peeked || me.guess || pastGuess ? clueInfo(rec, 2) : null,
     hasClue2: Boolean(rec.clue2),
     playCount,
     // Tomorrow's answer comes from today's clue colors, so only send one after the player has guessed today.
     clueTarget: live && me.guess ? clueTargetFor(rec, uid, day) : null,
     clueColors: clueCells(rec).length,
     unranked: live && uid ? await sawAnswer(redis, uid, day, rec) : false,
-    heatmap: me.guess ? await heatmap(redis, day) : null,
+    heatmap: me.guess ? await heatmap(redis, day) : pastGuess ? await heatmap(redis, day, true) : null,
     archiveWinners,
     me,
+    pastGuess,
     stats,
     loggedIn: Boolean(uid),
     rolloverSoon: nearMidnightUTC(now) || (currentRec.dateISO !== undefined && currentRec.dateISO < utcDateISO(now)),

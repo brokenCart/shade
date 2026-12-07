@@ -29,7 +29,8 @@ import { Tutorial } from './screens/Tutorial';
 import { VoteScreen } from './screens/Vote';
 
 type Step = 'loading' | 'error' | 'tutorial' | 'guess' | 'reveal' | 'clue' | 'vote' | 'done';
-type Played = { result: GuessResult; heat: Heatmap | null; clue2: ClueInfo | null; stats: UserStats };
+/** `past`: the player's real result on an archive day, shown before any practice round. */
+type Played = { result: GuessResult; heat: Heatmap | null; clue2: ClueInfo | null; stats: UserStats; past?: boolean };
 
 const TUTORIAL_KEY = 'shade.tutorialDone.v1';
 
@@ -58,10 +59,13 @@ export const App = () => {
       get<StateResponse>('state')
         .then((s) => {
           setState(s);
-          setClue2(s.clue2);
+          // A practice round starts with clue #2 hidden, even on a day the player already played.
+          setClue2(s.pastGuess ? null : s.clue2);
           if (s.me.guess) setPlayed({ result: s.me.guess, heat: s.heatmap, clue2: s.clue2, stats: s.stats });
+          if (s.pastGuess) setPlayed({ result: s.pastGuess, heat: s.heatmap, clue2: s.clue2, stats: s.stats, past: true });
           if (keepStep) return;
           if (s.mode === 'live' && s.me.guess) setStep('done');
+          else if (s.pastGuess) setStep('reveal');
           else if (s.mode === 'live' && store.get(TUTORIAL_KEY) !== '1') setStep('tutorial');
           else setStep('guess');
           appReady();
@@ -105,6 +109,10 @@ export const App = () => {
   const archive = state.mode === 'archive';
   const stats = played?.stats ?? state.stats;
   const afterReveal = () => {
+    if (played?.past) {
+      setStep('guess'); // practice the day they already played
+      return;
+    }
     if (archive) {
       // Practice rounds can be replayed; with no live post to go to, try this day again.
       if (state.latestPostUrl) navigateTo(state.latestPostUrl);
@@ -170,6 +178,7 @@ export const App = () => {
       return (
         <RevealScreen
           day={state.day}
+          past={played.past === true}
           result={played.result}
           heat={played.heat}
           clue1={state.clue1}
@@ -177,7 +186,9 @@ export const App = () => {
           stats={played.stats}
           onContinue={afterReveal}
           continueLabel={
-            archive
+            played.past
+              ? 'Practice it again'
+              : archive
               ? state.latestPostUrl
                 ? `Play today’s Shade #${state.currentDay}`
                 : 'Try again'
@@ -207,6 +218,11 @@ export const App = () => {
                   {played.heat?.total === 1 ? '1 player' : `${played.heat?.total ?? 0} players`} guessed this day. The
                   clue round is closed.
                 </span>
+                {played.past && state.latestPostUrl && (
+                  <button className="btn ghost" onClick={() => navigateTo(state.latestPostUrl ?? '')}>
+                    Play today’s Shade #{state.currentDay}
+                  </button>
+                )}
               </div>
             ) : null
           }

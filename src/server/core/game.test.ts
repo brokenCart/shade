@@ -369,3 +369,20 @@ describe('past shades', () => {
     expect(await getHistory(w.deps, w.user('alice'), 1)).toHaveLength(1);
   });
 });
+
+describe('archive days you played', () => {
+  it('returns your real result from that day, and the splash shows it', async () => {
+    const w = await world();
+    await submitGuess(w.deps, w.user('alice'), 5, 13);
+    await submitGuess(w.deps, w.user('bob'), 11, 29);
+    await w.nextDay();
+    const s = await getState(w.deps, w.user('alice'));
+    expect(s.mode).toBe('archive');
+    expect(s.me.guess).toBeNull();
+    expect(s.pastGuess).toMatchObject({ r: 5, c: 13, score: 100, archive: true, beat: 100 });
+    expect(s.heatmap?.total).toBe(2);
+    expect((await getState(w.deps, w.user('carol'))).pastGuess).toBeNull();
+    expect((await getSplash(w.deps, w.user('alice'))).mine).toEqual({ score: 100, streak: 0 });
+    expect((await getSplash(w.deps, w.user('carol'))).mine).toBeNull();
+  });
+});

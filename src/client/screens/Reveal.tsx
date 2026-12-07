@@ -10,6 +10,8 @@ import { buzz, reducedMotion } from '../lib/feel';
 
 type Props = {
   day: number;
+  /** The player's real result on an archive day (not a practice round). */
+  past?: boolean;
   result: GuessResult;
   heat: Heatmap | null;
   clue1: ClueInfo;
@@ -28,9 +30,10 @@ function verdictColor(score: number, bullseye: boolean): string {
 }
 
 /** "You beat 64% of players so far today", or null when there's nobody to compare with. */
-function beatLine(result: GuessResult): string | null {
+function beatLine(result: GuessResult, past: boolean): string | null {
   const { beat, archive } = result;
   if (beat === null || beat <= 0) return null;
+  if (past) return beat >= 100 ? 'You beat every other player that day.' : `You beat ${beat}% of that day’s players.`;
   if (archive) return beat >= 100 ? 'You’d have beaten every player that day.' : `You’d have beaten ${beat}% of that day’s players.`;
   return beat >= 100 ? 'You beat every other player so far today.' : `You beat ${beat}% of players so far today.`;
 }
@@ -44,7 +47,7 @@ function verdict(score: number, bullseye: boolean): string {
   return 'Far off.';
 }
 
-export function RevealScreen({ day, result, heat, clue1, clue2, stats, onContinue, continueLabel, footer }: Props) {
+export function RevealScreen({ day, past = false, result, heat, clue1, clue2, stats, onContinue, continueLabel, footer }: Props) {
   const scoreRef = useRef<HTMLDivElement>(null);
   const paletteRef = useRef<HTMLDivElement>(null);
   const [flown, setFlown] = useState(!result.collected || reducedMotion());
@@ -116,7 +119,7 @@ export function RevealScreen({ day, result, heat, clue1, clue2, stats, onContinu
           </figure>
         </div>
       </div>
-      {beatLine(result) && <p className="beat-line">{beatLine(result)}</p>}
+      {beatLine(result, past) && <p className="beat-line">{beatLine(result, past)}</p>}
       {(result.peeked || result.archive || result.unranked) && (
         <div className="row" style={{ flexWrap: 'wrap', gap: 8 }}>
           {result.peeked && (
@@ -126,7 +129,7 @@ export function RevealScreen({ day, result, heat, clue1, clue2, stats, onContinu
               </Term>
             </span>
           )}
-          {result.archive && <span className="pill">Practice · unscored</span>}
+          {result.archive && <span className="pill">{past ? 'Your result from that day' : 'Practice · unscored'}</span>}
           {result.unranked && (
             <span className="pill">
               <Term tip={TIPS.unranked}>Not ranked today</Term>
