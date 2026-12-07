@@ -1,5 +1,5 @@
 import { cellKey, pickTarget, type Cell } from '../../shared/grid';
-import { getCurrentDay, getDay, rankClues, SEED_MISSING_CLUE } from './game';
+import { authorUids, clueKey, getCurrentDay, getDay, rankClues, SEED_MISSING_CLUE } from './game';
 import { K } from './keys';
 import { getSeed } from './seed';
 import { seasonOf, utcDateISO } from './time';
@@ -15,6 +15,7 @@ export type RolloverResult =
 const LOCK_STALE_MS = 10 * 60_000;
 const RECENT_WINDOW = 60;
 
+/** `authorUid` lists every author of a merged clue, comma-separated. `author` is the first one's name. */
 type ChosenClue = { text: string; author: string; authorUid: string; id: string };
 
 /** Pick clue #1 and #2 for day N from day N−1's votes, filling gaps from the seed. */
@@ -24,14 +25,19 @@ export async function chooseClues(redis: RedisLike, day: number, target: Cell): 
     for (const x of await rankClues(redis, day - 1)) {
       if (picked.length === 2) break;
       if (x.clue.fromTeam) continue; // team clues come from the seed fallback below
-      picked.push({ text: x.clue.text, author: x.clue.authorName, authorUid: x.clue.authorUid, id: x.id });
+      picked.push({
+        text: x.clue.text,
+        author: x.authors[0]?.name ?? x.clue.authorName,
+        authorUid: x.authors.map((a) => a.uid).join(','),
+        id: x.id,
+      });
     }
   }
   const seed = await getSeed(redis, day);
   if (seed && seed.target.r === target.r && seed.target.c === target.c) {
     for (const [i, text] of [seed.clue1, seed.clue2].entries()) {
       if (picked.length === 2) break;
-      if (text && !picked.some((p) => p.text.toLowerCase() === text.toLowerCase())) {
+      if (text && !picked.some((p) => clueKey(p.text) === clueKey(text))) {
         picked.push({ text, author: '', authorUid: '', id: `seed${i + 1}` });
       }
     }
@@ -54,10 +60,13 @@ export async function finalizeDay(redis: RedisLike, day: number): Promise<boolea
   if ((await redis.hSetNX(K.day(day), 'finalized', '1')) !== 1) return false;
   const rec = await getDay(redis, day);
   const season = seasonOf(rec.dateISO ?? '');
-  const a1 = rec.clue1AuthorUid || '';
-  const a2 = rec.clue2AuthorUid || '';
+  // Everyone who wrote a merged clue gets its full credit.
+  const a1 = authorUids(rec.clue1AuthorUid);
+  const a2 = authorUids(rec.clue2AuthorUid);
   const points = new Map<string, number>();
-  const add = (uid: string, n: number) => uid && points.set(uid, (points.get(uid) ?? 0) + n);
+  const add = (uids: string[], n: number) => {
+    for (const uid of uids) points.set(uid, (points.get(uid) ?? 0) + n);
+  };
   for (const raw of Object.values((await redis.hGetAll(K.guesses(day))) ?? {})) {
     let g: StoredGuess;
     try {

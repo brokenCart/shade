@@ -4,7 +4,10 @@ import {
   GameError,
   getState,
   getVoteChoices,
+  listCluesForMod,
   peek,
+  rankClues,
+  removeClue,
   prepareShare,
   submitClue,
   submitGuess,
@@ -178,6 +181,50 @@ describe('clues and votes', () => {
     expect(await code(submitVote(w.deps, w.user('a'), [bId, 'team1']))).toBe('ok');
     expect(await code(submitVote(w.deps, w.user('a'), [bId]))).toBe('already_voted');
     expect(await w.redis.zScore(K.clueVotes(1), bId)).toBe(1);
+  });
+
+  it('shows clues with the same words once, ignoring case and punctuation', async () => {
+    await submitClue(w.deps, w.user('a'), 'Raspberry jam');
+    await submitClue(w.deps, w.user('b'), 'raspberry  JAM!');
+    await submitClue(w.deps, w.user('c'), 'Taxi roof');
+    await submitClue(w.deps, w.user('d'), 'Rubber duck');
+    const aId = (await w.redis.hGet(K.userClue(1), 't2_a')) ?? '';
+    const { choices } = await getVoteChoices(w.deps, w.user('voter'));
+    const jam = choices.filter((c) => c.text.toLowerCase().includes('raspberry'));
+    expect(jam).toEqual([{ id: aId, text: 'Raspberry jam', fromTeam: false }]);
+    expect(choices).toHaveLength(3);
+  });
+
+  it('hides a merged clue from every one of its authors and blocks them from voting for it', async () => {
+    await submitClue(w.deps, w.user('a'), 'Raspberry jam');
+    await submitClue(w.deps, w.user('b'), 'Raspberry jam');
+    const aId = (await w.redis.hGet(K.userClue(1), 't2_a')) ?? '';
+    const bChoices = (await getVoteChoices(w.deps, w.user('b'))).choices;
+    expect(bChoices.some((c) => c.text === 'Raspberry jam')).toBe(false);
+    expect(await code(submitVote(w.deps, w.user('b'), [aId]))).toBe('own_clue');
+  });
+
+  it('counts votes on any copy toward one merged clue', async () => {
+    await submitClue(w.deps, w.user('a'), 'Raspberry jam');
+    await submitClue(w.deps, w.user('b'), 'raspberry jam');
+    const aId = (await w.redis.hGet(K.userClue(1), 't2_a')) ?? '';
+    const bId = (await w.redis.hGet(K.userClue(1), 't2_b')) ?? '';
+    // An old ballot that names both copies still counts once.
+    expect(await code(submitVote(w.deps, w.user('v1'), [aId, bId]))).toBe('ok');
+    expect(await code(submitVote(w.deps, w.user('v2'), [bId]))).toBe('ok');
+    const [top] = await rankClues(w.redis, 1);
+    expect(top).toMatchObject({ id: aId, votes: 2, authors: [{ uid: 't2_a' }, { uid: 't2_b' }] });
+    expect(await w.redis.zScore(K.clueVotes(1), aId)).toBe(2);
+  });
+
+  it('lists a merged clue once for mods and removes every copy', async () => {
+    await submitClue(w.deps, w.user('a'), 'Raspberry jam');
+    await submitClue(w.deps, w.user('b'), 'Raspberry jam!');
+    const list = await listCluesForMod(w.redis, 1);
+    expect(list).toHaveLength(1);
+    expect(list[0]?.label).toBe('“Raspberry jam” by u/a, u/b (0 votes)');
+    expect(await removeClue(w.redis, 1, list[0]?.id ?? '')).toBe(true);
+    expect(await listCluesForMod(w.redis, 1)).toEqual([]);
   });
 
   it('closes the clue round on archive days', async () => {

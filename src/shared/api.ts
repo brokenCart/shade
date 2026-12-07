@@ -2,7 +2,8 @@
 
 export type CellRef = { r: number; c: number };
 
-export type ClueInfo = { text: string; author: string; fromTeam: boolean };
+/** `coAuthors`: how many other players wrote the same clue (merged into this one). */
+export type ClueInfo = { text: string; author: string; fromTeam: boolean; coAuthors?: number };
 
 export type Heatmap = {
   /** "r,c" → count of real guesses. */

@@ -129,9 +129,14 @@ export function clueTarget(rec: DayRecord): CellRef | null {
 export function clueInfo(rec: DayRecord, slot: 1 | 2): ClueInfo | null {
   const text = slot === 1 ? rec.clue1 : rec.clue2;
   if (!text) return null;
-  const uid = slot === 1 ? rec.clue1AuthorUid : rec.clue2AuthorUid;
+  const uids = authorUids(slot === 1 ? rec.clue1AuthorUid : rec.clue2AuthorUid);
   const author = (slot === 1 ? rec.clue1Author : rec.clue2Author) || TEAM_NAME;
-  return { text, author, fromTeam: !uid };
+  return uids.length > 1 ? { text, author, fromTeam: false, coAuthors: uids.length - 1 } : { text, author, fromTeam: uids.length === 0 };
+}
+
+/** A day record stores every author of a merged clue as a comma-separated uid list. */
+export function authorUids(field: string | undefined): string[] {
+  return (field ?? '').split(',').filter(Boolean);
 }
 
 function seasonFor(rec: DayRecord, deps: Deps): string {
@@ -343,13 +348,56 @@ async function allClues(redis: RedisLike, day: number): Promise<Array<{ id: stri
     .filter((x): x is { id: string; clue: StoredClue } => x.clue !== null);
 }
 
+/** Two clues are the same if their words match, ignoring case, punctuation and spacing. */
+export function clueKey(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
+ * Clues with the same words, grouped. Each group shows up once in voting under its first clue's id (`id`),
+ * collects the votes cast on any of its copies, and credits every author. Team clues never merge with player clues.
+ */
+export type ClueGroup = {
+  id: string;
+  ids: string[];
+  clue: StoredClue;
+  authors: Array<{ uid: string; name: string }>;
+};
+
+async function clueGroups(redis: RedisLike, day: number): Promise<ClueGroup[]> {
+  const clues = (await allClues(redis, day)).sort((a, b) => a.clue.ts - b.clue.ts || a.id.localeCompare(b.id));
+  const groups = new Map<string, ClueGroup>();
+  for (const x of clues) {
+    const key = `${x.clue.fromTeam ? 'team' : 'player'}:${clueKey(x.clue.text)}`;
+    const g = groups.get(key);
+    if (!g) {
+      groups.set(key, {
+        id: x.id,
+        ids: [x.id],
+        clue: x.clue,
+        authors: x.clue.fromTeam ? [] : [{ uid: x.clue.authorUid, name: x.clue.authorName }],
+      });
+      continue;
+    }
+    g.ids.push(x.id);
+    if (!x.clue.fromTeam && !g.authors.some((a) => a.uid === x.clue.authorUid)) {
+      g.authors.push({ uid: x.clue.authorUid, name: x.clue.authorName });
+    }
+  }
+  return [...groups.values()];
+}
+
 export async function getVoteChoices(deps: Deps, ctx: Ctx): Promise<Omit<CluesResponse, 'type'>> {
   const { redis } = deps;
   const { day, mode } = await resolveDay(redis, ctx.postId);
   if (mode !== 'live') return { choices: [], closed: true };
   const uid = ctx.uid ?? 'anon';
-  const ownId = ctx.uid ? await redis.hGet(K.userClue(day), ctx.uid) : undefined;
-  const clues = (await allClues(redis, day)).filter((x) => x.id !== ownId);
+  // Leave out the player's own clue, including when someone else wrote the same words.
+  const clues = (await clueGroups(redis, day)).filter((g) => !g.authors.some((a) => a.uid === ctx.uid));
   const real = clues.filter((x) => !x.clue.fromTeam);
   const team = clues.filter((x) => x.clue.fromTeam);
   const seed = fnv1a(`${uid}:${day}`);
@@ -372,11 +420,12 @@ export async function submitVote(deps: Deps, ctx: Ctx, ids: unknown): Promise<{ 
   if (!Array.isArray(ids) || ids.length < 1 || ids.length > MAX_VOTES || !ids.every((x) => typeof x === 'string')) {
     throw new GameError('bad_vote', `Pick 1 or ${MAX_VOTES} clues.`);
   }
-  const unique = [...new Set(ids as string[])];
-  const ownId = await redis.hGet(K.userClue(day), uid);
-  if (ownId && unique.includes(ownId)) throw new GameError('own_clue', 'You can’t vote for your own clue.');
-  const existing = await redis.hMGet(K.clues(day), unique);
-  if (existing.some((x) => !x)) throw new GameError('bad_vote', 'That clue is no longer available.', 404);
+  const groups = await clueGroups(redis, day);
+  const picked = [...new Set(ids as string[])].map((id) => groups.find((g) => g.ids.includes(id)));
+  if (picked.some((g) => !g)) throw new GameError('bad_vote', 'That clue is no longer available.', 404);
+  if (picked.some((g) => g?.authors.some((a) => a.uid === uid))) throw new GameError('own_clue', 'You can’t vote for your own clue.');
+  // Votes go to each group's first clue, so two copies of one clue count as one pick.
+  const unique = [...new Set(picked.map((g) => g?.id ?? ''))];
 
   if ((await redis.hSetNX(K.userVotes(day), uid, JSON.stringify(unique))) !== 1) {
     throw new GameError('already_voted', 'You already voted today.', 409);
@@ -386,14 +435,17 @@ export async function submitVote(deps: Deps, ctx: Ctx, ids: unknown): Promise<{ 
   return { votedIds: unique };
 }
 
-/** Rank a day's clues: votes desc, player clues before team clues, then earliest first. */
+/** Rank a day's clue groups: votes desc, player clues before team clues, then earliest first. */
 export async function rankClues(
   redis: RedisLike,
   day: number
-): Promise<Array<{ id: string; clue: StoredClue; votes: number }>> {
-  const clues = await allClues(redis, day);
+): Promise<Array<ClueGroup & { votes: number }>> {
+  const groups = await clueGroups(redis, day);
   const scored = await Promise.all(
-    clues.map(async (x) => ({ ...x, votes: (await redis.zScore(K.clueVotes(day), x.id)) ?? 0 }))
+    groups.map(async (g) => {
+      const votes = await Promise.all(g.ids.map((id) => redis.zScore(K.clueVotes(day), id)));
+      return { ...g, votes: votes.reduce<number>((sum, v) => sum + (v ?? 0), 0) };
+    })
   );
   return scored.sort(
     (a, b) =>
@@ -427,11 +479,11 @@ export async function yesterdayClueStats(redis: RedisLike, uid: string, today: n
   const clueId = await redis.hGet(K.userClue(y), uid);
   if (!clueId) return null;
   const ranked = await rankClues(redis, y);
-  const idx = ranked.findIndex((x) => x.id === clueId);
+  const idx = ranked.findIndex((x) => x.ids.includes(clueId));
   const mine = ranked[idx];
   if (!mine) return null;
   const next = await getDay(redis, today);
-  const slot: 1 | 2 | null = next.clue1Id === clueId ? 1 : next.clue2Id === clueId ? 2 : null;
+  const slot: 1 | 2 | null = next.clue1Id === mine.id ? 1 : next.clue2Id === mine.id ? 2 : null;
   let played: ClueStats['played'] = null;
   if (slot) {
     const guesses = Object.values((await redis.hGetAll(K.guesses(today))) ?? {})
@@ -527,15 +579,17 @@ export async function listCluesForMod(redis: RedisLike, day: number): Promise<Ar
   const ranked = await rankClues(redis, day);
   return ranked
     .filter((x) => !x.clue.fromTeam)
-    .map((x) => ({ id: x.id, label: `“${x.clue.text}” by u/${x.clue.authorName} (${x.votes} votes)` }));
+    .map((x) => ({
+      id: x.id,
+      label: `“${x.clue.text}” by ${x.authors.map((a) => `u/${a.name}`).join(', ')} (${x.votes} votes)`,
+    }));
 }
 
-/** Remove a clue and its votes. Ballots keep the id but it no longer counts anywhere. */
+/** Remove a clue, every copy with the same words, and their votes. Ballots keep the ids but they no longer count. */
 export async function removeClue(redis: RedisLike, day: number, clueId: string): Promise<boolean> {
-  const raw = await redis.hGet(K.clues(day), clueId);
-  const clue = parseJSON<StoredClue>(raw);
-  if (!clue) return false;
-  await redis.hDel(K.clues(day), [clueId]);
-  await redis.zRem(K.clueVotes(day), [clueId]);
+  const group = (await clueGroups(redis, day)).find((g) => g.ids.includes(clueId));
+  if (!group) return false;
+  await redis.hDel(K.clues(day), group.ids);
+  await redis.zRem(K.clueVotes(day), group.ids);
   return true;
 }

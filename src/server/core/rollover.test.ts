@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { cellKey, gridDistance } from '../../shared/grid';
 import { createFakeRedis } from '../test/fakeRedis';
-import { getDay, submitClue, submitGuess, submitVote, peek, SEED_MISSING_CLUE } from './game';
+import { getDay, getState, submitClue, submitGuess, submitVote, peek, SEED_MISSING_CLUE } from './game';
 import { K } from './keys';
 import { finalizeDay, runRollover } from './rollover';
 import { loadSeedIntoRedis, parseSeedFile } from './seed';
@@ -174,6 +174,30 @@ describe('runRollover', () => {
     expect(await runRollover(t.deps, flaky, { source: 'install' })).toMatchObject({ status: 'created', day: 1 });
     expect(t.posts).toHaveLength(1);
     expect(t.comments).toHaveLength(1);
+  });
+});
+
+describe('merged clues', () => {
+  it('names the first author, counts the others, and credits every author', async () => {
+    const t = setup();
+    await loadSeedIntoRedis(t.redis, parseSeedFile(SEED));
+    await runRollover(t.deps, t.reddit, { source: 'install' });
+    const p1 = t.posts[0] ?? null;
+    await submitClue(t.deps, { uid: 't2_a', username: 'a', postId: p1 }, 'Banana peel');
+    t.setNow('2026-12-08T00:10:00Z');
+    await submitClue(t.deps, { uid: 't2_b', username: 'b', postId: p1 }, 'banana peel');
+    await runRollover(t.deps, t.reddit, { source: 'menu', expectedDay: 2 });
+
+    const d2 = await getDay(t.redis, 2);
+    expect(d2).toMatchObject({ clue1: 'Banana peel', clue1Author: 'a', clue1AuthorUid: 't2_a,t2_b' });
+    const p2 = t.posts[1] ?? null;
+    const state = await getState(t.deps, { uid: 't2_p', username: 'p', postId: p2 });
+    expect(state.clue1).toEqual({ text: 'Banana peel', author: 'a', fromTeam: false, coAuthors: 1 });
+
+    await submitGuess(t.deps, { uid: 't2_p', username: 'p', postId: p2 }, 2, 4); // bullseye on day 2
+    await finalizeDay(t.redis, 2);
+    expect(await t.redis.zScore(K.lbCluesmith('2026-12'), 't2_a')).toBe(100);
+    expect(await t.redis.zScore(K.lbCluesmith('2026-12'), 't2_b')).toBe(100);
   });
 });
 
