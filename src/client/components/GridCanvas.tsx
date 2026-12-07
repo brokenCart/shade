@@ -148,20 +148,38 @@ export function GridCanvas({ selected = null, onSelect, target = null, mine = nu
         }
       }
 
-      // Player's guess marker: a ring with a dot.
+      // Player's guess: a map pin pointing at the cell, so it can't be mistaken for the crowd's dots.
+      // It hangs below the cell on the top rows, where there's no room above.
       if (me) {
         const [x, y] = center(me);
-        const rad = Math.min(cellW, cellH) * 0.42;
-        ctx.lineWidth = 2.5;
-        ctx.strokeStyle = paper;
+        const head = Math.max(8, Math.min(cellW, cellH) * 0.7);
+        const rise = head * 2.3;
+        const flip = y - rise - head < 2;
+        const tilt = Math.acos(head / rise);
+        ctx.save();
+        ctx.translate(x, y);
+        if (flip) ctx.scale(1, -1);
         ctx.beginPath();
-        ctx.arc(x, y, rad + 1.5, 0, Math.PI * 2);
+        ctx.moveTo(0, 0);
+        ctx.arc(0, -rise, head, Math.PI / 2 + tilt, Math.PI / 2 - tilt + Math.PI * 2);
+        ctx.closePath();
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = 4.5;
+        ctx.strokeStyle = paper;
         ctx.stroke();
+        ctx.fillStyle = paper;
+        ctx.fill();
         ctx.lineWidth = 2;
         ctx.strokeStyle = ink;
-        ctx.beginPath();
-        ctx.arc(x, y, rad, 0, Math.PI * 2);
         ctx.stroke();
+        // The head shows the color they picked.
+        ctx.beginPath();
+        ctx.arc(0, -rise, head * 0.5, 0, Math.PI * 2);
+        ctx.fillStyle = cellAt(me.r, me.c).hex;
+        ctx.fill();
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.restore();
       }
 
       // Selection: the tapped cell grows slightly with a high-contrast outline.

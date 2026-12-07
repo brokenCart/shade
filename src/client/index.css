@@ -760,6 +760,25 @@ input:focus-visible {
   font-size: 13px;
   color: var(--muted);
 }
+.legend .pin-key {
+  display: inline-block;
+  width: 11px;
+  height: 16px;
+  margin-right: 5px;
+  vertical-align: -3px;
+  overflow: visible;
+}
+.legend .pin-key path {
+  fill: var(--card);
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+.legend .pin-key circle {
+  fill: var(--yellow);
+  stroke: var(--ink);
+  stroke-width: 1;
+}
 .legend.month-key {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));

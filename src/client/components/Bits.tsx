@@ -200,7 +200,10 @@ export function HeatLegend({ heat, showMine, archive = false }: { heat: Heatmap;
       </span>
       {showMine && (
         <span>
-          <i style={{ border: '2px solid var(--ink)', background: 'var(--card)', boxSizing: 'border-box' }} />
+          <svg className="pin-key" viewBox="0 0 12 18" aria-hidden="true">
+            <path d="M6 17 L1.82 7.92 A4.6 4.6 0 1 1 10.18 7.92 Z" />
+            <circle cx="6" cy="6" r="2" />
+          </svg>
           your pick
         </span>
       )}
