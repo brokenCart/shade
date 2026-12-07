@@ -101,7 +101,9 @@ export const App = () => {
   const stats = played?.stats ?? state.stats;
   const afterReveal = () => {
     if (archive) {
+      // Practice rounds can be replayed; with no live post to go to, try this day again.
       if (state.latestPostUrl) navigateTo(state.latestPostUrl);
+      else setStep('guess');
       return;
     }
     if (!state.me.clue) setStep('clue');
@@ -173,7 +175,7 @@ export const App = () => {
             archive
               ? state.latestPostUrl
                 ? `Play today’s Shade #${state.currentDay}`
-                : 'That’s the archive'
+                : 'Try again'
               : state.me.clue
                 ? 'Continue'
                 : 'Your turn: write a clue'
@@ -197,7 +199,8 @@ export const App = () => {
                   <span className="muted">No player clues were written for this day.</span>
                 )}
                 <span className="muted" style={{ fontSize: 14 }}>
-                  {played.heat?.total ?? 0} players guessed this day. The clue round is closed.
+                  {played.heat?.total === 1 ? '1 player' : `${played.heat?.total ?? 0} players`} guessed this day. The
+                  clue round is closed.
                 </span>
               </div>
             ) : null
