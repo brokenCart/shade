@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { cellAt, scoreGuess, type Cell } from '../../shared/grid';
 import { Dots, MuteButton } from '../components/Bits';
 import { Crayons, Wordmark } from '../components/Brand';
@@ -28,6 +28,38 @@ export function Tutorial({ onDone }: { onDone: () => void }) {
   const [pick, setPick] = useState<Cell | null>(null);
   const practice = i === CARDS.length;
   const score = pick ? scoreGuess(pick, MINI_TARGET) : null;
+  const last = CARDS.length; // the practice card
+  const go = (to: number) => {
+    const next = Math.max(0, Math.min(last, to));
+    if (next === i) return;
+    buzz(6);
+    setI(next);
+  };
+
+  // Swipe left for the next card, right for the previous one. Taps (on the practice grid) don't move.
+  const swipe = useRef<{ x: number; y: number } | null>(null);
+  const onPointerDown = (e: PointerEvent) => {
+    swipe.current = { x: e.clientX, y: e.clientY };
+  };
+  const onPointerUp = (e: PointerEvent) => {
+    const start = swipe.current;
+    swipe.current = null;
+    if (!start) return;
+    const dx = e.clientX - start.x;
+    const dy = e.clientY - start.y;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    go(dx < 0 ? i + 1 : i - 1);
+  };
+
+  // Arrow keys do the same on a keyboard.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowRight') go(i + 1);
+      if (e.key === 'ArrowLeft') go(i - 1);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
 
   return (
     <div className="screen">
@@ -42,7 +74,10 @@ export function Tutorial({ onDone }: { onDone: () => void }) {
       </div>
       <div
         className="stack"
-        style={{ flex: 1, justifyContent: 'center', gap: 16 }}
+        style={{ flex: 1, justifyContent: 'center', gap: 16, touchAction: 'pan-y' }}
+        onPointerDown={onPointerDown}
+        onPointerUp={onPointerUp}
+        onPointerCancel={() => (swipe.current = null)}
       >
         <Crayons />
 
@@ -143,10 +178,10 @@ export function Tutorial({ onDone }: { onDone: () => void }) {
           </div>
         )}
 
-        <Dots count={CARDS.length + 1} at={i} />
+        <Dots count={CARDS.length + 1} at={i} onPick={go} />
         <div className="row">
           {i > 0 && (
-            <button className="btn quiet" onClick={() => setI(i - 1)}>
+            <button className="btn quiet" onClick={() => go(i - 1)}>
               Back
             </button>
           )}
@@ -154,7 +189,7 @@ export function Tutorial({ onDone }: { onDone: () => void }) {
             className="btn"
             style={{ flex: 1 }}
             disabled={practice && !pick}
-            onClick={() => (practice ? onDone() : setI(i + 1))}
+            onClick={() => (practice ? onDone() : go(i + 1))}
           >
             {practice ? 'Play today’s Shade' : 'Next'}
           </button>

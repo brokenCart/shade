@@ -864,7 +864,29 @@ input:focus-visible {
   gap: 8px;
   justify-content: center;
 }
+.dots > :nth-child(1) {
+  --c: var(--red);
+}
+.dot-btn {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  /* A finger-sized target around a small dot. */
+  width: 28px;
+  height: 28px;
+  margin: -9px -4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.dot-btn:focus-visible {
+  outline: 2px dashed var(--blue);
+  outline-offset: -2px;
+  border-radius: 50%;
+}
 .dots span {
+  display: block;
   width: 10px;
   height: 10px;
   border-radius: 50%;
@@ -879,13 +901,13 @@ input:focus-visible {
     opacity: 0.45;
   }
 }
-.dots span:nth-child(2) {
+.dots > :nth-child(2) {
   --c: var(--yellow);
 }
-.dots span:nth-child(3) {
+.dots > :nth-child(3) {
   --c: var(--blue);
 }
-.dots span:nth-child(4) {
+.dots > :nth-child(4) {
   --c: var(--green);
 }
 .dots span[data-on='true'] {

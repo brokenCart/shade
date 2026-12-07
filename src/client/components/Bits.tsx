@@ -254,11 +254,23 @@ export function CountUp({ to, className }: { to: number; className?: string }) {
   return <span className={className}>{still ? to : n}</span>;
 }
 
-export function Dots({ count, at }: { count: number; at: number }) {
+/** Step dots. With `onPick`, each dot is a button that jumps to its step. */
+export function Dots({ count, at, onPick }: { count: number; at: number; onPick?: (i: number) => void }) {
+  if (!onPick) {
+    return (
+      <div className="dots" aria-hidden>
+        {Array.from({ length: count }, (_, i) => (
+          <span key={i} data-on={i === at} />
+        ))}
+      </div>
+    );
+  }
   return (
-    <div className="dots" aria-hidden>
+    <div className="dots" role="group" aria-label="Steps">
       {Array.from({ length: count }, (_, i) => (
-        <span key={i} data-on={i === at} />
+        <button key={i} className="dot-btn" aria-label={`Step ${i + 1} of ${count}`} aria-current={i === at ? 'step' : undefined} onClick={() => onPick(i)}>
+          <span data-on={i === at} />
+        </button>
       ))}
     </div>
   );
