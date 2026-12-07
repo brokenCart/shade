@@ -47,10 +47,11 @@ forms.post('/reset-submit', async (c) => {
   if (confirm?.trim().toLowerCase() !== 'reset') return c.json<UiResponse>({ showToast: 'Nothing deleted. Type reset to confirm.' });
   try {
     const res = await resetGame(redis, { deletePost: deleteAppPost, deleteComment: deleteAppComment }, new Date());
-    const failed = res.failed ? ` ${res.failed} couldn’t be deleted; remove them by hand.` : '';
+    const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+    const failed = res.failed ? ` ${res.failed} couldn’t be deleted; remove ${res.failed === 1 ? 'it' : 'them'} by hand.` : '';
     return c.json<UiResponse>({
       showToast: {
-        text: `Deleted ${res.postsDeleted} post(s), ${res.commentsDeleted} pinned comment(s) and all game data.${failed}`,
+        text: `Deleted ${plural(res.postsDeleted, 'post')}, ${plural(res.commentsDeleted, 'pinned comment')} and all game data.${failed}`,
         appearance: res.failed ? 'neutral' : 'success',
       },
     });

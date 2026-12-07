@@ -647,7 +647,7 @@ export async function listCluesForMod(redis: RedisLike, day: number): Promise<Ar
     .map((x) => ({
       id: x.id,
       label:
-        `“${x.clue.text}” by ${x.authors.map((a) => `u/${a.name}`).join(', ')} (${x.votes} votes` +
+        `“${x.clue.text}” by ${x.authors.map((a) => `u/${a.name}`).join(', ')} (${x.votes} vote${x.votes === 1 ? '' : 's'}` +
         (colors > 1 ? `, color ${x.group + 1})` : ')'),
     }));
 }
