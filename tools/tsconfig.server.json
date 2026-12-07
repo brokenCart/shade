@@ -4,12 +4,18 @@
     "outDir": "../dist/types/server",
     "tsBuildInfoFile": "../dist/types/server/tsconfig.tsbuildinfo",
     "customConditions": [],
-    "types": ["node"],
+    "types": [
+      "node"
+    ],
     "exactOptionalPropertyTypes": false,
     "rootDir": "../src/server"
   },
-  "include": ["../src/server/**/*"],
-  "exclude": [],
+  "include": [
+    "../src/server/**/*"
+  ],
+  "exclude": [
+    "../src/**/*.test.ts"
+  ],
   "references": [
     {
       "path": "./tsconfig.shared.json"
