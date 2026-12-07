@@ -204,6 +204,20 @@ export function DoneScreen(p: Props) {
       </div>
 
       <div className="card stack">
+        <span className="tag">Share result</span>
+        <pre style={{ margin: 0, padding: '10px 12px', fontSize: 15, whiteSpace: 'pre-wrap', fontFamily: 'var(--font)', background: 'var(--soft)', borderRadius: 12 }}>
+          {preview.join('\n')}
+        </pre>
+        <span className="muted" style={{ fontSize: 14 }}>
+          Posts this as your reply to the pinned results comment. It doesn’t show the answer.
+        </span>
+        {shareError && <span className="field-error">{shareError}</span>}
+        <button className="btn pink" disabled={p.shared || sharing} onClick={(e) => void share(e)}>
+          {p.shared ? 'Shared ✓' : sharing ? 'Sharing…' : 'Share result'}
+        </button>
+      </div>
+
+      <div className="card stack">
         <div className="spread" style={{ flexWrap: 'wrap', rowGap: 4 }}>
           <div className="row" style={{ alignItems: 'baseline', whiteSpace: 'nowrap' }}>
             <span style={{ fontSize: 30 }} aria-hidden>
@@ -246,20 +260,6 @@ export function DoneScreen(p: Props) {
         </div>
         <GridCanvas target={p.result.target} mine={{ r: p.result.r, c: p.result.c }} heat={p.heat} replay={replay} label="Today's live heatmap" />
         {p.heat && <HeatLegend heat={p.heat} showMine />}
-      </div>
-
-      <div className="card stack">
-        <span className="tag">Share result</span>
-        <pre style={{ margin: 0, padding: '10px 12px', fontSize: 15, whiteSpace: 'pre-wrap', fontFamily: 'var(--font)', background: 'var(--soft)', borderRadius: 12 }}>
-          {preview.join('\n')}
-        </pre>
-        <span className="muted" style={{ fontSize: 14 }}>
-          Posts this as your reply to the pinned results comment. It doesn’t show the answer.
-        </span>
-        {shareError && <span className="field-error">{shareError}</span>}
-        <button className="btn pink" disabled={p.shared || sharing} onClick={(e) => void share(e)}>
-          {p.shared ? 'Shared ✓' : sharing ? 'Sharing…' : 'Share result'}
-        </button>
       </div>
 
       {meError && <ErrorCard message={meError} onRetry={() => void fetchMe()} />}
