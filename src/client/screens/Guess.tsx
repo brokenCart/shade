@@ -50,7 +50,7 @@ export function GuessScreen(p: Props) {
         </div>
       )}
       {p.rolloverSoon && !p.archive && (
-        <div className="banner">The next Shade starts at 00:00 UTC. Guesses locked in before then count for #{p.day}.</div>
+        <div className="banner">The next Shade is about to start. Guesses locked in before it does count for #{p.day}.</div>
       )}
       <ClueLine clue={p.clue1} label={p.archive ? 'This day’s clue' : 'Today’s clue'} />
       {p.clue2 && (
@@ -107,7 +107,7 @@ export function GuessScreen(p: Props) {
         </button>
       )}
 
-      {p.hasClue2 && !p.clue2 && (
+      {p.hasClue2 && !p.clue2 && (p.loggedIn || p.archive) && (
         <button className="btn quiet" disabled={busy} onClick={() => void run(p.onPeek)}>
           Stuck? Show clue #2 (×0.7)
         </button>
