@@ -14,7 +14,8 @@
     "prettier": "prettier --write .",
     "test:types": "tsc --build",
     "test:unit": "vitest run",
-    "test": "vitest run"
+    "test": "vitest run",
+    "preview:local": "vite --config tools/preview/vite.preview.config.ts"
   },
   "engines": {
     "node": ">=24.0.0"
