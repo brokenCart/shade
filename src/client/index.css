@@ -31,8 +31,8 @@
   --hl: #ffe066;
   --tape: rgb(255 226 140 / 0.92);
   --note: #fff3a6;
-  --tin: #2a2238;
-  --pan: rgb(255 255 255 / 0.13);
+  --tin: #f3e6c9;
+  --pan: #e4d3b0;
 
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -65,8 +65,8 @@
     --hl: rgb(255 221 99 / 0.38);
     --tape: rgb(255 232 160 / 0.9);
     --note: #ffeb8a;
-    --tin: #10231e;
-    --pan: rgb(255 255 255 / 0.1);
+    --tin: #1a322c;
+    --pan: rgb(255 255 255 / 0.08);
     color-scheme: dark;
   }
 }
@@ -268,9 +268,13 @@ input {
   box-shadow: 0 1px 0 var(--shadow);
 }
 @media (hover: hover) {
-  .btn:hover:not(:disabled) {
+  .btn:not(.quiet):hover:not(:disabled) {
     transform: translateY(-1px);
     box-shadow: 0 6px 0 var(--shadow);
+  }
+  .btn.quiet:hover:not(:disabled) {
+    background: var(--hl);
+    text-decoration-color: var(--orange);
   }
 }
 .btn.blue {
@@ -305,6 +309,7 @@ input {
   font-size: 16px;
   min-height: 42px;
   padding: 10px 12px;
+  border-radius: 12px;
   text-decoration: underline wavy var(--pink) 2px;
   text-underline-offset: 6px;
   transform: none;
@@ -506,7 +511,7 @@ input:focus-visible {
 }
 .palette .empty {
   background: var(--pan);
-  box-shadow: inset 0 2px 0 rgb(0 0 0 / 0.25);
+  box-shadow: inset 0 2px 0 rgb(0 0 0 / 0.14);
 }
 
 /* ---------- Scores ---------- */
