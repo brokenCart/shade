@@ -846,16 +846,19 @@ input:focus-visible {
   height: 22px;
   border-radius: 50%;
   font: 700 13px/1 var(--font);
-  color: var(--dark-ink);
+  color: var(--ink);
   background: var(--soft);
 }
 .board-rank[data-rank='1'] {
+  color: var(--dark-ink);
   background: var(--yellow);
 }
 .board-rank[data-rank='2'] {
+  color: var(--dark-ink);
   background: var(--blue);
 }
 .board-rank[data-rank='3'] {
+  color: var(--dark-ink);
   background: var(--pink);
 }
 
