@@ -538,7 +538,7 @@ export async function yesterdayClueStats(redis: RedisLike, uid: string, today: n
   if (!clueId) return null;
   const all = await rankClues(redis, y);
   const group = all.find((x) => x.ids.includes(clueId))?.group;
-  // Rank only against clues for the same color.
+  // Rank only against clues for the same color. Team clues count too, since they compete for the same votes.
   const ranked = all.filter((x) => x.group === group);
   const idx = ranked.findIndex((x) => x.ids.includes(clueId));
   const mine = ranked[idx];
@@ -561,7 +561,7 @@ export async function yesterdayClueStats(redis: RedisLike, uid: string, today: n
     text: mine.clue.text,
     votes: mine.votes,
     rank: idx + 1,
-    totalClues: ranked.filter((x) => !x.clue.fromTeam).length,
+    totalClues: ranked.length,
     colorPicked,
     played,
   };

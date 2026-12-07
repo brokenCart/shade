@@ -15,6 +15,7 @@ import {
   submitClue,
   submitGuess,
   submitVote,
+  yesterdayClueStats,
   type Ctx,
 } from './game';
 import { K } from './keys';
@@ -268,6 +269,18 @@ describe('clues and votes', () => {
     await w.nextDay();
     expect(await code(submitClue(w.deps, w.user(a), 'Banana split'))).toBe('closed');
     expect((await getVoteChoices(w.deps, w.user(a))).closed).toBe(true);
+  });
+});
+
+describe('yesterday’s clue stats', () => {
+  it('ranks a clue against every clue for its color, team clues included', async () => {
+    const w = await world();
+    const [a, voter] = namesIn(0, 1, 2);
+    await submitClue(w.deps, w.user(a), 'Lemon drop');
+    expect(await code(submitVote(w.deps, w.user(voter), ['team1']))).toBe('ok');
+    await w.nextDay();
+    const stats = await yesterdayClueStats(w.redis, `t2_${a}`, 2);
+    expect(stats).toMatchObject({ rank: 2, totalClues: 3 });
   });
 });
 
