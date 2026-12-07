@@ -180,6 +180,7 @@ export function DoneScreen(p: Props) {
           <Step done={p.clued} label="Wrote a clue for tomorrow" todo="Write a clue" onClick={p.onWriteClue} />
           <Step done={p.voted} label="Voted on clues" todo="Vote on clues" onClick={p.onVote} blue />
         </ol>
+        {p.clued && p.voted && <strong style={{ fontSize: 17 }}>All done for today. Nice work!</strong>}
         <span className="muted" style={{ fontSize: 15 }}>
           Next Shade in {countdown}. Its clue comes from today’s players.
         </span>
