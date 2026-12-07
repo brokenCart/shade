@@ -65,6 +65,11 @@ function setup(): AudioContext | null {
   feedback.connect(echo);
   echo.connect(wet);
   wet.connect(ctx.destination);
+  // Phones often unlock audio a moment after the tap: start the tune only once sound can really play.
+  const c = ctx;
+  c.addEventListener('statechange', () => {
+    if (c.state === 'running') startScheduler(c);
+  });
   return ctx;
 }
 
@@ -102,6 +107,14 @@ function playStep(s: number, at: number) {
 
 function tick() {
   if (!ctx) return;
+  // If the timer stalled (a throttled or busy page, or audio still locked), skip the notes we missed instead
+  // of playing them all at once.
+  const late = ctx.currentTime - nextTime;
+  if (late > 0) {
+    const missed = Math.ceil(late / STEP);
+    step = (step + missed) % LOOP_STEPS;
+    nextTime += missed * STEP;
+  }
   while (nextTime < ctx.currentTime + 0.25) {
     playStep(step, nextTime);
     step = (step + 1) % LOOP_STEPS;
@@ -126,17 +139,22 @@ function unlockNow(c: AudioContext) {
   }
 }
 
-function play() {
-  const c = setup();
-  if (!c || !master) return;
-  unlockNow(c);
-  if (timer) return;
+/** Start scheduling notes, fading in. Only while sound can actually play, so nothing queues up silently. */
+function startScheduler(c: AudioContext) {
+  if (timer || muted || document.hidden || c.state !== 'running' || !master) return;
   nextTime = c.currentTime + 0.08;
   timer = window.setInterval(tick, 50);
   tick();
   master.gain.cancelScheduledValues(c.currentTime);
   master.gain.setValueAtTime(master.gain.value, c.currentTime);
   master.gain.linearRampToValueAtTime(VOLUME, c.currentTime + 1.5);
+}
+
+function play() {
+  const c = setup();
+  if (!c) return;
+  unlockNow(c);
+  startScheduler(c); // or from the statechange listener, once the tap has unlocked audio
 }
 
 function pause() {
