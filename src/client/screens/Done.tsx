@@ -40,17 +40,25 @@ function useCountdown(): string {
 
 function Board({ title, rows, unit }: { title: string; rows: LeaderRow[]; unit: string }) {
   return (
-    <div className="stack" style={{ gap: 6, flex: 1, minWidth: 0 }}>
+    <div className="stack" style={{ gap: 6, flex: '1 1 220px', minWidth: 0 }}>
       <span className="tag">{title}</span>
       {rows.length === 0 ? (
         <span className="muted" style={{ fontSize: 14 }}>
           No scores yet.
         </span>
       ) : (
-        <ol style={{ margin: 0, paddingLeft: 18, fontSize: 14 }}>
+        <ol className="stack" style={{ margin: 0, padding: 0, gap: 4, listStyle: 'none', fontSize: 14 }}>
           {rows.slice(0, 5).map((r, i) => (
-            <li key={i} style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-              u/{r.name} <span className="muted">· {r.score} {unit}</span>
+            <li key={i} style={{ display: 'flex', gap: 8, alignItems: 'baseline', minWidth: 0 }}>
+              <span className="muted" style={{ flex: 'none', width: '1.4em', fontVariantNumeric: 'tabular-nums' }}>
+                {i + 1}
+              </span>
+              <span style={{ flex: '1 1 auto', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                u/{r.name}
+              </span>
+              <span className="muted" style={{ flex: 'none', fontVariantNumeric: 'tabular-nums' }}>
+                {r.score} {unit}
+              </span>
             </li>
           ))}
         </ol>
@@ -200,7 +208,7 @@ export function DoneScreen(p: Props) {
       )}
 
       {me && (
-        <div className="card row" style={{ alignItems: 'flex-start', gap: 16 }}>
+        <div className="card row" style={{ alignItems: 'flex-start', flexWrap: 'wrap', gap: 16 }}>
           <Board title={`Season${me.seasonRank ? ` · you #${me.seasonRank}` : ''}`} rows={me.seasonTop} unit="pts" />
           <Board title={`Cluesmiths${me.cluesmithRank ? ` · you #${me.cluesmithRank}` : ''}`} rows={me.cluesmithTop} unit="pts" />
         </div>
