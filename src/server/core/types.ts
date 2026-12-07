@@ -28,6 +28,8 @@ export type RedisLike = Pick<
 export type Deps = {
   redis: RedisLike;
   now: () => Date;
+  /** How many clue colors a new day gets from yesterday's player count (tests pin this). */
+  clueGroupsFor?: (yesterdayPlayers: number) => number;
 };
 
 /** Reddit side effects needed by the rollover, injected so the rollover is testable. */

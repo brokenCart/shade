@@ -52,9 +52,10 @@ function api(): Plugin {
     ];
     for (const [name, r, c] of guesses) await game.submitGuess(deps, { uid: `t2_${name}`, username: name, postId: p1 }, r, c);
     // Clue writers given clue color 0 (the seed's yellow), so the fixture clues fit tomorrow's answer.
+    const colors = game.clueCells(await game.getDay(redis, 1)).length;
     const writers = 'gus hal ivy jo kim lou mo ned oz pia rex sue tom uma val wes xia yan zed abe bo cal dot eve fay gil'
       .split(' ')
-      .filter((name) => game.groupOf(`t2_${name}`, 1, 4) === 0)
+      .filter((name) => game.groupOf(`t2_${name}`, 1, colors) === 0)
       .slice(0, 3);
     for (const [i, text] of ['Lemon sherbet', 'Taxi roof', 'Mustard jar'].entries()) {
       const name = writers[i] ?? `w${i}`;

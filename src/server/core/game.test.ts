@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createFakeRedis } from '../test/fakeRedis';
 import { namesIn } from '../test/groups';
+import { CLUE_GROUPS } from '../../shared/rules';
 import {
   clueCells,
   GameError,
@@ -34,7 +35,7 @@ const SEED = {
 async function world() {
   const fake = createFakeRedis();
   let now = new Date('2026-12-08T09:00:00Z');
-  const deps: Deps = { redis: fake.redis, now: () => now };
+  const deps: Deps = { redis: fake.redis, now: () => now, clueGroupsFor: () => CLUE_GROUPS };
   let n = 0;
   const reddit: RedditOps = {
     createDayPost: async ({ day }) => ({ postId: `t3_d${day}_${n++}` }),

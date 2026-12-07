@@ -1,5 +1,5 @@
 import { cellKey, gridDistance, pickTarget, seededRandom, type Cell } from '../../shared/grid';
-import { CLUE_GROUPS } from '../../shared/rules';
+import { clueGroupsFor } from '../../shared/rules';
 import { authorUids, clueCells, clueKey, fnv1a, getCurrentDay, getDay, rankClues, SEED_MISSING_CLUE } from './game';
 import { K } from './keys';
 import { getSeed } from './seed';
@@ -76,13 +76,13 @@ export async function chooseClues(
  * Choose day N's clue colors, one per group. Color 0 is seed N+1's target when there is one. The rest are
  * seeded-random: not a recent answer, not near today's answer, and not near each other.
  */
-export async function chooseClueTargets(redis: RedisLike, day: number, guessTarget: Cell): Promise<Cell[]> {
+export async function chooseClueTargets(redis: RedisLike, day: number, guessTarget: Cell, groups: number): Promise<Cell[]> {
   const recentRows = await redis.zRange(K.recentTargets, day - RECENT_WINDOW, '+inf', { by: 'score' });
   const recent = new Set(recentRows.map((x) => x.member));
   recent.add(cellKey(guessTarget.r, guessTarget.c));
   const seed = await getSeed(redis, day + 1);
   const cells: Cell[] = seed ? [seed.target] : [];
-  for (let salt = 0; cells.length < CLUE_GROUPS && salt < 400; salt++) {
+  for (let salt = 0; cells.length < groups && salt < 400; salt++) {
     const cell = pickTarget(day, recent, guessTarget, 0x5ade + salt * 0x9e37);
     if (cells.some((c) => gridDistance(c, cell) <= 2)) continue;
     cells.push(cell);
@@ -186,8 +186,10 @@ export async function runRollover(
   }
   const [c1, c2] = await chooseClues(redis, day, guessTarget, group);
 
-  // 2. New clue-round colors.
-  const clueTargets = await chooseClueTargets(redis, day, guessTarget);
+  // 2. New clue-round colors: fewer on quiet days, so each color gets enough clues to vote on.
+  const yesterdayPlayers = day > 1 ? await redis.hLen(K.guesses(day - 1)) : 0;
+  const groups = (deps.clueGroupsFor ?? clueGroupsFor)(yesterdayPlayers);
+  const clueTargets = await chooseClueTargets(redis, day, guessTarget, groups);
 
   // 3. Close out yesterday.
   if (day > 1) await finalizeDay(redis, day - 1);

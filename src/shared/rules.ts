@@ -9,6 +9,14 @@ export const VOTE_CHOICES = 6;
  * so only about 1 in CLUE_GROUPS players has seen tomorrow's color.
  */
 export const CLUE_GROUPS = 4;
+/** Below this many players yesterday, today uses SMALL_AUDIENCE_GROUPS colors so each one gets enough clues to vote on. */
+export const SMALL_AUDIENCE_PLAYERS = 30;
+export const SMALL_AUDIENCE_GROUPS = 2;
+
+/** How many clue colors a day gets, from how many players guessed the day before. */
+export function clueGroupsFor(yesterdayPlayers: number): number {
+  return yesterdayPlayers < SMALL_AUDIENCE_PLAYERS ? SMALL_AUDIENCE_GROUPS : CLUE_GROUPS;
+}
 
 export const BANNED_COLOR_WORDS = [
   'red', 'orange', 'yellow', 'green', 'blue', 'purple', 'violet', 'pink', 'brown',

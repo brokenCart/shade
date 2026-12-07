@@ -2,7 +2,7 @@
 
 A daily color-clue game for Reddit, built on Devvit Web for the Game of the Day Hackathon 2026.
 
-Each day has one secret color on a 30 × 12 OKLCH grid. You read the clue a player wrote yesterday and tap the color you think it means. Then you get one of four new colors to clue, without using color words, and vote on clues other players wrote for the same color. One color's top clue becomes tomorrow's puzzle.
+Each day has one secret color on a 30 × 12 OKLCH grid. You read the clue a player wrote yesterday and tap the color you think it means. Then you get one of the day's new colors to clue (four, or two on quiet days), without using color words, and vote on clues other players wrote for the same color. One color's top clue becomes tomorrow's puzzle.
 
 ## Quick start
 
@@ -56,9 +56,9 @@ Empty entries are ignored. A day with no seed and no player clues shows the clue
 **Scoring.** `score = round(100 × max(0, 1 − ΔE / 0.34))`, where ΔE is the OKLab distance. Across the grid, a guess one hue away scores about 91 and one row away about 85. The right hue 3 or 4 rows off scores 40 to 55. Showing clue #2 multiplies the score by 0.7. A score of 80 or more adds the color to your season palette.
 
 **Rollover** runs from the cron job (`0 0 * * *` UTC), the install trigger, or the mod menu:
-1. Picks the answer from yesterday's four clue colors: a seeded random pick among the colors that got player clues, or color 0 if none did.
+1. Picks the answer from yesterday's clue colors: a seeded random pick among the colors that got player clues, or color 0 if none did.
 2. Ranks that color's clues by votes, and the top two become clue #1 and #2. Team clues compete on votes too. On a tie, player clues beat team clues and earlier submissions win. Any gap is filled from the seed.
-3. Picks four new clue colors. Color 0 is the next day's seed target, and it also gets the seed's team clues for voting. The others are seeded random cells that weren't an answer in the last 60 days and are more than 2 cells from today's answer and from each other.
+3. Picks new clue colors: four, or two when fewer than 30 players guessed yesterday, so each color still gets enough clues to vote on. Color 0 is the next day's seed target, and it also gets the seed's team clues for voting. The others are seeded random cells that weren't an answer in the last 60 days and are more than 2 cells from today's answer and from each other.
 4. Gives clue authors their points on the cluesmith board. When a player showed clue #2, the two authors split that guess's points 50/50. It also saves the final heatmap.
 5. Creates the `Shade #N` post and a distinguished, stickied app comment for score replies.
 
@@ -95,7 +95,7 @@ The spec's keys, plus these:
 | `rate:{uid}:{minute}` | string | rate limiting |
 | `funnel:{N}` | hash | funnel counts |
 
-The `day:{N}` hash also has `clueCells` (the four clue colors as `r,c;r,c;…`) and `fromGroup` (which of yesterday's colors became the answer). Each clue in `clues:{N}` stores its color index as `group`, and each guess in `guesses:{N}` stores `unranked`.
+The `day:{N}` hash also has `clueCells` (the day's clue colors as `r,c;r,c;…`) and `fromGroup` (which of yesterday's colors became the answer). Each clue in `clues:{N}` stores its color index as `group`, and each guess in `guesses:{N}` stores `unranked`.
 
 Only strings, hashes, sorted sets and counters are used.
 

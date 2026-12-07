@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { cellKey, gridDistance, parseCellKey, type Cell } from '../../shared/grid';
 import { createFakeRedis } from '../test/fakeRedis';
 import { namesIn } from '../test/groups';
+import { CLUE_GROUPS } from '../../shared/rules';
 import { clueCells, getDay, getState, submitClue, submitGuess, submitVote, peek, SEED_MISSING_CLUE } from './game';
 import { K } from './keys';
 import { finalizeDay, runRollover } from './rollover';
@@ -12,7 +13,7 @@ import type { Deps, RedditOps } from './types';
 function setup(nowISO = '2026-12-08T00:00:05Z') {
   const fake = createFakeRedis();
   let now = new Date(nowISO);
-  const deps: Deps = { redis: fake.redis, now: () => now };
+  const deps: Deps = { redis: fake.redis, now: () => now, clueGroupsFor: () => CLUE_GROUPS };
   const posts: string[] = [];
   const comments: string[] = [];
   const reddit: RedditOps = {
@@ -216,6 +217,26 @@ describe('runRollover', () => {
     expect(await runRollover(t.deps, flaky, { source: 'install' })).toMatchObject({ status: 'created', day: 1 });
     expect(t.posts).toHaveLength(1);
     expect(t.comments).toHaveLength(1);
+  });
+});
+
+describe('clue colors per day', () => {
+  it('uses 2 colors while yesterday had fewer than 30 players, and 4 after that', async () => {
+    const t = setup();
+    const deps: Deps = { redis: t.redis, now: t.deps.now };
+    await loadSeedIntoRedis(t.redis, parseSeedFile(SEED));
+    await runRollover(deps, t.reddit, { source: 'install' });
+    expect(clueCells(await getDay(t.redis, 1))).toHaveLength(2);
+
+    const p1 = t.posts[0] ?? null;
+    for (let i = 0; i < 29; i++) await submitGuess(deps, { uid: `t2_g${i}`, username: `g${i}`, postId: p1 }, 0, i);
+    await runRollover(deps, t.reddit, { source: 'menu', expectedDay: 2 });
+    expect(clueCells(await getDay(t.redis, 2))).toHaveLength(2);
+
+    const p2 = t.posts[1] ?? null;
+    for (let i = 0; i < 30; i++) await submitGuess(deps, { uid: `t2_h${i}`, username: `h${i}`, postId: p2 }, 1, i);
+    await runRollover(deps, t.reddit, { source: 'menu', expectedDay: 3 });
+    expect(clueCells(await getDay(t.redis, 3))).toHaveLength(4);
   });
 });
 
