@@ -4,7 +4,9 @@ A daily color-clue game for Reddit, built on Devvit Web for the Game of the Day 
 
 Each day has one secret color on a 30 × 12 OKLCH grid. You read the clue a player wrote yesterday and tap the color you think it means. Then you get one of the day's new colors to clue (four, or two on quiet days), without using color words, and vote on clues other players wrote for the same color. One color's top clue becomes tomorrow's puzzle.
 
-**Demo video (1:17):** https://youtu.be/BHu90rDuunQ
+- **Devpost:** https://devpost.com/software/shade-v13ohf
+- **Play:** https://www.reddit.com/r/shade_daily_dev/
+- **Demo video (1:17):** https://youtu.be/BHu90rDuunQ
 
 [![Watch the Shade demo video](devpost/youtube-thumbnail.png)](https://youtu.be/BHu90rDuunQ)
 
