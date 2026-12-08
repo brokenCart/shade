@@ -135,4 +135,4 @@ Only strings, hashes, sorted sets and counters are used.
 - [x] Playtested in r/shade_daily_dev: install created Shade #1 with its pinned comment, the mod rollover created #2 (a repeat did nothing), and share replied to the pinned comment.
 - [x] Measure time to interactive on a real phone: 1 to 3 seconds, usually around 1.5 to 2.
 - [x] Devpost: demo video ([YouTube](https://youtu.be/BHu90rDuunQ)), thumbnail and screenshots (`devpost/`).
-- [ ] Devpost: app listing link and public demo post link.
+- [x] Devpost: app listing link and public demo post link.
