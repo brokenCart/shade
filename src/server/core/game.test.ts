@@ -26,7 +26,7 @@ import { K } from './keys';
 import { runRollover } from './rollover';
 import { loadSeedIntoRedis, parseSeedFile } from './seed';
 import type { Deps, RedditOps } from './types';
-import { displayStreak, getSeasonDays, getStats, nextStreak, parseUser } from './users';
+import { displayStreak, getSeasonDays, getStats, nextStreak, parseUser, streakDates } from './users';
 
 const SEED = {
   days: [
@@ -175,6 +175,19 @@ describe('guess', () => {
     expect((await submitGuess(w.deps, w.user('eve', p3), 0, 0)).stats.streak).toBe(2);
     await w.nextDay(true); // a second Dec 9 Shade eve skips: still on a streak
     expect((await getState(w.deps, w.user('eve'))).stats.streak).toBe(2);
+  });
+
+  it('saves each Shade’s previous date at rollover, and works it out for Shades saved before that', async () => {
+    await w.nextDay(true); // #2, Dec 8 again
+    await w.nextDay(); // #3, Dec 9
+    await w.nextDay(true); // #4, Dec 9 again
+    const prevDates = await Promise.all([1, 2, 3, 4].map((n) => w.redis.hGet(K.day(n), 'prevDate')));
+    expect(prevDates).toEqual(['', '', '2026-12-08', '2026-12-08']);
+    const expected = { date: '2026-12-09', prev: '2026-12-08' };
+    expect(await streakDates(w.redis, 4)).toEqual(expected);
+    for (const n of [1, 2, 3, 4]) await w.redis.hDel(K.day(n), ['prevDate']);
+    expect(await streakDates(w.redis, 4)).toEqual(expected);
+    expect(await streakDates(w.redis, 2)).toEqual({ date: '2026-12-08', prev: '' });
   });
 
   it('rebuilds a streak saved before streaks counted dates', async () => {

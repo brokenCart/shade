@@ -22,16 +22,22 @@ export function shadeDate(dateISO: string | null | undefined, day: number): stri
 /** Where Shade `day` sits in the run of dates: its own date, and the latest earlier date that had a Shade. */
 export type StreakDates = { date: string; prev: string };
 
-/** How many Shades back to look for the previous date (room for plenty of extra mod rollovers on one date). */
-const PREV_DATE_LOOKBACK = 31;
+/**
+ * The latest date before `date` that had a Shade, for Shade `day` (which is on `date`). The rollover stores
+ * this on each Shade as `prevDate`; only Shades from before that need the walk back past same-date Shades.
+ */
+export async function prevShadeDate(redis: RedisLike, day: number, date: string): Promise<string> {
+  if (day <= 1) return '';
+  const [dateISO, prevDate] = await redis.hMGet(K.day(day - 1), ['dateISO', 'prevDate']);
+  const before = shadeDate(dateISO, day - 1);
+  if (before !== date) return before;
+  return typeof prevDate === 'string' ? prevDate : prevShadeDate(redis, day - 1, date);
+}
 
 export async function streakDates(redis: RedisLike, day: number): Promise<StreakDates> {
-  const date = shadeDate(await redis.hGet(K.day(day), 'dateISO'), day);
-  for (let n = day - 1; n >= Math.max(1, day - PREV_DATE_LOOKBACK); n--) {
-    const d = shadeDate(await redis.hGet(K.day(n), 'dateISO'), n);
-    if (d !== date) return { date, prev: d };
-  }
-  return { date, prev: '' };
+  const [dateISO, prevDate] = await redis.hMGet(K.day(day), ['dateISO', 'prevDate']);
+  const date = shadeDate(dateISO, day);
+  return { date, prev: typeof prevDate === 'string' ? prevDate : await prevShadeDate(redis, day, date) };
 }
 
 /**

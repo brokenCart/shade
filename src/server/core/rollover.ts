@@ -5,6 +5,7 @@ import { K } from './keys';
 import { getSeed } from './seed';
 import { seasonOf, utcDateISO } from './time';
 import type { DayRecord, Deps, RedditOps, RedisLike, StoredClue, StoredGuess } from './types';
+import { prevShadeDate, shadeDate } from './users';
 
 export type RolloverSource = 'cron' | 'menu' | 'install';
 export type RolloverResult =
@@ -202,8 +203,11 @@ export async function runRollover(
   if (day > 1) await finalizeDay(redis, day - 1);
 
   // 4. Write the day record (safe to repeat).
+  const dateISO = (await getDay(redis, day)).dateISO ?? today;
   const fields: Record<string, string> = {
-    dateISO: (await getDay(redis, day)).dateISO ?? today,
+    dateISO,
+    // Saved once here so streak reads don't have to walk back past extra Shades on the same date.
+    prevDate: await prevShadeDate(redis, day, shadeDate(dateISO, day)),
     guessR: String(guessTarget.r),
     guessC: String(guessTarget.c),
     clue1: c1?.text ?? SEED_MISSING_CLUE,

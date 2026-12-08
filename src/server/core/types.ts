@@ -47,6 +47,8 @@ export type RedditOps = {
 export type DayRecord = {
   postId?: string;
   dateISO?: string;
+  /** The latest date before this Shade's that had a Shade ('' for the first); streaks count these dates. */
+  prevDate?: string;
   guessR?: string;
   guessC?: string;
   clue1?: string;
