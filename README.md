@@ -4,6 +4,10 @@ A daily color-clue game for Reddit, built on Devvit Web for the Game of the Day 
 
 Each day has one secret color on a 30 × 12 OKLCH grid. You read the clue a player wrote yesterday and tap the color you think it means. Then you get one of the day's new colors to clue (four, or two on quiet days), without using color words, and vote on clues other players wrote for the same color. One color's top clue becomes tomorrow's puzzle.
 
+**Demo video (1:17):** https://youtu.be/BHu90rDuunQ
+
+[![Watch the Shade demo video](devpost/youtube-thumbnail.png)](https://youtu.be/BHu90rDuunQ)
+
 ## Quick start
 
 ```bash
@@ -130,4 +134,5 @@ Only strings, hashes, sorted sets and counters are used.
 - [x] Write 14 days of `seed/days.json`.
 - [x] Playtested in r/shade_daily_dev: install created Shade #1 with its pinned comment, the mod rollover created #2 (a repeat did nothing), and share replied to the pinned comment.
 - [ ] Measure time to interactive on a real phone.
-- [ ] Devpost: app listing link, public demo post link, a 1 to 2 minute video, screenshots.
+- [x] Devpost: demo video ([YouTube](https://youtu.be/BHu90rDuunQ)), thumbnail and screenshots (`devpost/`).
+- [ ] Devpost: app listing link and public demo post link.
