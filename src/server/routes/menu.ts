@@ -80,17 +80,18 @@ menu.post('/list-days', async (c) => {
       }
     })
   );
-  const lines = days.map(
-    (d, i) => `#${d.day} · date ${d.dateISO ?? 'none'} · prevDate ${d.prevDate === null ? 'not saved' : d.prevDate || '(first)'} · ${posted[i]}`
+  const details = days.map(
+    (d, i) => `date ${d.dateISO ?? 'none'} · prevDate ${d.prevDate === null ? 'not saved' : d.prevDate || '(first)'} · ${posted[i]}`
   );
-  console.log(`[list-days]\n${lines.join('\n')}`);
+  console.log(`[list-days]\n${days.map((d, i) => `#${d.day} · ${details[i]}`).join('\n')}`);
   return c.json<UiResponse>({
     showForm: {
       name: 'listDaysForm',
       form: {
         title: `Shades #1 to #${days.length}`,
         acceptLabel: 'Close',
-        fields: [{ name: 'days', label: 'Stored day records', type: 'paragraph', defaultValue: lines.join('\n'), disabled: true }],
+        // One field per Shade: a disabled paragraph field only shows its first line.
+        fields: days.map((d, i) => ({ name: `day${d.day}`, label: `Shade #${d.day}`, type: 'string', defaultValue: details[i], disabled: true })),
       },
     },
   });
