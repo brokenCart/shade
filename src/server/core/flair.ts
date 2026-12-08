@@ -2,15 +2,15 @@ import { flairText } from '../../shared/ranks';
 import { GameError, getCurrentDay, getDay, requireUser, seasonFor, type Ctx } from './game';
 import { K } from './keys';
 import type { Deps, FlairOps, RedisLike } from './types';
-import { displayStreak, parseUser } from './users';
+import { currentStreak } from './users';
 
 /** The flair a player would get right now: their streak and this month's crayon rank. */
 export async function currentFlair(deps: Deps, uid: string): Promise<string> {
   const { redis } = deps;
   const current = await getCurrentDay(redis);
   const season = seasonFor(await getDay(redis, current), deps);
-  const [user, points] = await Promise.all([redis.hGetAll(K.user(uid)), redis.zScore(K.lbSeason(season), uid)]);
-  return flairText(displayStreak(parseUser(user), current), typeof points === 'number' ? points : 0);
+  const [{ streak }, points] = await Promise.all([currentStreak(redis, uid, current), redis.zScore(K.lbSeason(season), uid)]);
+  return flairText(streak, typeof points === 'number' ? points : 0);
 }
 
 export async function flairOn(redis: RedisLike, uid: string): Promise<boolean> {

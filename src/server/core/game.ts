@@ -22,7 +22,7 @@ import { K } from './keys';
 import { getSeed } from './seed';
 import { nearMidnightUTC, seasonOf, utcDateISO } from './time';
 import type { DayRecord, Deps, RedisLike, StoredClue, StoredGuess } from './types';
-import { displayStreak, getStats, parseUser, recordPlay } from './users';
+import { currentStreak, getStats, recordPlay } from './users';
 
 export class GameError extends Error {
   constructor(
@@ -203,7 +203,7 @@ export async function getSplash(deps: Deps, ctx: Ctx): Promise<Omit<SplashRespon
   const g = ctx.uid ? parseJSON<StoredGuess>(await redis.hGet(K.guesses(day), ctx.uid)) : null;
   if (g && ctx.uid) {
     // The streak only means something on today's post.
-    const streak = mode === 'live' ? displayStreak(parseUser(await redis.hGetAll(K.user(ctx.uid))), current) : 0;
+    const streak = mode === 'live' ? (await currentStreak(redis, ctx.uid, current)).streak : 0;
     mine = { score: g.score, streak };
   }
   return { day, clue: rec.clue1 ?? '', playCount, mode, mine };

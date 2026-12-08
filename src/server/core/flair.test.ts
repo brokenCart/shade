@@ -17,7 +17,8 @@ const SEED = {
 
 async function setup() {
   const { redis } = createFakeRedis();
-  const deps: Deps = { redis, now: () => new Date('2026-12-08T09:00:00Z'), clueGroupsFor: () => CLUE_GROUPS };
+  let now = new Date('2026-12-08T09:00:00Z');
+  const deps: Deps = { redis, now: () => now, clueGroupsFor: () => CLUE_GROUPS };
   let n = 0;
   const reddit: RedditOps = {
     createDayPost: async ({ day }) => ({ postId: `t3_d${day}_${n++}` }),
@@ -32,7 +33,7 @@ async function setup() {
     set: async (u, t) => void set.push([u, t]),
     remove: async (u) => void removed.push(u),
   };
-  return { redis, deps, reddit, post, ops, set, removed };
+  return { redis, deps, reddit, post, ops, set, removed, setNow: (iso: string) => (now = new Date(iso)) };
 }
 
 describe('streak flair', () => {
@@ -46,6 +47,7 @@ describe('streak flair', () => {
     expect(await setFlairPref(t.deps, alice, true, t.ops)).toEqual({ on: true, text: '🔥1 · Doodler' });
     expect(t.set).toEqual([['alice', '🔥1 · Doodler']]);
 
+    t.setNow('2026-12-09T09:00:00Z');
     await runRollover(t.deps, t.reddit, { source: 'menu', expectedDay: 2 });
     const day2: Ctx = { ...alice, postId: await t.post(2) };
     await submitGuess(t.deps, day2, 2, 4);

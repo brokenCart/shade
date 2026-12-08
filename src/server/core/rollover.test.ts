@@ -308,7 +308,8 @@ describe('several clue colors', () => {
     await submitGuess(t.deps, as(saw), 5, 13);
     await submitGuess(t.deps, as(other), 5, 13);
     await submitClue(t.deps, as(writer), 'Taxi roof');
-    await runRollover(t.deps, t.reddit, { source: 'menu', expectedDay: 2 });
+    t.setNow('2026-12-09T00:00:05Z');
+    await runRollover(t.deps, t.reddit, { source: 'cron', expectedDay: 2 });
     const d2 = await getDay(t.redis, 2);
     expect(d2.fromGroup).toBe('1');
     const p2 = t.posts[1] ?? null;

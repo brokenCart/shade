@@ -127,7 +127,7 @@ Only strings, hashes, sorted sets and counters are used.
 - [x] The rollover menu action creates the next day from the top clue. Submitting the same day again does nothing (unit-tested).
 - [x] One guess, clue and ballot per user per day, enforced on the server.
 - [x] The hidden target is never sent before the guess (unit-tested).
-- [x] Streaks handle skipped days. Archive plays aren't scored and don't change streaks.
+- [x] Streaks count dates, not Shades: extra Shades on one date add nothing, and dates with no Shade don't break a streak. Archive plays aren't scored and don't change streaks.
 - [x] Sharing only replies to the pinned comment, as the user, when they tap Share.
 - [x] Banned color words, the profanity filter and mod clue removal.
 - [x] Screens for loading, already played, archive, network error with retry, rejected clue, no clues yet, rollover soon, and logged out.

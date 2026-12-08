@@ -85,7 +85,8 @@ export type StoredClue = {
 export type UserRecord = {
   streak: number;
   bestStreak: number;
-  lastPlayedDay: number;
+  /** UTC date ("YYYY-MM-DD") of the last Shade played live; '' before the first. */
+  lastPlayedDate: string;
   played: number;
   totalScore: number;
   bullseyes: number;

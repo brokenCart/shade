@@ -1,6 +1,6 @@
 /** Short explanations for the game's own words and icons. */
 export const TIPS = {
-  streak: 'Your streak: days in a row you’ve played. Skip a day and it starts over.',
+  streak: 'Your streak: days in a row you’ve played. More Shades on the same day don’t add to it. Skip a day and it starts over.',
   best: 'Your longest streak so far.',
   rank: 'Your crayon rank, from this month’s guess points: Doodler, Sketcher (250), Painter (750), Colorist (1500), Master (2400). Resets each month.',
   bullseye: 'Bullseyes: times you tapped the exact color.',

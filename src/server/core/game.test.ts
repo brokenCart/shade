@@ -26,7 +26,7 @@ import { K } from './keys';
 import { runRollover } from './rollover';
 import { loadSeedIntoRedis, parseSeedFile } from './seed';
 import type { Deps, RedditOps } from './types';
-import { displayStreak, getSeasonDays, nextStreak, parseUser } from './users';
+import { displayStreak, getSeasonDays, getStats, nextStreak, parseUser } from './users';
 
 const SEED = {
   days: [
@@ -48,8 +48,10 @@ async function world() {
   await runRollover(deps, reddit, { source: 'install' });
   const post1 = (await fake.redis.hGet(K.day(1), 'postId')) ?? null;
   const user = (name: string, postId = post1): Ctx => ({ uid: `t2_${name}`, username: name, postId });
-  const nextDay = async () => {
+  /** Rolls over to the next Shade, on the next date unless `sameDate` (an extra mod rollover). */
+  const nextDay = async (sameDate = false) => {
     const cur = Number(await fake.redis.get(K.dayCurrent));
+    if (!sameDate) now = new Date(now.getTime() + 86_400_000);
     await runRollover(deps, reddit, { source: 'menu', expectedDay: cur + 1 });
     return (await fake.redis.hGet(K.day(cur + 1), 'postId')) ?? null;
   };
@@ -66,14 +68,19 @@ const code = async (p: Promise<unknown>) => {
 };
 
 describe('streak math', () => {
-  const u = (streak: number, lastPlayedDay: number) => ({ ...parseUser({}), streak, lastPlayedDay });
-  it('increments on consecutive days', () => expect(nextStreak(u(3, 9), 10)).toBe(4));
-  it('resets after a skipped day', () => expect(nextStreak(u(3, 8), 10)).toBe(1));
-  it('starts at 1', () => expect(nextStreak(u(0, 0), 1)).toBe(1));
-  it('does not change on the same day', () => expect(nextStreak(u(3, 10), 10)).toBe(3));
-  it('displays 0 once a day is missed', () => {
-    expect(displayStreak(u(5, 9), 10)).toBe(5);
-    expect(displayStreak(u(5, 8), 10)).toBe(0);
+  const u = (streak: number, lastPlayedDate: string) => ({ ...parseUser({}), streak, lastPlayedDate });
+  const at = (date: string, prev: string) => ({ date, prev });
+  it('increments on the next date with a Shade', () => expect(nextStreak(u(3, '2026-12-09'), at('2026-12-10', '2026-12-09'))).toBe(4));
+  it('resets after a missed date', () => expect(nextStreak(u(3, '2026-12-08'), at('2026-12-10', '2026-12-09'))).toBe(1));
+  it('starts at 1', () => expect(nextStreak(u(0, ''), at('2026-12-08', ''))).toBe(1));
+  it('does not change for another Shade on the same date', () =>
+    expect(nextStreak(u(3, '2026-12-10'), at('2026-12-10', '2026-12-09'))).toBe(3));
+  it('skips over dates that had no Shade', () => expect(nextStreak(u(3, '2026-12-07'), at('2026-12-10', '2026-12-07'))).toBe(4));
+  it('displays 0 once a date is missed', () => {
+    expect(displayStreak(u(5, '2026-12-09'), at('2026-12-10', '2026-12-09'))).toBe(5);
+    expect(displayStreak(u(5, '2026-12-10'), at('2026-12-10', '2026-12-09'))).toBe(5);
+    expect(displayStreak(u(5, '2026-12-08'), at('2026-12-10', '2026-12-09'))).toBe(0);
+    expect(displayStreak(u(0, ''), at('2026-12-10', ''))).toBe(0);
   });
 });
 
@@ -158,6 +165,31 @@ describe('guess', () => {
     const p4 = await w.nextDay();
     expect((await submitGuess(w.deps, w.user('dan', p4), 0, 0)).stats.streak).toBe(1);
   });
+
+  it('counts dates, not Shades: extra Shades on one date add nothing and missing one doesn’t break it', async () => {
+    await submitGuess(w.deps, w.user('eve'), 5, 13); // Dec 8
+    const p2 = await w.nextDay(true); // a second Shade on Dec 8
+    const out2 = await submitGuess(w.deps, w.user('eve', p2), 2, 4);
+    expect(out2.stats).toMatchObject({ streak: 1, bestStreak: 1, played: 2 });
+    const p3 = await w.nextDay(); // Dec 9
+    expect((await submitGuess(w.deps, w.user('eve', p3), 0, 0)).stats.streak).toBe(2);
+    await w.nextDay(true); // a second Dec 9 Shade eve skips: still on a streak
+    expect((await getState(w.deps, w.user('eve'))).stats.streak).toBe(2);
+  });
+
+  it('rebuilds a streak saved before streaks counted dates', async () => {
+    await submitGuess(w.deps, w.user('fay'), 5, 13); // Dec 8
+    const p2 = await w.nextDay(true); // Dec 8 again
+    await submitGuess(w.deps, w.user('fay', p2), 2, 4);
+    // How the old rule stored it: two Shades on one date made a 2-day streak.
+    await w.redis.hDel(K.user('t2_fay'), ['lastPlayedDate']);
+    await w.redis.hSet(K.user('t2_fay'), { streak: '2', bestStreak: '2', lastPlayedDay: '2' });
+    expect(await getStats(w.redis, 't2_fay', 2, '2026-12')).toMatchObject({ streak: 1, bestStreak: 1, played: 2 });
+    expect(await w.redis.hGet(K.user('t2_fay'), 'lastPlayedDate')).toBe('2026-12-08');
+    const p3 = await w.nextDay(); // Dec 9
+    expect((await submitGuess(w.deps, w.user('fay', p3), 0, 0)).stats.streak).toBe(2);
+  });
+
 });
 
 describe('clues and votes', () => {

@@ -7,26 +7,99 @@ export function parseUser(h: Record<string, string> | undefined | null): UserRec
   return {
     streak: n(h?.streak),
     bestStreak: n(h?.bestStreak),
-    lastPlayedDay: n(h?.lastPlayedDay),
+    lastPlayedDate: h?.lastPlayedDate ?? '',
     played: n(h?.played),
     totalScore: n(h?.totalScore),
     bullseyes: n(h?.bullseyes),
   };
 }
 
+/** A Shade's UTC date, which is what streaks count. A Shade with no date counts as a date of its own. */
+export function shadeDate(dateISO: string | null | undefined, day: number): string {
+  return dateISO || `#${day}`;
+}
+
+/** Where Shade `day` sits in the run of dates: its own date, and the latest earlier date that had a Shade. */
+export type StreakDates = { date: string; prev: string };
+
+/** How many Shades back to look for the previous date (room for plenty of extra mod rollovers on one date). */
+const PREV_DATE_LOOKBACK = 31;
+
+export async function streakDates(redis: RedisLike, day: number): Promise<StreakDates> {
+  const date = shadeDate(await redis.hGet(K.day(day), 'dateISO'), day);
+  for (let n = day - 1; n >= Math.max(1, day - PREV_DATE_LOOKBACK); n--) {
+    const d = shadeDate(await redis.hGet(K.day(n), 'dateISO'), n);
+    if (d !== date) return { date, prev: d };
+  }
+  return { date, prev: '' };
+}
+
 /**
- * Streak rule (spec §5): guessing on day N when lastPlayedDay == N−1 increments the streak;
- * a gap resets it to 1. Replaying the same day leaves it unchanged.
+ * Streak rule: a streak counts dates, not Shades. Playing on the date after the last date you played
+ * adds one; more Shades on a date you've already played leave it unchanged; missing a date resets it to 1.
+ * Dates with no Shade at all (say, a missed rollover) are skipped over, so they never break a streak.
  */
-export function nextStreak(user: UserRecord, day: number): number {
-  if (user.lastPlayedDay === day) return user.streak;
-  if (user.lastPlayedDay === day - 1) return user.streak + 1;
+export function nextStreak(user: UserRecord, at: StreakDates): number {
+  if (user.lastPlayedDate === at.date) return user.streak;
+  if (at.prev && user.lastPlayedDate === at.prev) return user.streak + 1;
   return 1;
 }
 
-/** Streak as it should be *displayed* on day `today` (it lapses if yesterday was missed). */
-export function displayStreak(user: UserRecord, today: number): number {
-  return user.lastPlayedDay >= today - 1 ? user.streak : 0;
+/** Streak as it should be *displayed* while the current Shade is up (it lapses once a date is missed). */
+export function displayStreak(user: UserRecord, at: StreakDates): number {
+  return user.lastPlayedDate && (user.lastPlayedDate === at.date || user.lastPlayedDate === at.prev) ? user.streak : 0;
+}
+
+/**
+ * Rebuilds a streak from the guesses on Shades 1..`upTo`. Records from before streaks counted dates
+ * have no `lastPlayedDate` (and may have counted two Shades on one date as two days), so they are rebuilt once.
+ */
+export async function rebuildStreak(
+  redis: RedisLike,
+  uid: string,
+  upTo: number
+): Promise<Pick<UserRecord, 'streak' | 'bestStreak' | 'lastPlayedDate'>> {
+  const days = Array.from({ length: Math.max(0, upTo) }, (_, i) => i + 1);
+  const [dates, guesses] = await Promise.all([
+    Promise.all(days.map((n) => redis.hGet(K.day(n), 'dateISO'))),
+    Promise.all(days.map((n) => redis.hGet(K.guesses(n), uid))),
+  ]);
+  // Shades go up in date order, so each date's Shades sit next to each other.
+  const runOfDates: Array<{ date: string; played: boolean }> = [];
+  for (const [i, n] of days.entries()) {
+    const date = shadeDate(dates[i], n);
+    const played = Boolean(guesses[i]);
+    const last = runOfDates.at(-1);
+    if (last && last.date === date) last.played ||= played;
+    else runOfDates.push({ date, played });
+  }
+  let streak = 0;
+  let bestStreak = 0;
+  let lastPlayedDate = '';
+  let run = 0;
+  for (const { date, played } of runOfDates) {
+    run = played ? run + 1 : 0;
+    if (!played) continue;
+    streak = run;
+    bestStreak = Math.max(bestStreak, run);
+    lastPlayedDate = date;
+  }
+  return { streak, bestStreak, lastPlayedDate };
+}
+
+/** A player's record, rebuilding an old one's streak (and saving it) the first time it's read. */
+export async function loadUser(redis: RedisLike, uid: string, current: number): Promise<UserRecord> {
+  const user = parseUser(await redis.hGetAll(K.user(uid)));
+  if (user.played === 0 || user.lastPlayedDate) return user;
+  const rebuilt = { ...user, ...(await rebuildStreak(redis, uid, current)) };
+  if (rebuilt.lastPlayedDate) {
+    await redis.hSet(K.user(uid), {
+      streak: String(rebuilt.streak),
+      bestStreak: String(rebuilt.bestStreak),
+      lastPlayedDate: rebuilt.lastPlayedDate,
+    });
+  }
+  return rebuilt;
 }
 
 export async function recordPlay(
@@ -36,12 +109,12 @@ export async function recordPlay(
   score: number,
   bullseye: boolean
 ): Promise<UserRecord> {
-  const user = parseUser(await redis.hGetAll(K.user(uid)));
-  const streak = nextStreak(user, day);
+  const [user, at] = await Promise.all([loadUser(redis, uid, day), streakDates(redis, day)]);
+  const streak = nextStreak(user, at);
   const updated: UserRecord = {
     streak,
     bestStreak: Math.max(user.bestStreak, streak),
-    lastPlayedDay: Math.max(user.lastPlayedDay, day),
+    lastPlayedDate: at.date,
     played: user.played + 1,
     totalScore: user.totalScore + score,
     bullseyes: user.bullseyes + (bullseye ? 1 : 0),
@@ -49,12 +122,18 @@ export async function recordPlay(
   await redis.hSet(K.user(uid), {
     streak: String(updated.streak),
     bestStreak: String(updated.bestStreak),
-    lastPlayedDay: String(updated.lastPlayedDay),
+    lastPlayedDate: updated.lastPlayedDate,
     played: String(updated.played),
     totalScore: String(updated.totalScore),
     bullseyes: String(updated.bullseyes),
   });
   return updated;
+}
+
+/** The streak a player has right now, while Shade `current` is up. */
+export async function currentStreak(redis: RedisLike, uid: string, current: number): Promise<{ user: UserRecord; streak: number }> {
+  const [user, at] = await Promise.all([loadUser(redis, uid, current), streakDates(redis, current)]);
+  return { user, streak: displayStreak(user, at) };
 }
 
 export async function getPalette(redis: RedisLike, uid: string, season: string): Promise<PaletteSwatch[]> {
@@ -80,9 +159,9 @@ export async function getSeasonDays(redis: RedisLike, today: number, season: str
 
 export async function getStats(redis: RedisLike, uid: string | null, today: number, season: string): Promise<UserStats> {
   if (!uid) return { streak: 0, bestStreak: 0, played: 0, bullseyes: 0, palette: [], seasonDays: [], season };
-  const user = parseUser(await redis.hGetAll(K.user(uid)));
+  const { user, streak } = await currentStreak(redis, uid, today);
   return {
-    streak: displayStreak(user, today),
+    streak,
     bestStreak: user.bestStreak,
     played: user.played,
     bullseyes: user.bullseyes,
