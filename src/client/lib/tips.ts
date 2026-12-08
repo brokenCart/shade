@@ -7,7 +7,7 @@ export const TIPS = {
   swatch: 'A swatch is a day’s color you scored 80 or more on. They fill your palette, which starts fresh each month.',
   palette: 'Your colors this month. Score 80 or more and that day’s color is added as a swatch.',
   peek: 'You showed clue #2, so your score was multiplied by 0.7.',
-  unranked: 'You saw this color in yesterday’s clue round, so this score stays off the leaderboard. Your streak still counts.',
+  unranked: 'You saw this color in the previous Shade’s clue round, so this score stays off the leaderboard. Your streak still counts.',
   topGuessers: 'Everyone’s total score for this month.',
   topGuessersToday: 'Today’s best guesses. Resets with every new Shade.',
   topClueWriters: 'Your clue earns the average score of players who guessed from it, up to 100 a day. Days with under 5 guesses count as 5.',

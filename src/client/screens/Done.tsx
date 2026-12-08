@@ -388,7 +388,7 @@ export function DoneScreen(p: Props) {
         <span className="tag">Your Shade #{p.day}</span>
         <ol className="steps">
           <Step done label={`Guessed the color · ${p.result.score}/100`} />
-          <Step done={p.clued} label="Wrote a clue for tomorrow" todo="Write a clue" onClick={p.onWriteClue} />
+          <Step done={p.clued} label="Wrote a clue for the next Shade" todo="Write a clue" onClick={p.onWriteClue} />
           <Step
             done={p.voted}
             label="Voted on clues"

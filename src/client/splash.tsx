@@ -60,7 +60,7 @@ export const Splash = () => {
               ? 'An earlier Shade · practice it again inside'
               : 'An earlier Shade · not scored'
             : mine
-              ? `${info.playCount} played · write a clue and vote for tomorrow`
+              ? `${info.playCount} played · write a clue and vote for the next Shade`
               : `Find the color this clue describes · ${info.playCount ? `${info.playCount} played` : 'be the first'}`
           : ' '}
       </p>

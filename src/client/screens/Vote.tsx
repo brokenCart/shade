@@ -60,7 +60,7 @@ export function VoteScreen({ day, streak, target, onSubmit, onDone }: Props) {
           {empty ? 'Nothing to vote on yet' : 'Which clue fits this color best?'}
         </span>
         <span className="muted" style={{ fontSize: 15 }}>
-          {empty ? 'Nobody else has written a clue for this color so far.' : 'The top clue can become tomorrow’s puzzle.'}
+          {empty ? 'Nobody else has written a clue for this color so far.' : 'The top clue can become the next Shade’s puzzle.'}
         </span>
       </div>
       <div className="swatch-big pop" style={{ background: cellAt(target.r, target.c).hex }} role="img" aria-label="The color being clued" />

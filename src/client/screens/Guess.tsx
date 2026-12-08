@@ -68,7 +68,7 @@ export function GuessScreen(p: Props) {
       {p.extraTop}
       {p.unranked && !p.archive && (
         <div className="banner">
-          You saw this color in yesterday’s clue round, so today’s score stays off the leaderboard. Your streak still counts.
+          You saw this color in the previous Shade’s clue round, so this score stays off the leaderboard. Your streak still counts.
         </div>
       )}
       {p.rolloverSoon && !p.archive && (

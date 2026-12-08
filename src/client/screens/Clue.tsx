@@ -48,7 +48,7 @@ export function ClueScreen({ day, streak, target, existing, onSubmit, onSkip }: 
           Describe this color without naming it
         </h2>
         <span className="muted" style={{ fontSize: 15 }}>
-          Players vote on clues for this color. The best one can become tomorrow’s puzzle, and you earn points when
+          Players vote on clues for this color. The best one can become the next Shade’s puzzle, and you earn points when
           people guess well from it.
         </span>
       </div>

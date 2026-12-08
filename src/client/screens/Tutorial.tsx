@@ -19,7 +19,7 @@ const CARDS = [
   },
   {
     title: 'Then you write the clues',
-    body: 'Next you describe a new color in up to 3 words, without color words: “old swimming pool”, not “blue”. Players vote, and the best clue can become tomorrow’s puzzle.',
+    body: 'Next you describe a new color in up to 3 words, without color words: “old swimming pool”, not “blue”. Players vote, and the best clue can become the next Shade’s puzzle.',
   },
 ];
 
