@@ -59,6 +59,13 @@
         "endpoint": "/internal/menu/funnel"
       },
       {
+        "label": "Shade: list Shades",
+        "description": "Show when each Shade went up and the dates streaks count",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/list-days"
+      },
+      {
         "label": "Shade: delete all posts and reset",
         "description": "Delete every Shade post and all game data, so the next rollover starts at Shade #1",
         "location": "subreddit",
@@ -70,6 +77,7 @@
   "forms": {
     "rolloverForm": "/internal/form/rollover-submit",
     "removeClueForm": "/internal/form/remove-clue-submit",
+    "listDaysForm": "/internal/form/list-days-submit",
     "resetForm": "/internal/form/reset-submit"
   },
   "triggers": {

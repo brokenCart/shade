@@ -717,6 +717,19 @@ export async function undoShare(redis: RedisLike, day: number, uid: string): Pro
 
 // ---------- moderation ----------
 
+/** Every Shade's stored day record fields that say when it went up, oldest first. */
+export async function listDaysForMod(
+  redis: RedisLike,
+  current: number
+): Promise<Array<{ day: number; dateISO: string | null; prevDate: string | null; postId: string | null }>> {
+  const days = Array.from({ length: Math.max(0, current) }, (_, i) => i + 1);
+  const rows = await Promise.all(days.map((n) => redis.hMGet(K.day(n), ['dateISO', 'prevDate', 'postId'])));
+  return days.map((day, i) => {
+    const [dateISO = null, prevDate = null, postId = null] = rows[i] ?? [];
+    return { day, dateISO, prevDate, postId };
+  });
+}
+
 export async function listCluesForMod(redis: RedisLike, day: number): Promise<Array<{ id: string; label: string }>> {
   const ranked = await rankClues(redis, day);
   const colors = new Set(ranked.map((x) => x.group)).size;

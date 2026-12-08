@@ -42,6 +42,9 @@ forms.post('/remove-clue-submit', async (c) => {
   return c.json<UiResponse>({ showToast: removed ? 'Clue and its votes removed.' : 'That clue was already gone.' });
 });
 
+/** The Shade list is read-only, so closing it does nothing. */
+forms.post('/list-days-submit', (c) => c.json<UiResponse>({}));
+
 forms.post('/reset-submit', async (c) => {
   const { confirm } = await c.req.json<{ confirm?: string }>();
   if (confirm?.trim().toLowerCase() !== 'reset') return c.json<UiResponse>({ showToast: 'Nothing deleted. Type reset to confirm.' });

@@ -12,6 +12,7 @@ import {
   getState,
   getVoteChoices,
   listCluesForMod,
+  listDaysForMod,
   peek,
   rankClues,
   removeClue,
@@ -188,6 +189,16 @@ describe('guess', () => {
     for (const n of [1, 2, 3, 4]) await w.redis.hDel(K.day(n), ['prevDate']);
     expect(await streakDates(w.redis, 4)).toEqual(expected);
     expect(await streakDates(w.redis, 2)).toEqual({ date: '2026-12-08', prev: '' });
+  });
+
+  it('lists each Shade’s stored dates for mods', async () => {
+    await w.nextDay(true);
+    const rows = await listDaysForMod(w.redis, 2);
+    expect(rows.map(({ day, dateISO, prevDate }) => ({ day, dateISO, prevDate }))).toEqual([
+      { day: 1, dateISO: '2026-12-08', prevDate: '' },
+      { day: 2, dateISO: '2026-12-08', prevDate: '' },
+    ]);
+    expect(rows.every((r) => r.postId)).toBe(true);
   });
 
   it('rebuilds a streak saved before streaks counted dates', async () => {

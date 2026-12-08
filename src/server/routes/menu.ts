@@ -1,10 +1,12 @@
 import { Hono } from 'hono';
 import type { UiResponse } from '@devvit/web/shared';
-import { redis } from '@devvit/web/server';
-import { getCurrentDay, listCluesForMod } from '../core/game';
+import { reddit, redis } from '@devvit/web/server';
+import { getCurrentDay, listCluesForMod, listDaysForMod } from '../core/game';
 import { K } from '../core/keys';
 
 export const menu = new Hono();
+
+const isPostId = (id: string): id is `t3_${string}` => id.startsWith('t3_');
 
 /** Moderator: create the next day now (asks for confirmation of the exact day number). */
 menu.post('/rollover-now', async (c) => {
@@ -61,6 +63,37 @@ menu.post('/funnel', async (c) => {
   const f = (await redis.hGetAll(K.funnel(day))) ?? {};
   const steps = ['splash_open', 'guess_locked', 'clue_submitted', 'vote_cast', 'share_tapped'];
   return c.json<UiResponse>({ showToast: `#${day} ` + steps.map((s) => `${s.split('_')[0]} ${f[s] ?? 0}`).join(' · ') });
+});
+
+/** Moderator: when each Shade went up (its stored date, the previous date streaks count from, and its post time). */
+menu.post('/list-days', async (c) => {
+  const days = await listDaysForMod(redis, await getCurrentDay(redis));
+  if (!days.length) return c.json<UiResponse>({ showToast: 'There are no Shade days yet.' });
+  const posted = await Promise.all(
+    days.map(async (d) => {
+      if (!d.postId || !isPostId(d.postId)) return 'no post';
+      try {
+        const post = await reddit.getPostById(d.postId);
+        return `posted ${post.createdAt.toISOString().slice(0, 16).replace('T', ' ')} UTC`;
+      } catch {
+        return 'post not found';
+      }
+    })
+  );
+  const lines = days.map(
+    (d, i) => `#${d.day} · date ${d.dateISO ?? 'none'} · prevDate ${d.prevDate === null ? 'not saved' : d.prevDate || '(first)'} · ${posted[i]}`
+  );
+  console.log(`[list-days]\n${lines.join('\n')}`);
+  return c.json<UiResponse>({
+    showForm: {
+      name: 'listDaysForm',
+      form: {
+        title: `Shades #1 to #${days.length}`,
+        acceptLabel: 'Close',
+        fields: [{ name: 'days', label: 'Stored day records', type: 'paragraph', defaultValue: lines.join('\n'), disabled: true }],
+      },
+    },
+  });
 });
 
 /** Moderator: delete every Shade post and all game data (asks the mod to type "reset"). */

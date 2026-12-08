@@ -88,6 +88,7 @@ A `rollover:{N}` lock and a check before each step (post made? comment made?) st
 - **Shade: remove a clue**: removes a player clue and its votes from today's round.
 - **Shade: reload seed**: imports `seed/days.json` again.
 - **Shade: today's funnel**: shows today's Redis funnel counts (splash, guess, clue, vote, share).
+- **Shade: list Shades**: shows each Shade's stored date, the previous date its streaks count from (`prevDate`), and when its post went up. It also writes the list to the app log.
 - **Shade: delete all posts and reset**: asks you to type `reset`, then deletes every Shade post, its pinned comment, and all game data: scores, streaks, palettes, boards, clues and votes. The seed stays. Afterwards, **run rollover now** (or the midnight cron) creates Shade #1. Players' own share replies stay under the deleted posts, since the app can only delete what it posted. If something can't be deleted, the reset still finishes and tells you how many to remove by hand.
 
 ## Redis keys
