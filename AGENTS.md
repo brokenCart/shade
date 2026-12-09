@@ -36,6 +36,7 @@ You are writing a Devvit web application that will be executed on Reddit.com.
 
 - `npm run type-check`: Check typescript types
 - `npm run lint`: Check the linter
+- `npm run format:check`: Check Prettier formatting (CI runs it; `npm run prettier` fixes it)
 - `npm run test -- my-file-name`: Run tests isolated to a file
 
 ## Code Style
