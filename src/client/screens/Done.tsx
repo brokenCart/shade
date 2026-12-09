@@ -558,7 +558,13 @@ export function DoneScreen(p: Props) {
             rows={me.cluesmithTop}
             mine={me.cluesmithMe}
             unit="pts"
-            empty="Clue points are added when each day ends."
+            empty="No clue points yet this month. They’re added when each Shade ends."
+            // Monthly only: said outright, since the guesser board beside it has Today / Month tabs.
+            control={
+              <span className="muted" style={{ fontSize: 13, fontWeight: 700 }}>
+                This month
+              </span>
+            }
           />
         </div>
       )}

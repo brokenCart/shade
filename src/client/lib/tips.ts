@@ -12,5 +12,5 @@ export const TIPS = {
   topGuessers: 'Everyone’s total score for this month.',
   topGuessersToday: 'Today’s best guesses. Resets with every new Shade.',
   topClueWriters:
-    'Your clue earns the average score of players who guessed from it, up to 100 a day. Days with under 5 guesses count as 5.',
+    'This month’s total clue points. A clue picked for a Shade earns the average score of players who guessed from it, up to 100. A clue with under 5 guesses counts as having 5.',
 } as const;
