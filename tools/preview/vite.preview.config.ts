@@ -49,7 +49,12 @@ function api(): Plugin {
     await rollover.runRollover(deps, reddit, { source: 'install' });
     const p1 = posts.get(1);
     const guesses: Array<[string, number, number]> = [
-      ['ana', 6, 16], ['ben', 6, 17], ['cy', 5, 16], ['dee', 7, 15], ['eli', 6, 18], ['fox', 4, 17],
+      ['ana', 6, 16],
+      ['ben', 6, 17],
+      ['cy', 5, 16],
+      ['dee', 7, 15],
+      ['eli', 6, 18],
+      ['fox', 4, 17],
     ];
     for (const [name, r, c] of guesses) await game.submitGuess(deps, { uid: `t2_${name}`, username: name, postId: p1 }, r, c);
     // Clue writers given clue color 0 (the seed's yellow), so the fixture clues fit tomorrow's answer.
@@ -112,14 +117,25 @@ function api(): Plugin {
           if (path === 'guess') {
             const b = await readBody(req);
             const o = await m.submitGuess(deps, ctx, b.r, b.c, b.peeked === true);
-            return send(res, 200, { type: 'guess', result: o.result, heatmap: o.heatmap, clue1: o.clue1, clue2: o.clue2, stats: o.stats, clueTarget: o.clueTarget });
+            return send(res, 200, {
+              type: 'guess',
+              result: o.result,
+              heatmap: o.heatmap,
+              clue1: o.clue1,
+              clue2: o.clue2,
+              stats: o.stats,
+              clueTarget: o.clueTarget,
+            });
           }
           if (path === 'clue') return send(res, 200, { type: 'clue', ...(await m.submitClue(deps, ctx, (await readBody(req)).text)) });
           if (path === 'clues') return send(res, 200, { type: 'clues', ...(await m.getVoteChoices(deps, ctx)) });
           if (path === 'vote') return send(res, 200, { type: 'vote', ...(await m.submitVote(deps, ctx, (await readBody(req)).clueIds)) });
           if (path === 'history') {
             const days = await m.getHistory(deps, ctx);
-            return send(res, 200, { type: 'history', days: days.map(({ postId: _, ...d }: any) => ({ ...d, url: `/game.html?day=${d.day}&as=${as}` })) });
+            return send(res, 200, {
+              type: 'history',
+              days: days.map(({ postId: _, ...d }: any) => ({ ...d, url: `/game.html?day=${d.day}&as=${as}` })),
+            });
           }
           if (path === 'me') {
             const flair = { on: await m.flairOn((deps as any).redis, ctx.uid), text: await m.currentFlair(deps, ctx.uid) };

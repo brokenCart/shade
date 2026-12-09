@@ -4,7 +4,7 @@ Everyone sees colors, but almost nobody can describe one. Ask three people for "
 
 Daily puzzles like Wordle showed how well one shared puzzle a day works on the internet: everyone gets the same challenge, then compares results. We wanted that ritual, but with a twist that only works on Reddit. **The players write the puzzle.** Every clue you read was written by another redditor the day before, and the community votes on which clue is good enough to become tomorrow's game.
 
-The one rule that makes it fun: **you can't use color words.** No "blue", no "teal", no "bluish". You have to say *denim jacket* or *swimming pool at noon* and hope people see what you see.
+The one rule that makes it fun: **you can't use color words.** No "blue", no "teal", no "bluish". You have to say _denim jacket_ or _swimming pool at noon_ and hope people see what you see.
 
 ## What it does
 

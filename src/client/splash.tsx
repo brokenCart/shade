@@ -50,7 +50,11 @@ export const Splash = () => {
           {archive ? ' that day' : mine.streak > 0 ? ` · 🔥${mine.streak}` : ''}
         </p>
       )}
-      <button className={mine ? 'btn blue' : 'btn'} style={{ minWidth: 200, fontSize: 20 }} onClick={(e) => requestExpandedMode(e.nativeEvent, 'game')}>
+      <button
+        className={mine ? 'btn blue' : 'btn'}
+        style={{ minWidth: 200, fontSize: 20 }}
+        onClick={(e) => requestExpandedMode(e.nativeEvent, 'game')}
+      >
         {archive ? (mine ? 'See your result' : 'Practice') : mine ? 'See results' : 'Play'}
       </button>
       <p className="muted" style={{ margin: 0, minHeight: '1.3em', fontSize: 15 }}>

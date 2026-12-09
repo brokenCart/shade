@@ -43,8 +43,7 @@ describe('validateClue', () => {
   });
 
   it('does not over-match words that merely contain a color', () => {
-    for (const s of ['Bored teen', 'Tangerine', 'Redwood bark', 'Goldfish', 'Shadow', 'Tank'])
-      expect(code(s)).toBe('ok');
+    for (const s of ['Bored teen', 'Tangerine', 'Redwood bark', 'Goldfish', 'Shadow', 'Tank']) expect(code(s)).toBe('ok');
   });
 
   it('reports which color word was found', () => {

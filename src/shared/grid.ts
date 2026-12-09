@@ -104,12 +104,7 @@ export const GRID: readonly GridCell[] = buildGrid();
 
 export function isValidCell(r: unknown, c: unknown): boolean {
   return (
-    Number.isInteger(r) &&
-    Number.isInteger(c) &&
-    (r as number) >= 0 &&
-    (r as number) < ROWS &&
-    (c as number) >= 0 &&
-    (c as number) < COLS
+    Number.isInteger(r) && Number.isInteger(c) && (r as number) >= 0 && (r as number) < ROWS && (c as number) >= 0 && (c as number) < COLS
   );
 }
 

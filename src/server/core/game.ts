@@ -125,7 +125,11 @@ export function guessTarget(rec: DayRecord): CellRef {
 
 /** A day's clue colors, one per group. Older days stored a single color in clueR/clueC. */
 export function clueCells(rec: DayRecord): CellRef[] {
-  if (rec.clueCells) return rec.clueCells.split(';').map(parseCellKey).filter((c): c is CellRef => c !== null);
+  if (rec.clueCells)
+    return rec.clueCells
+      .split(';')
+      .map(parseCellKey)
+      .filter((c): c is CellRef => c !== null);
   if (rec.clueR === undefined || rec.clueC === undefined) return [];
   return [{ r: Number(rec.clueR), c: Number(rec.clueC) }];
 }
@@ -555,10 +559,7 @@ export async function submitVote(deps: Deps, ctx: Ctx, ids: unknown): Promise<{ 
 }
 
 /** Rank a day's clue groups: votes desc, player clues before team clues, then earliest first. */
-export async function rankClues(
-  redis: RedisLike,
-  day: number
-): Promise<Array<ClueGroup & { votes: number }>> {
+export async function rankClues(redis: RedisLike, day: number): Promise<Array<ClueGroup & { votes: number }>> {
   const groups = await clueGroups(redis, day);
   const scored = await Promise.all(
     groups.map(async (g) => {

@@ -15,10 +15,7 @@
       "target": "C-8",
       "clue1": "New York taxi",
       "clue2": "Egg yolk",
-      "extraClues": [
-        "Rubber duck",
-        "Mustard"
-      ],
+      "extraClues": ["Rubber duck", "Mustard"],
       "testGuesses": []
     },
     {
@@ -26,9 +23,7 @@
       "target": "H-22",
       "clue1": "Denim jacket",
       "clue2": "Facebook logo",
-      "extraClues": [
-        "Sapphire ring"
-      ],
+      "extraClues": ["Sapphire ring"],
       "testGuesses": []
     },
     {
@@ -36,9 +31,7 @@
       "target": "A-1",
       "clue1": "Ballet slippers",
       "clue2": "Strawberry milk",
-      "extraClues": [
-        "Cherry blossom"
-      ],
+      "extraClues": ["Cherry blossom"],
       "testGuesses": []
     },
     {
@@ -46,9 +39,7 @@
       "target": "F-13",
       "clue1": "Football pitch",
       "clue2": "Fresh cut grass",
-      "extraClues": [
-        "Frog"
-      ],
+      "extraClues": ["Frog"],
       "testGuesses": []
     },
     {
@@ -56,9 +47,7 @@
       "target": "J-3",
       "clue1": "Old brick wall",
       "clue2": "Barn door",
-      "extraClues": [
-        "Dried rose petals"
-      ],
+      "extraClues": ["Dried rose petals"],
       "testGuesses": []
     },
     {
@@ -66,9 +55,7 @@
       "target": "B-17",
       "clue1": "Tropical lagoon",
       "clue2": "Swimming pool",
-      "extraClues": [
-        "Mermaid tail"
-      ],
+      "extraClues": ["Mermaid tail"],
       "testGuesses": []
     },
     {
@@ -76,9 +63,7 @@
       "target": "E-26",
       "clue1": "Grape bubblegum",
       "clue2": "Lilac bush",
-      "extraClues": [
-        "Amethyst"
-      ],
+      "extraClues": ["Amethyst"],
       "testGuesses": []
     },
     {
@@ -86,9 +71,7 @@
       "target": "L-24",
       "clue1": "Midnight sky",
       "clue2": "Police uniform",
-      "extraClues": [
-        "Ink stain"
-      ],
+      "extraClues": ["Ink stain"],
       "testGuesses": []
     },
     {
@@ -96,9 +79,7 @@
       "target": "E-5",
       "clue1": "Traffic cone",
       "clue2": "Pumpkin",
-      "extraClues": [
-        "Tangerine"
-      ],
+      "extraClues": ["Tangerine"],
       "testGuesses": []
     },
     {
@@ -106,9 +87,7 @@
       "target": "A-14",
       "clue1": "Mint ice cream",
       "clue2": "Sea glass",
-      "extraClues": [
-        "Pistachio gelato"
-      ],
+      "extraClues": ["Pistachio gelato"],
       "testGuesses": []
     },
     {
@@ -116,9 +95,7 @@
       "target": "K-11",
       "clue1": "Army jacket",
       "clue2": "Dill pickle",
-      "extraClues": [
-        "Swamp water"
-      ],
+      "extraClues": ["Swamp water"],
       "testGuesses": []
     },
     {
@@ -126,9 +103,7 @@
       "target": "C-1",
       "clue1": "Bubblegum",
       "clue2": "Flamingo",
-      "extraClues": [
-        "Piggy bank"
-      ],
+      "extraClues": ["Piggy bank"],
       "testGuesses": []
     },
     {
@@ -136,9 +111,7 @@
       "target": "I-6",
       "clue1": "Cinnamon stick",
       "clue2": "Gingerbread man",
-      "extraClues": [
-        "Rusty nail"
-      ],
+      "extraClues": ["Rusty nail"],
       "testGuesses": []
     },
     {
@@ -146,9 +119,7 @@
       "target": "G-29",
       "clue1": "Dragon fruit",
       "clue2": "Barbie convertible",
-      "extraClues": [
-        "Fuchsia"
-      ],
+      "extraClues": ["Fuchsia"],
       "testGuesses": []
     }
   ]

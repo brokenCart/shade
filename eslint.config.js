@@ -50,10 +50,7 @@ export default defineConfig([
     },
     rules: {
       ...reactHooks.configs.recommended.rules,
-      'react-refresh/only-export-components': [
-        'warn',
-        { allowConstantExport: true },
-      ],
+      'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
     },
   },
   {
@@ -63,14 +60,7 @@ export default defineConfig([
       '@typescript-eslint/no-unused-vars': ['off'],
       'no-unused-vars': ['off'],
     },
-    ignores: [
-      '**/node_modules/**',
-      '**/dist/**',
-      '**/build/**',
-      'eslint.config.js',
-      '**/vite.config.ts',
-      'devvit.config.ts',
-    ],
+    ignores: ['**/node_modules/**', '**/dist/**', '**/build/**', 'eslint.config.js', '**/vite.config.ts', 'devvit.config.ts'],
     languageOptions: {
       parserOptions: {
         tsconfigRootDir: import.meta.dirname,

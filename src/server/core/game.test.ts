@@ -213,7 +213,6 @@ describe('guess', () => {
     const p3 = await w.nextDay(); // Dec 9
     expect((await submitGuess(w.deps, w.user('fay', p3), 0, 0)).stats.streak).toBe(2);
   });
-
 });
 
 describe('clues and votes', () => {

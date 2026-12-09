@@ -73,13 +73,19 @@ export function MuteButton() {
   const muted = useSyncExternalStore(subscribeMuted, isMuted);
   return (
     <button className="mute" aria-label={muted ? 'Turn music on' : 'Turn music off'} onClick={() => setMuted(!muted)}>
-      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+      <svg
+        viewBox="0 0 24 24"
+        width="20"
+        height="20"
+        aria-hidden
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
         <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" />
-        {muted ? (
-          <path d="M16 9.5l5 5M21 9.5l-5 5" />
-        ) : (
-          <path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" />
-        )}
+        {muted ? <path d="M16 9.5l5 5M21 9.5l-5 5" /> : <path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" />}
       </svg>
     </button>
   );
@@ -219,14 +225,25 @@ function crowdLine(heat: Heatmap, target: CellRef | undefined): string | null {
   return `Most picked: ${labels.join(' and ')} · ${most} players${top.length > 1 ? ' each' : ''}`;
 }
 
-export function HeatLegend({ heat, showMine, archive = false, target }: { heat: Heatmap; showMine: boolean; archive?: boolean; target?: CellRef }) {
+export function HeatLegend({
+  heat,
+  showMine,
+  archive = false,
+  target,
+}: {
+  heat: Heatmap;
+  showMine: boolean;
+  archive?: boolean;
+  target?: CellRef;
+}) {
   const crowd = crowdLine(heat, target);
   return (
     <div className="legend">
       {crowd && <strong className="crowd-line">{crowd}</strong>}
       <span>
         <i style={{ background: 'var(--ink)', opacity: 0.75 }} />
-        {heat.total} {heat.total === 1 ? 'guess' : 'guesses'}{archive ? '' : ' today'}
+        {heat.total} {heat.total === 1 ? 'guess' : 'guesses'}
+        {archive ? '' : ' today'}
       </span>
       {showMine && (
         <span>
@@ -280,7 +297,13 @@ export function Dots({ count, at, onPick }: { count: number; at: number; onPick?
   return (
     <div className="dots" role="group" aria-label="Steps">
       {Array.from({ length: count }, (_, i) => (
-        <button key={i} className="dot-btn" aria-label={`Step ${i + 1} of ${count}`} aria-current={i === at ? 'step' : undefined} onClick={() => onPick(i)}>
+        <button
+          key={i}
+          className="dot-btn"
+          aria-label={`Step ${i + 1} of ${count}`}
+          aria-current={i === at ? 'step' : undefined}
+          onClick={() => onPick(i)}
+        >
           <span data-on={i === at} />
         </button>
       ))}

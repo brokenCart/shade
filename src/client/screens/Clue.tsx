@@ -22,7 +22,8 @@ export function ClueScreen({ day, streak, target, existing, onSubmit, onSkip }: 
   const showError = text.trim().length > 0 && !check.ok;
   // Name the word that broke the rule, so it's obvious what to change.
   const colorWord = !check.ok && check.code === 'color_word' ? findColorWord(normalizeClue(text)) : null;
-  const errorText = showError && !check.ok ? (colorWord ? `“${colorWord}” is a color word. Try describing a thing instead.` : check.message) : serverError;
+  const errorText =
+    showError && !check.ok ? (colorWord ? `“${colorWord}” is a color word. Try describing a thing instead.` : check.message) : serverError;
   const hex = cellAt(target.r, target.c).hex;
 
   const submit = async () => {
@@ -48,8 +49,8 @@ export function ClueScreen({ day, streak, target, existing, onSubmit, onSkip }: 
           Describe this color without naming it
         </h2>
         <span className="muted" style={{ fontSize: 15 }}>
-          Players vote on clues for this color. The best one can become the next Shade’s puzzle, and you earn points when
-          people guess well from it.
+          Players vote on clues for this color. The best one can become the next Shade’s puzzle, and you earn points when people guess well
+          from it.
         </span>
       </div>
       <div className="swatch-big pop" style={{ background: hex }} role="img" aria-label="Today's clue color" />

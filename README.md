@@ -48,16 +48,16 @@ Empty entries are ignored. A day with no seed and no player clues shows the clue
 
 ## How it works
 
-| Piece | Where |
-|---|---|
-| Grid, OKLab scoring (scale 0.34), target picker | `src/shared/grid.ts` |
-| Clue rules, banned color words, profanity filter | `src/shared/rules.ts` |
-| Share text | `src/shared/share.ts` |
-| Guess, peek, clue, vote, streak, leaderboards | `src/server/core/game.ts`, `users.ts` |
-| Daily rollover | `src/server/core/rollover.ts` |
-| API routes, triggers, scheduler, mod menu, forms | `src/server/routes/` |
-| Journeys telemetry | `src/server/core/journeys.ts` |
-| Canvas grid, loupe, screens | `src/client/` |
+| Piece                                            | Where                                 |
+| ------------------------------------------------ | ------------------------------------- |
+| Grid, OKLab scoring (scale 0.34), target picker  | `src/shared/grid.ts`                  |
+| Clue rules, banned color words, profanity filter | `src/shared/rules.ts`                 |
+| Share text                                       | `src/shared/share.ts`                 |
+| Guess, peek, clue, vote, streak, leaderboards    | `src/server/core/game.ts`, `users.ts` |
+| Daily rollover                                   | `src/server/core/rollover.ts`         |
+| API routes, triggers, scheduler, mod menu, forms | `src/server/routes/`                  |
+| Journeys telemetry                               | `src/server/core/journeys.ts`         |
+| Canvas grid, loupe, screens                      | `src/client/`                         |
 
 **Scoring.** `score = round(100 × max(0, 1 − ΔE / 0.34))`, where ΔE is the OKLab distance. Across the grid, a guess one hue away scores about 91 and one row away about 85. The right hue 3 or 4 rows off scores 40 to 55. Showing clue #2 multiplies the score by 0.7. A score of 80 or more adds the color to your season palette.
 
@@ -66,6 +66,7 @@ Empty entries are ignored. A day with no seed and no player clues shows the clue
 **Streak flair** is opt-in. A player can turn on user flair such as "🔥12 · Colorist" from the home screen. The app sets it as the subreddit's app account and refreshes it after each guess. Nobody's flair changes unless they turned it on, and turning it off removes it.
 
 **Rollover** runs from the cron job (`0 0 * * *` UTC), the install trigger, or the mod menu:
+
 1. Picks the answer from yesterday's clue colors: a seeded random pick among the colors that got player clues, or color 0 if none did.
 2. Ranks that color's clues by votes, and the top two become clue #1 and #2. Team clues compete on votes too. On a tie, player clues beat team clues and earlier submissions win. Any gap is filled from the seed.
 3. Picks new clue colors: four, or two when fewer than 30 players guessed yesterday, so each color still gets enough clues to vote on. Color 0 is the next day's seed target, and it also gets the seed's team clues for voting. The others are seeded random cells that weren't an answer in the last 60 days and are more than 2 cells from today's answer and from each other.
@@ -80,7 +81,7 @@ A `rollover:{N}` lock and a check before each step (post made? comment made?) st
 
 **Server checks.** All scoring and validation run on the server. User identity comes only from the Devvit context. `hSetNX` limits each user to one guess, one clue and one ballot per day. Write endpoints are rate-limited per user. No response contains the guess target before that player has guessed, and a unit test checks this.
 
-**Sharing** follows Reddit's *Commenting Game Scores* guidance. The done screen has a **Share result** button that shows the exact text first. The client asks for permission with `canRunAsUser`, then the server posts the text with `runAs: 'USER'` as a reply to the pinned comment. Nothing is posted unless the player taps the button.
+**Sharing** follows Reddit's _Commenting Game Scores_ guidance. The done screen has a **Share result** button that shows the exact text first. The client asks for permission with `canRunAsUser`, then the server posts the text with `runAs: 'USER'` as a reply to the pinned comment. Nothing is posted unless the player taps the button.
 
 ### Moderator menu (subreddit ⋯ menu)
 
@@ -95,16 +96,16 @@ A `rollover:{N}` lock and a check before each step (post made? comment made?) st
 
 The spec's keys, plus these:
 
-| Key | Type | Contents |
-|---|---|---|
-| `postDay` | hash | postId to day |
-| `peeks:{N}` | hash | users who showed clue #2 before guessing |
-| `shares:{N}` | hash | one share per user per day |
-| `heatFinal:{N}` | hash | final heatmap |
-| `names` | hash | uid to username, for the boards |
-| `clueSeq` | string | clue ID counter |
-| `rate:{uid}:{minute}` | string | rate limiting |
-| `funnel:{N}` | hash | funnel counts |
+| Key                   | Type   | Contents                                 |
+| --------------------- | ------ | ---------------------------------------- |
+| `postDay`             | hash   | postId to day                            |
+| `peeks:{N}`           | hash   | users who showed clue #2 before guessing |
+| `shares:{N}`          | hash   | one share per user per day               |
+| `heatFinal:{N}`       | hash   | final heatmap                            |
+| `names`               | hash   | uid to username, for the boards          |
+| `clueSeq`             | string | clue ID counter                          |
+| `rate:{uid}:{minute}` | string | rate limiting                            |
+| `funnel:{N}`          | hash   | funnel counts                            |
 
 The `day:{N}` hash also has `clueCells` (the day's clue colors as `r,c;r,c;…`) and `fromGroup` (which of yesterday's colors became the answer). Each clue in `clues:{N}` stores its color index as `group`, and each guess in `guesses:{N}` stores `unranked`.
 
@@ -118,6 +119,7 @@ Only strings, hashes, sorted sets and counters are used.
   - Clue, vote and share are recorded as interactions.
 
   Reddit only records these events for allowlisted apps and rejects them from playtest versions, as the logs show. The Redis `funnel:{N}` counts are kept either way.
+
 - **Posting as the user during playtest:** Devvit posts `runAs: 'USER'` comments from the app account unless the person tapping is the app owner. Once the app is approved, comments post as each player.
 - **Look:** a crayon-box theme. Light mode is cream construction paper and dark mode is the same crayons on night paper. The font is Fredoka (SIL Open Font License, `src/client/fonts/OFL.txt`), bundled with the app so it makes no external requests.
 - **Music:** a music-box loop synthesized with Web Audio in `src/client/lib/music.ts`, so there are no audio files. It starts on the first tap, pauses while the post is hidden, and the speaker button in the header mutes it (remembered per device).

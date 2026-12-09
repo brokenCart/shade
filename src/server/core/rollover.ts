@@ -28,9 +28,7 @@ type ChosenClue = { text: string; author: string; authorUid: string; id: string 
 export async function chooseGroup(redis: RedisLike, day: number, groups: number): Promise<number> {
   if (groups <= 1 || day <= 1) return 0;
   const ranked = await rankClues(redis, day - 1);
-  const withClues = [...new Set(ranked.filter((x) => !x.clue.fromTeam && x.group < groups).map((x) => x.group))].sort(
-    (a, b) => a - b
-  );
+  const withClues = [...new Set(ranked.filter((x) => !x.clue.fromTeam && x.group < groups).map((x) => x.group))].sort((a, b) => a - b);
   if (!withClues.length) return 0;
   const rand = seededRandom(fnv1a(`pick:${day}`));
   return withClues[Math.floor(rand() * withClues.length)] ?? 0;
@@ -40,12 +38,7 @@ export async function chooseGroup(redis: RedisLike, day: number, groups: number)
  * Pick clue #1 and #2 for day N from day N−1's votes for one clue color, filling gaps from the seed.
  * Team clues compete on votes like player clues; player clues win ties.
  */
-export async function chooseClues(
-  redis: RedisLike,
-  day: number,
-  target: Cell,
-  group = 0
-): Promise<[ChosenClue | null, ChosenClue | null]> {
+export async function chooseClues(redis: RedisLike, day: number, target: Cell, group = 0): Promise<[ChosenClue | null, ChosenClue | null]> {
   const picked: ChosenClue[] = [];
   if (day > 1) {
     for (const x of await rankClues(redis, day - 1)) {
@@ -257,4 +250,3 @@ export async function runRollover(
   await redis.set(K.dayCurrent, String(day));
   return { status: 'created', day, postId };
 }
-

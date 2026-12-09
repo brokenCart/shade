@@ -71,7 +71,9 @@ export function RevealScreen({ day, past = false, result, heat, clue1, clue2, st
       // Only move a swatch that is still flying: if the page was hidden, these frames can run after it was removed.
       requestAnimationFrame(() =>
         requestAnimationFrame(() =>
-          setFly((f) => (f ? { left: to.left, top: to.top, width: to.width, height: to.height, background: hex, borderRadius: '50%' } : null))
+          setFly((f) =>
+            f ? { left: to.left, top: to.top, width: to.width, height: to.height, background: hex, borderRadius: '50%' } : null
+          )
         )
       );
     }, 900);
@@ -104,7 +106,10 @@ export function RevealScreen({ day, past = false, result, heat, clue1, clue2, st
             {verdict(scoreGuess(result, result.target), result.bullseye)}
           </span>
         </div>
-        <div className="compare" aria-label={`Target ${cellLabel(result.target.r, result.target.c)}, you picked ${cellLabel(result.r, result.c)}`}>
+        <div
+          className="compare"
+          aria-label={`Target ${cellLabel(result.target.r, result.target.c)}, you picked ${cellLabel(result.r, result.c)}`}
+        >
           <figure>
             <span className="compare-swatch" style={{ background: hex }} />
             <figcaption>
@@ -138,7 +143,12 @@ export function RevealScreen({ day, past = false, result, heat, clue1, clue2, st
         </div>
       )}
 
-      <GridCanvas target={result.target} mine={{ r: result.r, c: result.c }} heat={heat} label="Reveal: target, your pick and everyone's guesses" />
+      <GridCanvas
+        target={result.target}
+        mine={{ r: result.r, c: result.c }}
+        heat={heat}
+        label="Reveal: target, your pick and everyone's guesses"
+      />
       {heat && <HeatLegend heat={heat} showMine archive={result.archive} target={result.target} />}
 
       <div className="card stack">

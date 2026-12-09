@@ -91,7 +91,13 @@ menu.post('/list-days', async (c) => {
         title: `Shades #1 to #${days.length}`,
         acceptLabel: 'Close',
         // One field per Shade: a disabled paragraph field only shows its first line.
-        fields: days.map((d, i) => ({ name: `day${d.day}`, label: `Shade #${d.day}`, type: 'string', defaultValue: details[i], disabled: true })),
+        fields: days.map((d, i) => ({
+          name: `day${d.day}`,
+          label: `Shade #${d.day}`,
+          type: 'string',
+          defaultValue: details[i],
+          disabled: true,
+        })),
       },
     },
   });

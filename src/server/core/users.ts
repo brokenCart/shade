@@ -108,13 +108,7 @@ export async function loadUser(redis: RedisLike, uid: string, current: number): 
   return rebuilt;
 }
 
-export async function recordPlay(
-  redis: RedisLike,
-  uid: string,
-  day: number,
-  score: number,
-  bullseye: boolean
-): Promise<UserRecord> {
+export async function recordPlay(redis: RedisLike, uid: string, day: number, score: number, bullseye: boolean): Promise<UserRecord> {
   const [user, at] = await Promise.all([loadUser(redis, uid, day), streakDates(redis, day)]);
   const streak = nextStreak(user, at);
   const updated: UserRecord = {

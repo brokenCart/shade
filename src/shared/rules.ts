@@ -21,57 +21,148 @@ export function clueGroupsFor(yesterdayPlayers: number): number {
 }
 
 export const BANNED_COLOR_WORDS = [
-  'red', 'orange', 'yellow', 'green', 'blue', 'purple', 'violet', 'pink', 'brown',
-  'black', 'white', 'grey', 'gray', 'teal', 'cyan', 'magenta', 'indigo', 'maroon',
-  'beige', 'tan', 'navy', 'turquoise', 'lime', 'olive', 'gold', 'silver', 'lavender',
-  'peach', 'coral', 'crimson', 'scarlet', 'amber', 'ochre', 'mauve', 'colour', 'color',
-  'hue', 'shade',
+  'red',
+  'orange',
+  'yellow',
+  'green',
+  'blue',
+  'purple',
+  'violet',
+  'pink',
+  'brown',
+  'black',
+  'white',
+  'grey',
+  'gray',
+  'teal',
+  'cyan',
+  'magenta',
+  'indigo',
+  'maroon',
+  'beige',
+  'tan',
+  'navy',
+  'turquoise',
+  'lime',
+  'olive',
+  'gold',
+  'silver',
+  'lavender',
+  'peach',
+  'coral',
+  'crimson',
+  'scarlet',
+  'amber',
+  'ochre',
+  'mauve',
+  'colour',
+  'color',
+  'hue',
+  'shade',
 ] as const;
 
 // Irregular "-ish"/adjective forms people reach for to dodge the rule.
 const EXTRA_COLOR_FORMS = [
-  'reddish', 'redder', 'reddest', 'bluish', 'blueish', 'greenish', 'yellowish', 'yellowy',
-  'pinkish', 'purplish', 'purpley', 'brownish', 'blackish', 'whitish', 'greyish', 'grayish',
-  'orangey', 'orangish', 'golden', 'silvery', 'colours', 'colors', 'coloured', 'colored',
-  'colourful', 'colorful', 'hues', 'shades',
+  'reddish',
+  'redder',
+  'reddest',
+  'bluish',
+  'blueish',
+  'greenish',
+  'yellowish',
+  'yellowy',
+  'pinkish',
+  'purplish',
+  'purpley',
+  'brownish',
+  'blackish',
+  'whitish',
+  'greyish',
+  'grayish',
+  'orangey',
+  'orangish',
+  'golden',
+  'silvery',
+  'colours',
+  'colors',
+  'coloured',
+  'colored',
+  'colourful',
+  'colorful',
+  'hues',
+  'shades',
 ];
 
-const BANNED_SET: ReadonlySet<string> = new Set([
-  ...BANNED_COLOR_WORDS.flatMap((w) => [w, `${w}s`, `${w}es`]),
-  ...EXTRA_COLOR_FORMS,
-]);
+const BANNED_SET: ReadonlySet<string> = new Set([...BANNED_COLOR_WORDS.flatMap((w) => [w, `${w}s`, `${w}es`]), ...EXTRA_COLOR_FORMS]);
 
 // Profanity / slur list, ROT13-encoded so the source stays readable. Whole-word matches
 // only (avoids the Scunthorpe problem); SLUR_STEMS also match inside words.
-const rot13 = (s: string) =>
-  s.replace(/[a-z]/g, (ch) => String.fromCharCode(((ch.charCodeAt(0) - 97 + 13) % 26) + 97));
+const rot13 = (s: string) => s.replace(/[a-z]/g, (ch) => String.fromCharCode(((ch.charCodeAt(0) - 97 + 13) % 26) + 97));
 
 const PROFANITY: ReadonlySet<string> = new Set(
   [
-    'shpx', 'shpxf', 'shpxvat', 'shpxre', 'zbgureshpxre', 'fuvg', 'fuvgf', 'fuvggl', 'ohyyfuvg',
-    'nff', 'nffubyr', 'nffrf', 'ovgpu', 'ovgpurf', 'phag', 'phagf', 'qvpx', 'qvpxf', 'pbpx',
-    'pbpxf', 'chffl', 'jnaxre', 'jnax', 'gjng', 'cvff', 'cvffrq', 'fyhg', 'juber', 'onfgneq',
-    'gvgf', 'obbof', 'phz', 'wvmm', 'cbea', 'encr', 'encvfg', 'xvyy lbhefrys', 'xlf',
+    'shpx',
+    'shpxf',
+    'shpxvat',
+    'shpxre',
+    'zbgureshpxre',
+    'fuvg',
+    'fuvgf',
+    'fuvggl',
+    'ohyyfuvg',
+    'nff',
+    'nffubyr',
+    'nffrf',
+    'ovgpu',
+    'ovgpurf',
+    'phag',
+    'phagf',
+    'qvpx',
+    'qvpxf',
+    'pbpx',
+    'pbpxf',
+    'chffl',
+    'jnaxre',
+    'jnax',
+    'gjng',
+    'cvff',
+    'cvffrq',
+    'fyhg',
+    'juber',
+    'onfgneq',
+    'gvgf',
+    'obbof',
+    'phz',
+    'wvmm',
+    'cbea',
+    'encr',
+    'encvfg',
+    'xvyy lbhefrys',
+    'xlf',
   ].map(rot13)
 );
 
 const SLUR_STEMS: readonly string[] = [
-  'avttre', 'avttn', 'snttbg', 'snt', 'erggneq', 'xvxr', 'fcvp', 'puvax', 'jrgonpx', 'gennaal',
-  'qlxr', 'tbbx', 'pbba', 'jbt', 'fcnm',
+  'avttre',
+  'avttn',
+  'snttbg',
+  'snt',
+  'erggneq',
+  'xvxr',
+  'fcvp',
+  'puvax',
+  'jrgonpx',
+  'gennaal',
+  'qlxr',
+  'tbbx',
+  'pbba',
+  'jbt',
+  'fcnm',
 ].map(rot13);
 
-export type ClueCheck =
-  | { ok: true; text: string }
-  | { ok: false; code: ClueErrorCode; message: string };
+export type ClueCheck = { ok: true; text: string } | { ok: false; code: ClueErrorCode; message: string };
 
-export type ClueErrorCode =
-  | 'empty'
-  | 'too_long'
-  | 'too_many_words'
-  | 'bad_chars'
-  | 'link'
-  | 'color_word'
-  | 'profanity';
+export type ClueErrorCode = 'empty' | 'too_long' | 'too_many_words' | 'bad_chars' | 'link' | 'color_word' | 'profanity';
 
 export const CLUE_ERROR_MESSAGES: Record<ClueErrorCode, string> = {
   empty: 'Write a clue first.',
@@ -108,11 +199,7 @@ export function hasProfanity(text: string): boolean {
   if (words.some((w) => PROFANITY.has(w))) return true;
   if (PROFANITY.has(words.join(' '))) return true;
   const squashed = text.toLowerCase().replace(/[^\p{L}]/gu, '');
-  return SLUR_STEMS.some((stem) =>
-    stem.length <= 4
-      ? words.some((w) => w === stem || w === `${stem}s`)
-      : squashed.includes(stem)
-  );
+  return SLUR_STEMS.some((stem) => (stem.length <= 4 ? words.some((w) => w === stem || w === `${stem}s`) : squashed.includes(stem)));
 }
 
 export function validateClue(raw: string): ClueCheck {

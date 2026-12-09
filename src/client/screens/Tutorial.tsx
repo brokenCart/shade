@@ -112,102 +112,82 @@ export function Tutorial({ onDone, revisit = false }: { onDone: () => void; revi
         <Crayons />
 
         <div style={dragStyle}>
-        {!practice ? (
-          <div key={i} className="card stack slide-in" data-dir={dir > 0 ? 'next' : 'back'} style={{ minHeight: 170 }}>
-            <span className="tag">
-              {i + 1} / {CARDS.length}
-            </span>
-            <h2
-              className="display"
-              style={{ fontSize: 30, lineHeight: 1.1, margin: 0 }}
-            >
-              {CARDS[i]?.title}
-            </h2>
-            <p style={{ margin: 0, lineHeight: 1.45 }}>{CARDS[i]?.body}</p>
-          </div>
-        ) : (
-          <div key="practice" className="card stack slide-in" data-dir={dir > 0 ? 'next' : 'back'}>
-            <span className="tag">Try it</span>
-            <p className="clue-big" style={{ fontSize: 34 }}>
-              <span className="hl">“Ripe banana”</span>
-            </p>
-            <div
-              role="group"
-              aria-label="Practice grid"
-              className="mini"
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(5, 1fr)',
-                gap: 6,
-                width: 'min(100%, 280px)',
-                margin: '0 auto',
-              }}
-            >
-              {Array.from({ length: 25 }, (_, k) => {
-                const cell = {
-                  r: MINI_ROW0 + Math.floor(k / 5),
-                  c: MINI_COL0 + (k % 5),
-                };
-                const on = pick?.r === cell.r && pick.c === cell.c;
-                const isTarget =
-                  pick && cell.r === MINI_TARGET.r && cell.c === MINI_TARGET.c;
-                return (
-                  <button
-                    key={k}
-                    aria-label={`Row ${Math.floor(k / 5) + 1}, column ${(k % 5) + 1}${isTarget ? ', target' : ''}`}
-                    aria-pressed={on}
-                    disabled={pick !== null}
-                    onClick={() => {
-                      buzz(10);
-                      setPick(cell);
-                    }}
-                    style={{
-                      aspectRatio: '1',
-                      borderRadius: 12,
-                      background: cellAt(cell.r, cell.c).hex,
-                      border:
-                        on || isTarget
-                          ? '2.5px solid var(--ink)'
-                          : '2.5px solid transparent',
-                      boxShadow:
-                        on || isTarget ? '3px 3px 0 var(--shadow)' : 'none',
-                      cursor: pick ? 'default' : 'pointer',
-                      transition: 'transform 220ms var(--spring)',
-                      transform: isTarget
-                        ? 'scale(1.14) rotate(-4deg)'
-                        : on
-                          ? 'scale(1.06)'
-                          : 'none',
-                      fontSize: 20,
-                    }}
-                  >
-                    {isTarget ? '🎯' : ''}
-                  </button>
-                );
-              })}
+          {!practice ? (
+            <div key={i} className="card stack slide-in" data-dir={dir > 0 ? 'next' : 'back'} style={{ minHeight: 170 }}>
+              <span className="tag">
+                {i + 1} / {CARDS.length}
+              </span>
+              <h2 className="display" style={{ fontSize: 30, lineHeight: 1.1, margin: 0 }}>
+                {CARDS[i]?.title}
+              </h2>
+              <p style={{ margin: 0, lineHeight: 1.45 }}>{CARDS[i]?.body}</p>
             </div>
-            <div
-              aria-live="polite"
-              style={{ minHeight: 44, textAlign: 'center' }}
-            >
-              {score === null ? (
-                <span className="muted">
-                  Tap the color the clue makes you picture.
-                </span>
-              ) : (
-                <span>
-                  <strong className="display" style={{ fontSize: 26 }}>
-                    {score}
-                  </strong>
-                  /100.{' '}
-                  {score === 100
-                    ? 'Bullseye!'
-                    : 'The real grid has 360 colors.'}
-                </span>
-              )}
+          ) : (
+            <div key="practice" className="card stack slide-in" data-dir={dir > 0 ? 'next' : 'back'}>
+              <span className="tag">Try it</span>
+              <p className="clue-big" style={{ fontSize: 34 }}>
+                <span className="hl">“Ripe banana”</span>
+              </p>
+              <div
+                role="group"
+                aria-label="Practice grid"
+                className="mini"
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(5, 1fr)',
+                  gap: 6,
+                  width: 'min(100%, 280px)',
+                  margin: '0 auto',
+                }}
+              >
+                {Array.from({ length: 25 }, (_, k) => {
+                  const cell = {
+                    r: MINI_ROW0 + Math.floor(k / 5),
+                    c: MINI_COL0 + (k % 5),
+                  };
+                  const on = pick?.r === cell.r && pick.c === cell.c;
+                  const isTarget = pick && cell.r === MINI_TARGET.r && cell.c === MINI_TARGET.c;
+                  return (
+                    <button
+                      key={k}
+                      aria-label={`Row ${Math.floor(k / 5) + 1}, column ${(k % 5) + 1}${isTarget ? ', target' : ''}`}
+                      aria-pressed={on}
+                      disabled={pick !== null}
+                      onClick={() => {
+                        buzz(10);
+                        setPick(cell);
+                      }}
+                      style={{
+                        aspectRatio: '1',
+                        borderRadius: 12,
+                        background: cellAt(cell.r, cell.c).hex,
+                        border: on || isTarget ? '2.5px solid var(--ink)' : '2.5px solid transparent',
+                        boxShadow: on || isTarget ? '3px 3px 0 var(--shadow)' : 'none',
+                        cursor: pick ? 'default' : 'pointer',
+                        transition: 'transform 220ms var(--spring)',
+                        transform: isTarget ? 'scale(1.14) rotate(-4deg)' : on ? 'scale(1.06)' : 'none',
+                        fontSize: 20,
+                      }}
+                    >
+                      {isTarget ? '🎯' : ''}
+                    </button>
+                  );
+                })}
+              </div>
+              <div aria-live="polite" style={{ minHeight: 44, textAlign: 'center' }}>
+                {score === null ? (
+                  <span className="muted">Tap the color the clue makes you picture.</span>
+                ) : (
+                  <span>
+                    <strong className="display" style={{ fontSize: 26 }}>
+                      {score}
+                    </strong>
+                    /100. {score === 100 ? 'Bullseye!' : 'The real grid has 360 colors.'}
+                  </span>
+                )}
+              </div>
             </div>
-          </div>
-        )}
+          )}
         </div>
 
         <Dots count={CARDS.length + 1} at={i} onPick={go} />

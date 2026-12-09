@@ -1,6 +1,7 @@
 /** Short explanations for the game's own words and icons. */
 export const TIPS = {
-  streak: 'Your streak: days in a row you’ve played a Shade. Days change at midnight UTC. A second Shade on the same day doesn’t add to it, and missing a day’s Shade starts it over.',
+  streak:
+    'Your streak: days in a row you’ve played a Shade. Days change at midnight UTC. A second Shade on the same day doesn’t add to it, and missing a day’s Shade starts it over.',
   best: 'Your longest streak so far.',
   rank: 'Your crayon rank, from this month’s guess points: Doodler, Sketcher (250), Painter (750), Colorist (1500), Master (2400). Resets each month.',
   bullseye: 'Bullseyes: times you tapped the exact color.',
@@ -10,5 +11,6 @@ export const TIPS = {
   unranked: 'You saw this color in the previous Shade’s clue round, so this score stays off the leaderboard. Your streak still counts.',
   topGuessers: 'Everyone’s total score for this month.',
   topGuessersToday: 'Today’s best guesses. Resets with every new Shade.',
-  topClueWriters: 'Your clue earns the average score of players who guessed from it, up to 100 a day. Days with under 5 guesses count as 5.',
+  topClueWriters:
+    'Your clue earns the average score of players who guessed from it, up to 100 a day. Days with under 5 guesses count as 5.',
 } as const;

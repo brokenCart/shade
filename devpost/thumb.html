@@ -1,48 +1,234 @@
-<!doctype html><html><head><meta charset="utf-8"><style>
-@font-face{font-family:Fredoka;font-weight:300 700;src:url('../src/client/fonts/fredoka-latin.woff2') format('woff2')}
-:root{--ink:#2a2238;--muted:#554c69;--red:#ff6b6b;--orange:#ffa94d;--yellow:#ffd43b;--green:#69db7c;--blue:#74b3ff;--hl:#ffe066;--note:#fff3a6;--tape:rgb(255 226 140/.95)}
-html{margin:0;width:2400px;height:1600px;overflow:hidden}
-body{margin:0;width:1200px;height:800px;overflow:hidden;transform:scale(2);transform-origin:0 0;background:#fff4dc;font-family:Fredoka;color:var(--ink);position:relative}
-.wm{position:absolute;left:50px;top:14px;font-weight:700;font-size:200px;line-height:1;display:flex}
-.wm span{display:inline-block;text-shadow:9px 9px 0 var(--ink);-webkit-text-stroke:5px var(--ink);paint-order:stroke fill}
-.wm span:nth-child(1){color:var(--red);transform:rotate(-6deg)}
-.wm span:nth-child(2){color:var(--orange);transform:translateY(-10px) rotate(4deg)}
-.wm span:nth-child(3){color:var(--yellow);transform:rotate(-3deg)}
-.wm span:nth-child(4){color:var(--green);transform:translateY(5px) rotate(5deg)}
-.wm span:nth-child(5){color:var(--blue);transform:rotate(-4deg)}
-.tag{position:absolute;left:62px;top:224px;font-weight:700;font-size:42px;line-height:1.12}
-.tag b{font-weight:700;background:linear-gradient(176deg,transparent 50%,var(--hl) 51%,var(--hl) 90%,transparent 91%);padding:0 .08em}
-.note{position:absolute;right:60px;top:44px;width:420px;padding:34px 34px 40px;background:var(--note);border:5px solid var(--ink);border-radius:10px 10px 10px 40px;box-shadow:9px 10px 0 var(--ink);transform:rotate(3deg);box-sizing:border-box}
-.note:before{content:"";position:absolute;left:50%;top:-24px;width:140px;height:42px;margin-left:-70px;background:var(--tape);transform:rotate(-4deg);border-radius:3px}
-.note small{display:block;font-weight:700;font-size:28px;letter-spacing:.1em;color:var(--muted)}
-.note p{margin:8px 0 0;font-weight:700;font-size:80px;line-height:.98}
-.board{position:absolute;left:46px;right:46px;bottom:40px;height:420px;background:#fffdf7;border:6px solid var(--ink);border-radius:30px;box-shadow:10px 10px 0 var(--ink);padding:20px;box-sizing:border-box}
-.grid{display:grid;grid-template-columns:repeat(15,1fr);grid-template-rows:repeat(6,1fr);gap:8px;width:100%;height:100%;position:relative}
-.grid i{border-radius:12px}
-svg{position:absolute;inset:0;overflow:visible}
-</style></head><body>
-<div class="wm"><span>S</span><span>h</span><span>a</span><span>d</span><span>e</span></div>
-<div class="tag">Guess the color.<br><b>Write the clue.</b></div>
-<div class="note"><small>TODAY'S CLUE</small><p>Denim jacket</p></div>
-<div class="board"><div class="grid" id="g"><i style="background:#ffb8bf"></i><i style="background:#ffbba8"></i><i style="background:#ffbe8a"></i><i style="background:#f9c557"></i><i style="background:#d7d45f"></i><i style="background:#ace17f"></i><i style="background:#79e9a7"></i><i style="background:#44ebd1"></i><i style="background:#2ae8f7"></i><i style="background:#88daff"></i><i style="background:#aad2ff"></i><i style="background:#c0caff"></i><i style="background:#d6c1ff"></i><i style="background:#f9afff"></i><i style="background:#ffb3d9"></i><i style="background:#ff8194"></i><i style="background:#ff8767"></i><i style="background:#fc8e00"></i><i style="background:#dba400"></i><i style="background:#b9b400"></i><i style="background:#80c535"></i><i style="background:#00cf7b"></i><i style="background:#00c9b1"></i><i style="background:#00c5d3"></i><i style="background:#00bff6"></i><i style="background:#6cb2ff"></i><i style="background:#98a6ff"></i><i style="background:#bd96ff"></i><i style="background:#e680ef"></i><i style="background:#ff76c2"></i><i style="background:#ee4b6e"></i><i style="background:#ef5326"></i><i style="background:#d17400"></i><i style="background:#b58700"></i><i style="background:#989400"></i><i style="background:#63a400"></i><i style="background:#00aa65"></i><i style="background:#00a692"></i><i style="background:#00a2ae"></i><i style="background:#009dcb"></i><i style="background:#0890ff"></i><i style="background:#737fff"></i><i style="background:#a46bf4"></i><i style="background:#c85bd2"></i><i style="background:#e14fa4"></i><i style="background:#c23555"></i><i style="background:#c33d14"></i><i style="background:#a75c00"></i><i style="background:#906b00"></i><i style="background:#797600"></i><i style="background:#4e8300"></i><i style="background:#00884f"></i><i style="background:#008474"></i><i style="background:#00818b"></i><i style="background:#007da2"></i><i style="background:#0072cd"></i><i style="background:#5961d6"></i><i style="background:#8352c8"></i><i style="background:#a144ab"></i><i style="background:#b63983"></i><i style="background:#8d3042"></i><i style="background:#8e351c"></i><i style="background:#7f4400"></i><i style="background:#6d5000"></i><i style="background:#5b5900"></i><i style="background:#396300"></i><i style="background:#00663a"></i><i style="background:#006457"></i><i style="background:#006169"></i><i style="background:#005e7b"></i><i style="background:#0e5698"></i><i style="background:#444b9a"></i><i style="background:#614190"></i><i style="background:#76387c"></i><i style="background:#853261"></i><i style="background:#671a2b"></i><i style="background:#681e08"></i><i style="background:#592e00"></i><i style="background:#4c3700"></i><i style="background:#3f3d00"></i><i style="background:#264400"></i><i style="background:#004727"></i><i style="background:#00453c"></i><i style="background:#004349"></i><i style="background:#004156"></i><i style="background:#003b6f"></i><i style="background:#2d3272"></i><i style="background:#44296a"></i><i style="background:#55225a"></i><i style="background:#611c44"></i><svg id="o"></svg></div></div>
-<script>
-const g=document.getElementById('g'),o=document.getElementById('o'),GAP=8;
-const W=g.clientWidth,H=g.clientHeight,cw=(W+GAP)/15,ch=(H+GAP)/6;
-const cx=c=>c*cw+(cw-GAP)/2, cy=r=>r*ch+(ch-GAP)/2;
-const T=[3,10],G=[3,9];
-const tx=cx(T[1]),ty=cy(T[0]),gx=cx(G[1]),gy=cy(G[0])+8;
-const w=cw-GAP+16,h=ch-GAP+16,head=30;
-o.innerHTML=`
-<rect x="${tx-w/2}" y="${ty-h/2}" width="${w}" height="${h}" rx="16" fill="none" stroke="#fff" stroke-width="12"/>
-<rect x="${tx-w/2}" y="${ty-h/2}" width="${w}" height="${h}" rx="16" fill="none" stroke="#2a2238" stroke-width="7"/>
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @font-face {
+        font-family: Fredoka;
+        font-weight: 300 700;
+        src: url('../src/client/fonts/fredoka-latin.woff2') format('woff2');
+      }
+      :root {
+        --ink: #2a2238;
+        --muted: #554c69;
+        --red: #ff6b6b;
+        --orange: #ffa94d;
+        --yellow: #ffd43b;
+        --green: #69db7c;
+        --blue: #74b3ff;
+        --hl: #ffe066;
+        --note: #fff3a6;
+        --tape: rgb(255 226 140/0.95);
+      }
+      html {
+        margin: 0;
+        width: 2400px;
+        height: 1600px;
+        overflow: hidden;
+      }
+      body {
+        margin: 0;
+        width: 1200px;
+        height: 800px;
+        overflow: hidden;
+        transform: scale(2);
+        transform-origin: 0 0;
+        background: #fff4dc;
+        font-family: Fredoka;
+        color: var(--ink);
+        position: relative;
+      }
+      .wm {
+        position: absolute;
+        left: 50px;
+        top: 14px;
+        font-weight: 700;
+        font-size: 200px;
+        line-height: 1;
+        display: flex;
+      }
+      .wm span {
+        display: inline-block;
+        text-shadow: 9px 9px 0 var(--ink);
+        -webkit-text-stroke: 5px var(--ink);
+        paint-order: stroke fill;
+      }
+      .wm span:nth-child(1) {
+        color: var(--red);
+        transform: rotate(-6deg);
+      }
+      .wm span:nth-child(2) {
+        color: var(--orange);
+        transform: translateY(-10px) rotate(4deg);
+      }
+      .wm span:nth-child(3) {
+        color: var(--yellow);
+        transform: rotate(-3deg);
+      }
+      .wm span:nth-child(4) {
+        color: var(--green);
+        transform: translateY(5px) rotate(5deg);
+      }
+      .wm span:nth-child(5) {
+        color: var(--blue);
+        transform: rotate(-4deg);
+      }
+      .tag {
+        position: absolute;
+        left: 62px;
+        top: 224px;
+        font-weight: 700;
+        font-size: 42px;
+        line-height: 1.12;
+      }
+      .tag b {
+        font-weight: 700;
+        background: linear-gradient(176deg, transparent 50%, var(--hl) 51%, var(--hl) 90%, transparent 91%);
+        padding: 0 0.08em;
+      }
+      .note {
+        position: absolute;
+        right: 60px;
+        top: 44px;
+        width: 420px;
+        padding: 34px 34px 40px;
+        background: var(--note);
+        border: 5px solid var(--ink);
+        border-radius: 10px 10px 10px 40px;
+        box-shadow: 9px 10px 0 var(--ink);
+        transform: rotate(3deg);
+        box-sizing: border-box;
+      }
+      .note:before {
+        content: '';
+        position: absolute;
+        left: 50%;
+        top: -24px;
+        width: 140px;
+        height: 42px;
+        margin-left: -70px;
+        background: var(--tape);
+        transform: rotate(-4deg);
+        border-radius: 3px;
+      }
+      .note small {
+        display: block;
+        font-weight: 700;
+        font-size: 28px;
+        letter-spacing: 0.1em;
+        color: var(--muted);
+      }
+      .note p {
+        margin: 8px 0 0;
+        font-weight: 700;
+        font-size: 80px;
+        line-height: 0.98;
+      }
+      .board {
+        position: absolute;
+        left: 46px;
+        right: 46px;
+        bottom: 40px;
+        height: 420px;
+        background: #fffdf7;
+        border: 6px solid var(--ink);
+        border-radius: 30px;
+        box-shadow: 10px 10px 0 var(--ink);
+        padding: 20px;
+        box-sizing: border-box;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(15, 1fr);
+        grid-template-rows: repeat(6, 1fr);
+        gap: 8px;
+        width: 100%;
+        height: 100%;
+        position: relative;
+      }
+      .grid i {
+        border-radius: 12px;
+      }
+      svg {
+        position: absolute;
+        inset: 0;
+        overflow: visible;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wm"><span>S</span><span>h</span><span>a</span><span>d</span><span>e</span></div>
+    <div class="tag">Guess the color.<br /><b>Write the clue.</b></div>
+    <div class="note">
+      <small>TODAY'S CLUE</small>
+      <p>Denim jacket</p>
+    </div>
+    <div class="board">
+      <div class="grid" id="g">
+        <i style="background: #ffb8bf"></i><i style="background: #ffbba8"></i><i style="background: #ffbe8a"></i
+        ><i style="background: #f9c557"></i><i style="background: #d7d45f"></i><i style="background: #ace17f"></i
+        ><i style="background: #79e9a7"></i><i style="background: #44ebd1"></i><i style="background: #2ae8f7"></i
+        ><i style="background: #88daff"></i><i style="background: #aad2ff"></i><i style="background: #c0caff"></i
+        ><i style="background: #d6c1ff"></i><i style="background: #f9afff"></i><i style="background: #ffb3d9"></i
+        ><i style="background: #ff8194"></i><i style="background: #ff8767"></i><i style="background: #fc8e00"></i
+        ><i style="background: #dba400"></i><i style="background: #b9b400"></i><i style="background: #80c535"></i
+        ><i style="background: #00cf7b"></i><i style="background: #00c9b1"></i><i style="background: #00c5d3"></i
+        ><i style="background: #00bff6"></i><i style="background: #6cb2ff"></i><i style="background: #98a6ff"></i
+        ><i style="background: #bd96ff"></i><i style="background: #e680ef"></i><i style="background: #ff76c2"></i
+        ><i style="background: #ee4b6e"></i><i style="background: #ef5326"></i><i style="background: #d17400"></i
+        ><i style="background: #b58700"></i><i style="background: #989400"></i><i style="background: #63a400"></i
+        ><i style="background: #00aa65"></i><i style="background: #00a692"></i><i style="background: #00a2ae"></i
+        ><i style="background: #009dcb"></i><i style="background: #0890ff"></i><i style="background: #737fff"></i
+        ><i style="background: #a46bf4"></i><i style="background: #c85bd2"></i><i style="background: #e14fa4"></i
+        ><i style="background: #c23555"></i><i style="background: #c33d14"></i><i style="background: #a75c00"></i
+        ><i style="background: #906b00"></i><i style="background: #797600"></i><i style="background: #4e8300"></i
+        ><i style="background: #00884f"></i><i style="background: #008474"></i><i style="background: #00818b"></i
+        ><i style="background: #007da2"></i><i style="background: #0072cd"></i><i style="background: #5961d6"></i
+        ><i style="background: #8352c8"></i><i style="background: #a144ab"></i><i style="background: #b63983"></i
+        ><i style="background: #8d3042"></i><i style="background: #8e351c"></i><i style="background: #7f4400"></i
+        ><i style="background: #6d5000"></i><i style="background: #5b5900"></i><i style="background: #396300"></i
+        ><i style="background: #00663a"></i><i style="background: #006457"></i><i style="background: #006169"></i
+        ><i style="background: #005e7b"></i><i style="background: #0e5698"></i><i style="background: #444b9a"></i
+        ><i style="background: #614190"></i><i style="background: #76387c"></i><i style="background: #853261"></i
+        ><i style="background: #671a2b"></i><i style="background: #681e08"></i><i style="background: #592e00"></i
+        ><i style="background: #4c3700"></i><i style="background: #3f3d00"></i><i style="background: #264400"></i
+        ><i style="background: #004727"></i><i style="background: #00453c"></i><i style="background: #004349"></i
+        ><i style="background: #004156"></i><i style="background: #003b6f"></i><i style="background: #2d3272"></i
+        ><i style="background: #44296a"></i><i style="background: #55225a"></i><i style="background: #611c44"></i><svg id="o"></svg>
+      </div>
+    </div>
+    <script>
+      const g = document.getElementById('g'),
+        o = document.getElementById('o'),
+        GAP = 8;
+      const W = g.clientWidth,
+        H = g.clientHeight,
+        cw = (W + GAP) / 15,
+        ch = (H + GAP) / 6;
+      const cx = (c) => c * cw + (cw - GAP) / 2,
+        cy = (r) => r * ch + (ch - GAP) / 2;
+      const T = [3, 10],
+        G = [3, 9];
+      const tx = cx(T[1]),
+        ty = cy(T[0]),
+        gx = cx(G[1]),
+        gy = cy(G[0]) + 8;
+      const w = cw - GAP + 16,
+        h = ch - GAP + 16,
+        head = 30;
+      o.innerHTML = `
+<rect x="${tx - w / 2}" y="${ty - h / 2}" width="${w}" height="${h}" rx="16" fill="none" stroke="#fff" stroke-width="12"/>
+<rect x="${tx - w / 2}" y="${ty - h / 2}" width="${w}" height="${h}" rx="16" fill="none" stroke="#2a2238" stroke-width="7"/>
 <g transform="translate(${gx},${gy})">
  <ellipse cx="0" cy="2" rx="12" ry="5" fill="rgb(0 0 0/.3)"/>
  <path d="M0 0 C-8 -18 -${head} -38 -${head} -62 A${head} ${head} 0 1 1 ${head} -62 C${head} -38 8 -18 0 0Z" fill="#ff6b6b" stroke="#2a2238" stroke-width="6" stroke-linejoin="round"/>
  <circle cx="0" cy="-62" r="11" fill="#fffdf7" stroke="#2a2238" stroke-width="5"/>
 </g>
-<g transform="translate(${gx-250},${gy-150}) rotate(-6)">
+<g transform="translate(${gx - 250},${gy - 150}) rotate(-6)">
  <rect x="6" y="7" width="180" height="78" rx="39" fill="#2a2238"/>
  <rect x="0" y="0" width="180" height="78" rx="39" fill="#69db7c" stroke="#2a2238" stroke-width="6"/>
  <text x="90" y="54" text-anchor="middle" font-family="Fredoka" font-weight="700" fill="#2a2238"><tspan font-size="50">77</tspan><tspan dx="6" font-size="30">pts</tspan></text>
 </g>`;
-</script></body></html>
+    </script>
+  </body>
+</html>

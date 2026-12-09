@@ -1,6 +1,19 @@
 import { useEffect, useState, type MouseEvent, type ReactNode } from 'react';
 import { canRunAsUser, navigateTo, showToast } from '@devvit/web/client';
-import type { ClueInfo, CluesResponse, FlairResponse, GuessResult, Heatmap, HistoryResponse, LeaderRow, PastShade, MeResponse, ShareResponse, StateResponse, UserStats } from '../../shared/api';
+import type {
+  ClueInfo,
+  CluesResponse,
+  FlairResponse,
+  GuessResult,
+  Heatmap,
+  HistoryResponse,
+  LeaderRow,
+  PastShade,
+  MeResponse,
+  ShareResponse,
+  StateResponse,
+  UserStats,
+} from '../../shared/api';
 import { crayonRank } from '../../shared/ranks';
 import { shareLines } from '../../shared/share';
 import { ErrorCard, Header, HeatLegend, MonthPalette } from '../components/Bits';
@@ -175,7 +188,12 @@ function FlairToggle({ flair }: { flair: { on: boolean; text: string } }) {
           <strong>{flair.text}</strong>
           {on ? '. It updates after each guess.' : ' as your flair in this subreddit'}
         </span>
-        <button className="btn ghost" style={{ flex: 'none', width: 'auto', minHeight: 0, padding: '6px 14px', fontSize: 15 }} disabled={busy} onClick={() => void toggle()}>
+        <button
+          className="btn ghost"
+          style={{ flex: 'none', width: 'auto', minHeight: 0, padding: '6px 14px', fontSize: 15 }}
+          disabled={busy}
+          onClick={() => void toggle()}
+        >
           {busy ? '…' : on ? 'Turn off' : 'Turn on'}
         </button>
       </div>
@@ -267,7 +285,12 @@ function Step({
       {!done && waiting ? (
         <span className="spread" style={{ flex: 1, gap: 8 }}>
           <span className="muted">{waiting.text}</span>
-          <button className="btn quiet" style={{ minHeight: 0, padding: 4, flex: 'none' }} aria-busy={waiting.busy} onClick={waiting.onRetry}>
+          <button
+            className="btn quiet"
+            style={{ minHeight: 0, padding: 4, flex: 'none' }}
+            aria-busy={waiting.busy}
+            onClick={waiting.onRetry}
+          >
             {waiting.busy ? 'Checking…' : 'Check again'}
           </button>
         </span>
@@ -419,7 +442,17 @@ export function DoneScreen(p: Props) {
 
       <div className="card stack">
         <span className="tag">Share result</span>
-        <pre style={{ margin: 0, padding: '10px 12px', fontSize: 15, whiteSpace: 'pre-wrap', fontFamily: 'var(--font)', background: 'var(--soft)', borderRadius: 12 }}>
+        <pre
+          style={{
+            margin: 0,
+            padding: '10px 12px',
+            fontSize: 15,
+            whiteSpace: 'pre-wrap',
+            fontFamily: 'var(--font)',
+            background: 'var(--soft)',
+            borderRadius: 12,
+          }}
+        >
           {preview.join('\n')}
         </pre>
         <span className="muted" style={{ fontSize: 14 }}>
@@ -430,7 +463,11 @@ export function DoneScreen(p: Props) {
           <button className="btn pink" style={{ flex: '1 1 auto' }} disabled={p.shared || sharing} onClick={(e) => void share(e)}>
             {p.shared ? 'Shared ✓' : sharing ? 'Sharing…' : 'Share result'}
           </button>
-          <button className="btn ghost" style={{ flex: 'none', width: 'auto', whiteSpace: 'nowrap', paddingInline: 18 }} onClick={() => void copy()}>
+          <button
+            className="btn ghost"
+            style={{ flex: 'none', width: 'auto', whiteSpace: 'nowrap', paddingInline: 18 }}
+            onClick={() => void copy()}
+          >
             Copy text
           </button>
         </div>
@@ -479,7 +516,13 @@ export function DoneScreen(p: Props) {
             {refreshing ? 'Refreshing…' : 'Refresh'}
           </button>
         </div>
-        <GridCanvas target={p.result.target} mine={{ r: p.result.r, c: p.result.c }} heat={p.heat} replay={replay} label="Today's live heatmap" />
+        <GridCanvas
+          target={p.result.target}
+          mine={{ r: p.result.r, c: p.result.c }}
+          heat={p.heat}
+          replay={replay}
+          label="Today's live heatmap"
+        />
         {p.heat && <HeatLegend heat={p.heat} showMine target={p.result.target} />}
       </div>
 
@@ -508,7 +551,15 @@ export function DoneScreen(p: Props) {
       {me && (
         <div className="card row" style={{ alignItems: 'flex-start', flexWrap: 'wrap', gap: 16 }}>
           <GuesserBoard me={me} />
-          <Board title="Top clue writers" tip={TIPS.topClueWriters} rank={me.cluesmithRank} rows={me.cluesmithTop} mine={me.cluesmithMe} unit="pts" empty="Clue points are added when each day ends." />
+          <Board
+            title="Top clue writers"
+            tip={TIPS.topClueWriters}
+            rank={me.cluesmithRank}
+            rows={me.cluesmithTop}
+            mine={me.cluesmithMe}
+            unit="pts"
+            empty="Clue points are added when each day ends."
+          />
         </div>
       )}
 

@@ -63,7 +63,12 @@ export function VoteScreen({ day, streak, target, onSubmit, onDone }: Props) {
           {empty ? 'Nobody else has written a clue for this color so far.' : 'The top clue can become the next Shade’s puzzle.'}
         </span>
       </div>
-      <div className="swatch-big pop" style={{ background: cellAt(target.r, target.c).hex }} role="img" aria-label="The color being clued" />
+      <div
+        className="swatch-big pop"
+        style={{ background: cellAt(target.r, target.c).hex }}
+        role="img"
+        aria-label="The color being clued"
+      />
 
       {loadError && <ErrorCard message={loadError} onRetry={() => void load()} />}
       {!choices && !loadError && (

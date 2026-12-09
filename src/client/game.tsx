@@ -215,12 +215,12 @@ export const App = () => {
               played.past
                 ? 'Practice it again'
                 : archive
-                ? state.latestPostUrl
-                  ? `Play today’s Shade #${state.currentDay}`
-                  : 'Try again'
-                : state.me.clue
-                  ? 'Continue'
-                  : 'Your turn: write a clue'
+                  ? state.latestPostUrl
+                    ? `Play today’s Shade #${state.currentDay}`
+                    : 'Try again'
+                  : state.me.clue
+                    ? 'Continue'
+                    : 'Your turn: write a clue'
             }
             footer={
               archive ? (
@@ -241,8 +241,8 @@ export const App = () => {
                     <span className="muted">No player clues were written for this day.</span>
                   )}
                   <span className="muted" style={{ fontSize: 14 }}>
-                    {played.heat?.total === 1 ? '1 player' : `${played.heat?.total ?? 0} players`} guessed this day. The
-                    clue round is closed.
+                    {played.heat?.total === 1 ? '1 player' : `${played.heat?.total ?? 0} players`} guessed this day. The clue round is
+                    closed.
                   </span>
                   {played.past && state.latestPostUrl && (
                     <button className="btn ghost" onClick={() => navigateTo(state.latestPostUrl ?? '')}>

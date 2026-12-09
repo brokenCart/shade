@@ -674,8 +674,7 @@ input:focus-visible {
 .cell-key.missed {
   color: var(--ink);
   background:
-    linear-gradient(135deg, transparent 46%, color-mix(in srgb, var(--muted) 70%, transparent) 46% 54%, transparent 54%),
-    var(--pan);
+    linear-gradient(135deg, transparent 46%, color-mix(in srgb, var(--muted) 70%, transparent) 46% 54%, transparent 54%), var(--pan);
 }
 /* No Shade that day: just a faint dotted ring. */
 .month .cell.none,
@@ -756,14 +755,7 @@ input:focus-visible {
   width: 15px;
   height: 46px;
   background:
-    linear-gradient(
-      transparent 34%,
-      rgb(0 0 0 / 0.2) 34% 40%,
-      transparent 40% 82%,
-      rgb(0 0 0 / 0.2) 82% 88%,
-      transparent 88%
-    ),
-    var(--c);
+    linear-gradient(transparent 34%, rgb(0 0 0 / 0.2) 34% 40%, transparent 40% 82%, rgb(0 0 0 / 0.2) 82% 88%, transparent 88%), var(--c);
   clip-path: polygon(30% 0, 70% 0, 100% 24%, 100% 100%, 0 100%, 0 24%);
   border-radius: 0 0 3px 3px;
 }
