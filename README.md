@@ -68,7 +68,7 @@ Empty entries are ignored. A day whose entry is empty and that has no player clu
 **Rollover** runs from the cron job (`0 0 * * *` UTC), the install trigger, or the mod menu:
 
 1. Picks the answer from yesterday's clue colors: a seeded random pick among the colors that got player clues, or color 0 if none did.
-2. Ranks that color's clues by votes, and the top two become clue #1 and #2. Team clues compete on votes too. On a tie, player clues beat team clues and earlier submissions win. Any gap is filled from the seed.
+2. Ranks that color's clues by votes, and the top two become clue #1 and #2. Team clues compete on votes too. On a tie, player clues beat team clues and earlier submissions win. Any gap is filled from the seed. If the color has no clue at all, the answer is the seed's color instead.
 3. Picks new clue colors: four, or two when fewer than 30 players guessed yesterday, so each color still gets enough clues to vote on. Color 0 is the next day's seed target, and it also gets the seed's team clues for voting. The others are seeded random cells that weren't an answer in the last 60 days and are more than 2 cells from today's answer and from each other.
 4. Gives clue authors their points on the cluesmith board. Each guess credits its score to clue #1, or half to each clue when the player showed clue #2. A clue's points are its average credit per guess, counting at least 5 guesses, so a clue earns up to 100 a day (clue #2 up to 50) however busy the day was. It also saves the final heatmap.
 5. Creates the `Shade #N` post and a distinguished, stickied app comment for score replies.
@@ -90,6 +90,7 @@ A `rollover:{N}` lock and a check before each step (post made? comment made?) st
 - **Shade: reload seed**: imports `seed/days.json` again.
 - **Shade: today's funnel**: shows today's Redis funnel counts (splash, guess, clue, vote, share).
 - **Shade: list Shades**: shows each Shade's stored date, the previous date its streaks count from (`prevDate`), and when its post went up. It also writes the list to the app log.
+- **Shade: delete latest Shade**: shows the latest Shade's number and clue, then deletes only that one: its post, pinned comment, clues and votes. Its guesses come back out of scores, streaks and palettes. The Shade before it is live again until **run rollover now** (or the midnight cron) creates the deleted day again.
 - **Shade: delete all posts and reset**: asks you to type `reset`, then deletes every Shade post, its pinned comment, and all game data: scores, streaks, palettes, boards, clues and votes. The seed stays. Afterwards, **run rollover now** (or the midnight cron) creates Shade #1. Players' own share replies stay under the deleted posts, since the app can only delete what it posted. If something can't be deleted, the reset still finishes and tells you how many to remove by hand.
 
 ## Redis keys

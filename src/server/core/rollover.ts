@@ -185,7 +185,16 @@ export async function runRollover(
   } else {
     guessTarget = (await getSeed(redis, day))?.target ?? pickTarget(day, new Set(), null, 0x1);
   }
-  const [c1, c2] = await chooseClues(redis, day, guessTarget, group);
+  let [c1, c2] = await chooseClues(redis, day, guessTarget, group);
+  if (!c1) {
+    // Yesterday's color has no clue at all (it went up before this day had a seed), so use the seed's color.
+    const seed = await getSeed(redis, day);
+    if (seed) {
+      guessTarget = seed.target;
+      fromGroup = '';
+      [c1, c2] = await chooseClues(redis, day, guessTarget, group);
+    }
+  }
 
   // 2. New clue-round colors: fewer on quiet days, so each color gets enough clues to vote on.
   const yesterdayPlayers = day > 1 ? await redis.hLen(K.guesses(day - 1)) : 0;

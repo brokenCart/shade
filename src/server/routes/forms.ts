@@ -3,7 +3,7 @@ import type { UiResponse } from '@devvit/web/shared';
 import { redis } from '@devvit/web/server';
 import { getCurrentDay, removeClue } from '../core/game';
 import { deleteAppComment, deleteAppPost, postUrl, redditOps } from '../core/reddit';
-import { resetGame } from '../core/reset';
+import { deleteLatestDay, resetGame } from '../core/reset';
 import { runRollover } from '../core/rollover';
 
 export const forms = new Hono();
@@ -44,6 +44,23 @@ forms.post('/remove-clue-submit', async (c) => {
 
 /** The Shade list is read-only, so closing it does nothing. */
 forms.post('/list-days-submit', (c) => c.json<UiResponse>({}));
+
+forms.post('/delete-latest-submit', async (c) => {
+  const { day } = await c.req.json<{ day?: string }>();
+  try {
+    const res = await deleteLatestDay(redis, { deletePost: deleteAppPost, deleteComment: deleteAppComment }, Number(day));
+    if (res.status === 'changed') {
+      return c.json<UiResponse>({ showToast: `Nothing deleted. The latest Shade is #${res.current}.` });
+    }
+    const failed = res.failed ? ' Its post or pinned comment couldn’t be deleted; check it by hand.' : '';
+    return c.json<UiResponse>({
+      showToast: { text: `Deleted Shade #${res.day}.${failed}`, appearance: res.failed ? 'neutral' : 'success' },
+    });
+  } catch (error) {
+    console.error('[delete-latest]', error);
+    return c.json<UiResponse>({ showToast: 'Delete failed. Check the app logs.' });
+  }
+});
 
 forms.post('/reset-submit', async (c) => {
   const { confirm } = await c.req.json<{ confirm?: string }>();

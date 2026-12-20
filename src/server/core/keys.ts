@@ -30,3 +30,20 @@ export const K = {
   funnel: (n: number) => `funnel:${n}`,
   rate: (uid: string, bucket: number) => `rate:${uid}:${bucket}`,
 } as const;
+
+/** Every key that belongs to one Shade, for deleting it. The seed isn't included. */
+export const dayKeys = (day: number): string[] => [
+  K.day(day),
+  K.rollover(day),
+  K.guesses(day),
+  K.peeks(day),
+  K.heat(day),
+  K.heatFinal(day),
+  K.scores(day),
+  K.clues(day),
+  K.clueVotes(day),
+  K.userClue(day),
+  K.userVotes(day),
+  K.shares(day),
+  K.funnel(day),
+];

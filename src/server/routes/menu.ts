@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import type { UiResponse } from '@devvit/web/shared';
 import { reddit, redis } from '@devvit/web/server';
-import { getCurrentDay, listCluesForMod, listDaysForMod } from '../core/game';
+import { getCurrentDay, getDay, listCluesForMod, listDaysForMod } from '../core/game';
 import { K } from '../core/keys';
 
 export const menu = new Hono();
@@ -98,6 +98,24 @@ menu.post('/list-days', async (c) => {
           defaultValue: details[i],
           disabled: true,
         })),
+      },
+    },
+  });
+});
+
+/** Moderator: delete only the latest Shade (shows its number and clue first). */
+menu.post('/delete-latest', async (c) => {
+  const day = await getCurrentDay(redis);
+  if (!day) return c.json<UiResponse>({ showToast: 'There are no Shade days to delete.' });
+  const [{ clue1 }, players] = await Promise.all([getDay(redis, day), redis.hLen(K.guesses(day))]);
+  return c.json<UiResponse>({
+    showForm: {
+      name: 'deleteLatestForm',
+      form: {
+        title: `Delete Shade #${day}?`,
+        description: `Its clue is “${clue1 ?? ''}” and ${players} player${players === 1 ? ' has' : 's have'} guessed. Deletes its post, pinned comment, clues and votes, and takes its guesses out of scores, streaks and palettes. This can’t be undone. The next rollover creates Shade #${day} again.`,
+        acceptLabel: `Delete Shade #${day}`,
+        fields: [{ name: 'day', label: 'Shade to delete', type: 'string', defaultValue: String(day), required: true }],
       },
     },
   });

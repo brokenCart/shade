@@ -1,7 +1,9 @@
-import { getCurrentDay, getDay } from './game';
-import { K } from './keys';
+import { cellKey, isBullseye } from '../../shared/grid';
+import { getCurrentDay, getDay, guessTarget, parseJSON } from './game';
+import { dayKeys, K } from './keys';
 import { seasonOf, utcDateISO } from './time';
-import type { RedisLike } from './types';
+import type { RedisLike, StoredGuess } from './types';
+import { parseUser, rebuildStreak } from './users';
 
 export type ResetResult = { days: number; postsDeleted: number; commentsDeleted: number; failed: number };
 
@@ -53,23 +55,7 @@ export async function resetGame(redis: RedisLike, ops: ResetOps, now: Date): Pro
   for (const id of postIds) if (await tryDelete(id, ops.deletePost)) postsDeleted++;
 
   const keys: string[] = [K.dayCurrent, K.postDay, K.names, K.clueSeq, K.recentTargets];
-  for (let day = 1; day <= last; day++) {
-    keys.push(
-      K.day(day),
-      K.rollover(day),
-      K.guesses(day),
-      K.peeks(day),
-      K.heat(day),
-      K.heatFinal(day),
-      K.scores(day),
-      K.clues(day),
-      K.clueVotes(day),
-      K.userClue(day),
-      K.userVotes(day),
-      K.shares(day),
-      K.funnel(day)
-    );
-  }
+  for (let day = 1; day <= last; day++) keys.push(...dayKeys(day));
   for (const season of seasons) keys.push(K.lbSeason(season), K.lbCluesmith(season));
   for (const uid of uids) {
     keys.push(K.user(uid));
@@ -78,4 +64,57 @@ export async function resetGame(redis: RedisLike, ops: ResetOps, now: Date): Pro
   for (let i = 0; i < keys.length; i += 100) await redis.del(...keys.slice(i, i + 100));
 
   return { days: current, postsDeleted, commentsDeleted, failed };
+}
+
+export type DeleteLatestResult = { status: 'deleted'; day: number; failed: number } | { status: 'changed'; current: number };
+
+/**
+ * Moderator: delete only the latest Shade (its post, pinned comment and data) and take its guesses back out of
+ * players' stats, so the next rollover creates that day again. The Shade before it is live until then.
+ * Does nothing unless `expectedDay` is still the latest, so submitting twice never deletes a second Shade.
+ */
+export async function deleteLatestDay(redis: RedisLike, ops: ResetOps, expectedDay: number): Promise<DeleteLatestResult> {
+  const current = await getCurrentDay(redis);
+  if (current < 1 || expectedDay !== current) return { status: 'changed', current };
+  const rec = await getDay(redis, current);
+
+  // Something Reddit can't delete (say, already gone) doesn't stop the rest; the mod is told the count.
+  let failed = 0;
+  const tryDelete = async (id: string | undefined, del: (id: string) => Promise<void>) => {
+    if (!id) return;
+    try {
+      await del(id);
+    } catch (error) {
+      console.error('[delete-latest] could not delete', id, error);
+      failed++;
+    }
+  };
+  await tryDelete(rec.pinnedCommentId, ops.deleteComment);
+  await tryDelete(rec.postId, ops.deletePost);
+
+  const target = guessTarget(rec);
+  const season = seasonOf(rec.dateISO ?? '');
+  for (const [uid, raw] of Object.entries((await redis.hGetAll(K.guesses(current))) ?? {})) {
+    const g = parseJSON<StoredGuess>(raw);
+    // Removing the guess first means a retry after a crash never takes the same score off twice.
+    if ((await redis.hDel(K.guesses(current), [uid])) !== 1 || !g) continue;
+    const user = parseUser(await redis.hGetAll(K.user(uid)));
+    const { streak, bestStreak, lastPlayedDate } = await rebuildStreak(redis, uid, current - 1);
+    await redis.hSet(K.user(uid), {
+      streak: String(streak),
+      bestStreak: String(bestStreak),
+      lastPlayedDate,
+      played: String(Math.max(0, user.played - 1)),
+      totalScore: String(Math.max(0, user.totalScore - g.score)),
+      bullseyes: String(Math.max(0, user.bullseyes - (isBullseye(g, target) ? 1 : 0))),
+    });
+    await redis.hDel(K.palette(uid, season), [String(current)]);
+    if (!g.unranked && (await redis.zIncrBy(K.lbSeason(season), uid, -g.score)) <= 0) await redis.zRem(K.lbSeason(season), [uid]);
+  }
+
+  if (rec.postId) await redis.hDel(K.postDay, [rec.postId]);
+  await redis.zRem(K.recentTargets, [cellKey(target.r, target.c)]);
+  await redis.set(K.dayCurrent, String(current - 1));
+  await redis.del(...dayKeys(current));
+  return { status: 'deleted', day: current, failed };
 }

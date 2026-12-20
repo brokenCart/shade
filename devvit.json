@@ -64,6 +64,13 @@
         "endpoint": "/internal/menu/list-days"
       },
       {
+        "label": "Shade: delete latest Shade",
+        "description": "Delete only the latest Shade and its data, so the next rollover creates that day again",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/delete-latest"
+      },
+      {
         "label": "Shade: delete all posts and reset",
         "description": "Delete every Shade post and all game data, so the next rollover starts at Shade #1",
         "location": "subreddit",
@@ -76,6 +83,7 @@
     "rolloverForm": "/internal/form/rollover-submit",
     "removeClueForm": "/internal/form/remove-clue-submit",
     "listDaysForm": "/internal/form/list-days-submit",
+    "deleteLatestForm": "/internal/form/delete-latest-submit",
     "resetForm": "/internal/form/reset-submit"
   },
   "triggers": {

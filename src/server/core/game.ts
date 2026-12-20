@@ -66,7 +66,7 @@ export function seededShuffle<T>(items: readonly T[], seed: number): T[] {
   return a;
 }
 
-function parseJSON<T>(raw: string | undefined | null): T | null {
+export function parseJSON<T>(raw: string | undefined | null): T | null {
   if (!raw) return null;
   try {
     return JSON.parse(raw) as T;

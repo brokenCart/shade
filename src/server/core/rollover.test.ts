@@ -6,7 +6,7 @@ import { CLUE_GROUPS } from '../../shared/rules';
 import { clueCells, getDay, getState, submitClue, submitGuess, submitVote, peek, SEED_MISSING_CLUE } from './game';
 import { K } from './keys';
 import { finalizeDay, runRollover } from './rollover';
-import { resetGame } from './reset';
+import { deleteLatestDay, resetGame } from './reset';
 import { loadSeedIntoRedis, parseSeedFile } from './seed';
 import type { Deps, RedditOps } from './types';
 
@@ -192,6 +192,20 @@ describe('runRollover', () => {
     expect(await getDay(t.redis, 5)).toMatchObject({ guessR: '2', guessC: '4', clue2: 'School bus' });
     const clues = await t.redis.hGetAll(K.clues(4));
     expect(Object.values(clues).map((c) => JSON.parse(c).text)).toEqual(['Ripe banana', 'School bus', 'Rubber duck']);
+  });
+
+  it('uses the seed’s color when yesterday went up before there was a seed', async () => {
+    const bare = setup();
+    await runRollover(bare.deps, bare.reddit, { source: 'install' });
+    await loadSeedIntoRedis(bare.redis, parseSeedFile(SEED));
+    await runRollover(bare.deps, bare.reddit, { source: 'menu', expectedDay: 2 });
+    expect(await getDay(bare.redis, 2)).toMatchObject({
+      guessR: '2',
+      guessC: '4',
+      clue1: 'Ripe banana',
+      clue2: 'School bus',
+      fromGroup: '',
+    });
   });
 
   it('picks clue colors apart from each other, from today’s answer, and from recent answers', async () => {
@@ -436,5 +450,43 @@ describe('resetGame', () => {
     );
     expect(res).toEqual({ days: 2, postsDeleted: 1, commentsDeleted: 2, failed: 1 });
     expect(leftovers()).toEqual([]);
+  });
+});
+
+describe('deleteLatestDay', () => {
+  it('deletes only the latest Shade, takes its guesses back, and lets it be created again', async () => {
+    const t = setup();
+    await loadSeedIntoRedis(t.redis, parseSeedFile(SEED));
+    await runRollover(t.deps, t.reddit, { source: 'install' });
+    const as = (name: string, postId: string | undefined) => ({ uid: `t2_${name}`, username: name, postId: postId ?? null });
+    await submitGuess(t.deps, as('both', t.posts[0]), 5, 13); // bullseye on day 1
+    const userBefore = await t.redis.hGetAll(K.user('t2_both'));
+    const boardBefore = await t.redis.zScore(K.lbSeason('2026-12'), 't2_both');
+    t.setNow('2026-12-09T00:00:03Z');
+    await runRollover(t.deps, t.reddit, { source: 'cron' });
+    const d2 = await getDay(t.redis, 2);
+    await submitGuess(t.deps, as('both', t.posts[1]), Number(d2.guessR), Number(d2.guessC));
+    await submitGuess(t.deps, as('new', t.posts[1]), Number(d2.guessR), Number(d2.guessC));
+    expect(await t.redis.hGetAll(K.user('t2_both'))).toMatchObject({ played: '2', streak: '2' });
+
+    const deleted: string[] = [];
+    const del = async (id: string) => void deleted.push(id);
+    const ops = { deletePost: del, deleteComment: del };
+    expect(await deleteLatestDay(t.redis, ops, 1)).toEqual({ status: 'changed', current: 2 }); // not the latest
+    expect(deleted).toEqual([]);
+    expect(await deleteLatestDay(t.redis, ops, 2)).toEqual({ status: 'deleted', day: 2, failed: 0 });
+    expect(await deleteLatestDay(t.redis, ops, 2)).toEqual({ status: 'changed', current: 1 }); // submitted twice
+    expect(deleted.sort()).toEqual([t.posts[1], t.comments[1]].sort());
+
+    expect(await t.redis.hGetAll(K.user('t2_both'))).toEqual(userBefore);
+    expect(await t.redis.zScore(K.lbSeason('2026-12'), 't2_both')).toBe(boardBefore);
+    expect(await t.redis.zScore(K.lbSeason('2026-12'), 't2_new')).toBeUndefined();
+    expect(await t.redis.hGetAll(K.user('t2_new'))).toMatchObject({ streak: '0', played: '0', totalScore: '0', bullseyes: '0' });
+    expect(Object.keys(await t.redis.hGetAll(K.palette('t2_both', '2026-12')))).toEqual(['1']);
+    expect((await getState(t.deps, as('both', t.posts[0]))).day).toBe(1);
+    expect(await getDay(t.redis, 2)).toEqual({});
+
+    expect(await runRollover(t.deps, t.reddit, { source: 'menu', expectedDay: 2 })).toMatchObject({ status: 'created', day: 2 });
+    expect(await getDay(t.redis, 2)).toMatchObject({ clue1: 'Ripe banana', clue2: 'School bus', ready: '1' });
   });
 });
