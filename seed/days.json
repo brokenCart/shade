@@ -1,6 +1,6 @@
 {
   "_README": [
-    "Each entry below is one day's guess round. Edit freely; the rules below are the same ones players follow.",
+    "Each entry below is one day's guess round. Edit freely; the rules below are the same ones players follow. After the last day the list starts over from the first entry.",
     "Each entry is the GUESS ROUND for that day: the secret target cell and the two clues players read.",
     "target: cell label like \"F-14\" (row letter A–L top→bottom = light→dark, column 1–30 = hue 0°→348°).",
     "clue1 / clue2: 1–3 words, ≤24 chars, no color words (same rules players follow).",
@@ -120,6 +120,966 @@
       "clue1": "Dragon fruit",
       "clue2": "Barbie convertible",
       "extraClues": ["Fuchsia"],
+      "testGuesses": []
+    },
+    {
+      "day": 15,
+      "target": "F-22",
+      "clue1": "Cookie Monster",
+      "clue2": "Facebook Messenger",
+      "extraClues": ["Morpho butterfly"],
+      "testGuesses": []
+    },
+    {
+      "day": 16,
+      "target": "D-11",
+      "clue1": "Shrek",
+      "clue2": "Kiwi flesh",
+      "extraClues": ["Caterpillar"],
+      "testGuesses": []
+    },
+    {
+      "day": 17,
+      "target": "A-21",
+      "clue1": "Hazy morning sky",
+      "clue2": "Baby boy's nursery",
+      "extraClues": ["Frosted window"],
+      "testGuesses": []
+    },
+    {
+      "day": 18,
+      "target": "F-30",
+      "clue1": "Barbie lipstick",
+      "clue2": "T-Mobile store",
+      "extraClues": ["Azalea bush"],
+      "testGuesses": []
+    },
+    {
+      "day": 19,
+      "target": "L-3",
+      "clue1": "Oxblood boots",
+      "clue2": "Dried blood",
+      "extraClues": [],
+      "testGuesses": []
+    },
+    {
+      "day": 20,
+      "target": "I-26",
+      "clue1": "Lakers jersey",
+      "clue2": "Eggplant emoji",
+      "extraClues": ["FedEx logo"],
+      "testGuesses": []
+    },
+    {
+      "day": 21,
+      "target": "E-19",
+      "clue1": "Printer ink cartridge",
+      "clue2": "Aquarium backdrop",
+      "extraClues": ["Pool noodle"],
+      "testGuesses": []
+    },
+    {
+      "day": 22,
+      "target": "G-3",
+      "clue1": "Stop sign",
+      "clue2": "Fire truck",
+      "extraClues": ["Strawberry"],
+      "testGuesses": []
+    },
+    {
+      "day": 23,
+      "target": "K-8",
+      "clue1": "Tree bark",
+      "clue2": "Muddy puddle",
+      "extraClues": [],
+      "testGuesses": []
+    },
+    {
+      "day": 24,
+      "target": "D-9",
+      "clue1": "Curry powder",
+      "clue2": "Dijon mustard",
+      "extraClues": ["Turmeric"],
+      "testGuesses": []
+    },
+    {
+      "day": 25,
+      "target": "A-27",
+      "clue1": "Wisteria petals",
+      "clue2": "Taro milk tea",
+      "extraClues": ["Unicorn frosting"],
+      "testGuesses": []
+    },
+    {
+      "day": 26,
+      "target": "F-26",
+      "clue1": "Twitch logo",
+      "clue2": "Grape popsicle",
+      "extraClues": ["Milka wrapper"],
+      "testGuesses": []
+    },
+    {
+      "day": 27,
+      "target": "I-15",
+      "clue1": "Starbucks apron",
+      "clue2": "Malachite stone",
+      "extraClues": ["Casino table"],
+      "testGuesses": []
+    },
+    {
+      "day": 28,
+      "target": "E-4",
+      "clue1": "Boiled lobster",
+      "clue2": "Tomato soup",
+      "extraClues": ["Aperol spritz"],
+      "testGuesses": []
+    },
+    {
+      "day": 29,
+      "target": "E-12",
+      "clue1": "Grasshopper",
+      "clue2": "Praying mantis",
+      "extraClues": ["Lizard"],
+      "testGuesses": []
+    },
+    {
+      "day": 30,
+      "target": "A-12",
+      "clue1": "Honeydew melon",
+      "clue2": "Luna moth",
+      "extraClues": ["Celery stick"],
+      "testGuesses": []
+    },
+    {
+      "day": 31,
+      "target": "L-1",
+      "clue1": "Port wine",
+      "clue2": "Pinot noir",
+      "extraClues": [],
+      "testGuesses": []
+    },
+    {
+      "day": 32,
+      "target": "G-5",
+      "clue1": "Basketball",
+      "clue2": "Fox fur",
+      "extraClues": ["Autumn maple leaf"],
+      "testGuesses": []
+    },
+    {
+      "day": 33,
+      "target": "E-14",
+      "clue1": "Sprite can",
+      "clue2": "Go light",
+      "extraClues": ["Walk signal"],
+      "testGuesses": []
+    },
+    {
+      "day": 34,
+      "target": "G-27",
+      "clue1": "Grape soda",
+      "clue2": "Allium flower",
+      "extraClues": [],
+      "testGuesses": []
+    },
+    {
+      "day": 35,
+      "target": "B-2",
+      "clue1": "Pencil eraser",
+      "clue2": "Cat's nose",
+      "extraClues": ["Baby's cheeks"],
+      "testGuesses": []
+    },
+    {
+      "day": 36,
+      "target": "J-22",
+      "clue1": "Dark wash jeans",
+      "clue2": "Captain America's suit",
+      "extraClues": ["Levi's jacket"],
+      "testGuesses": []
+    },
+    {
+      "day": 37,
+      "target": "J-1",
+      "clue1": "Theater curtain",
+      "clue2": "Glass of Merlot",
+      "extraClues": ["Cherry cola"],
+      "testGuesses": []
+    },
+    {
+      "day": 38,
+      "target": "G-11",
+      "clue1": "Split pea soup",
+      "clue2": "Moss",
+      "extraClues": [],
+      "testGuesses": []
+    },
+    {
+      "day": 39,
+      "target": "B-11",
+      "clue1": "Wasabi paste",
+      "clue2": "Cabbage leaf",
+      "extraClues": ["Avocado flesh"],
+      "testGuesses": []
+    },
+    {
+      "day": 40,
+      "target": "L-11",
+      "clue1": "Nori sheet",
+      "clue2": "Crocodile skin",
+      "extraClues": ["Forest floor"],
+      "testGuesses": []
+    },
+    {
+      "day": 41,
+      "target": "E-23",
+      "clue1": "Cornflower petals",
+      "clue2": "Chambray shirt",
+      "extraClues": [],
+      "testGuesses": []
+    },
+    {
+      "day": 42,
+      "target": "I-20",
+      "clue1": "Stormy ocean",
+      "clue2": "Lake Tahoe",
+      "extraClues": ["Deep sea dive"],
+      "testGuesses": []
+    },
+    {
+      "day": 43,
+      "target": "F-7",
+      "clue1": "Caramel sauce",
+      "clue2": "Apple cider",
+      "extraClues": ["Peanut brittle"],
+      "testGuesses": []
+    },
+    {
+      "day": 44,
+      "target": "L-27",
+      "clue1": "Witch's cape",
+      "clue2": "Elderberry syrup",
+      "extraClues": [],
+      "testGuesses": []
+    },
+    {
+      "day": 45,
+      "target": "A-3",
+      "clue1": "Calamine lotion",
+      "clue2": "Rose quartz",
+      "extraClues": ["Baby blanket"],
+      "testGuesses": []
+    },
+    {
+      "day": 46,
+      "target": "I-2",
+      "clue1": "Pomegranate seeds",
+      "clue2": "Cranberry sauce",
+      "extraClues": ["Holly berries"],
+      "testGuesses": []
+    },
+    {
+      "day": 47,
+      "target": "D-30",
+      "clue1": "Bachelorette sash",
+      "clue2": "Feather boa",
+      "extraClues": ["Troll doll hair"],
+      "testGuesses": []
+    },
+    {
+      "day": 48,
+      "target": "E-9",
+      "clue1": "Brass trumpet",
+      "clue2": "Old brass key",
+      "extraClues": ["Trophy cup"],
+      "testGuesses": []
+    },
+    {
+      "day": 49,
+      "target": "D-21",
+      "clue1": "Smurf",
+      "clue2": "Na'vi skin",
+      "extraClues": ["Windows XP sky"],
+      "testGuesses": []
+    },
+    {
+      "day": 50,
+      "target": "H-3",
+      "clue1": "Ketchup",
+      "clue2": "Santa's suit",
+      "extraClues": ["Coca-Cola can"],
+      "testGuesses": []
+    },
+    {
+      "day": 51,
+      "target": "K-14",
+      "clue1": "Wine bottle",
+      "clue2": "Pine needles",
+      "extraClues": ["Spruce forest"],
+      "testGuesses": []
+    },
+    {
+      "day": 52,
+      "target": "C-3",
+      "clue1": "Cooked shrimp",
+      "clue2": "Watermelon sorbet",
+      "extraClues": ["Lobster bisque"],
+      "testGuesses": []
+    },
+    {
+      "day": 53,
+      "target": "J-25",
+      "clue1": "Concord grapes",
+      "clue2": "Crown Royal bag",
+      "extraClues": ["Galaxy poster"],
+      "testGuesses": []
+    },
+    {
+      "day": 54,
+      "target": "F-11",
+      "clue1": "Pickled jalapeno",
+      "clue2": "Cooked asparagus",
+      "extraClues": [],
+      "testGuesses": []
+    },
+    {
+      "day": 55,
+      "target": "H-1",
+      "clue1": "Raspberry coulis",
+      "clue2": "Radish skin",
+      "extraClues": ["Cherry lipstick"],
+      "testGuesses": []
+    },
+    {
+      "day": 56,
+      "target": "B-5",
+      "clue1": "Cantaloupe slice",
+      "clue2": "Apricot skin",
+      "extraClues": ["Melon gelato"],
+      "testGuesses": []
+    },
+    {
+      "day": 57,
+      "target": "L-14",
+      "clue1": "Old chalkboard",
+      "clue2": "British race car",
+      "extraClues": ["Jungle at night"],
+      "testGuesses": []
+    },
+    {
+      "day": 58,
+      "target": "D-17",
+      "clue1": "Tiffany box",
+      "clue2": "Robin's egg",
+      "extraClues": ["Southwestern jewelry"],
+      "testGuesses": []
+    },
+    {
+      "day": 59,
+      "target": "F-5",
+      "clue1": "Prison jumpsuit",
+      "clue2": "Life jacket",
+      "extraClues": ["Tiger fur"],
+      "testGuesses": []
+    },
+    {
+      "day": 60,
+      "target": "H-14",
+      "clue1": "Billiard table",
+      "clue2": "Starbucks logo",
+      "extraClues": ["Christmas wreath"],
+      "testGuesses": []
+    },
+    {
+      "day": 61,
+      "target": "K-28",
+      "clue1": "Fig skin",
+      "clue2": "Acai berry",
+      "extraClues": ["Plum wine"],
+      "testGuesses": []
+    },
+    {
+      "day": 62,
+      "target": "F-24",
+      "clue1": "Discord logo",
+      "clue2": "Hydrangea bush",
+      "extraClues": [],
+      "testGuesses": []
+    },
+    {
+      "day": 63,
+      "target": "D-5",
+      "clue1": "Carrot stick",
+      "clue2": "Clownfish",
+      "extraClues": ["Fanta"],
+      "testGuesses": []
+    },
+    {
+      "day": 64,
+      "target": "H-17",
+      "clue1": "Mallard's head",
+      "clue2": "Retro Windows desktop",
+      "extraClues": ["San Jose Sharks"],
+      "testGuesses": []
+    },
+    {
+      "day": 65,
+      "target": "K-26",
+      "clue1": "Eggplant",
+      "clue2": "Grape juice stain",
+      "extraClues": [],
+      "testGuesses": []
+    },
+    {
+      "day": 66,
+      "target": "C-27",
+      "clue1": "Jacaranda tree",
+      "clue2": "Sweet pea flower",
+      "extraClues": [],
+      "testGuesses": []
+    },
+    {
+      "day": 67,
+      "target": "B-15",
+      "clue1": "Seafoam",
+      "clue2": "Mint toothpaste",
+      "extraClues": ["Spearmint candy"],
+      "testGuesses": []
+    },
+    {
+      "day": 68,
+      "target": "G-12",
+      "clue1": "Cactus",
+      "clue2": "Zucchini skin",
+      "extraClues": ["Fern fronds"],
+      "testGuesses": []
+    },
+    {
+      "day": 69,
+      "target": "G-1",
+      "clue1": "Raspberry macaron",
+      "clue2": "Beet hummus",
+      "extraClues": ["Cranberry sorbet"],
+      "testGuesses": []
+    },
+    {
+      "day": 70,
+      "target": "K-6",
+      "clue1": "UPS truck",
+      "clue2": "Chocolate bar",
+      "extraClues": ["Coffee beans"],
+      "testGuesses": []
+    },
+    {
+      "day": 71,
+      "target": "A-8",
+      "clue1": "Vanilla custard",
+      "clue2": "Banana pudding",
+      "extraClues": ["Pineapple smoothie"],
+      "testGuesses": []
+    },
+    {
+      "day": 72,
+      "target": "C-17",
+      "clue1": "Caribbean shallows",
+      "clue2": "Hotel pool tiles",
+      "extraClues": ["Snorkeling spot"],
+      "testGuesses": []
+    },
+    {
+      "day": 73,
+      "target": "F-4",
+      "clue1": "Reddit logo",
+      "clue2": "Hot lava",
+      "extraClues": ["Campfire embers"],
+      "testGuesses": []
+    },
+    {
+      "day": 74,
+      "target": "G-25",
+      "clue1": "Iris bouquet",
+      "clue2": "Wizard's robe",
+      "extraClues": ["Pansy petals"],
+      "testGuesses": []
+    },
+    {
+      "day": 75,
+      "target": "B-29",
+      "clue1": "Cotton candy",
+      "clue2": "Peony bouquet",
+      "extraClues": ["My Little Pony"],
+      "testGuesses": []
+    },
+    {
+      "day": 76,
+      "target": "F-17",
+      "clue1": "Surgeon's scrubs",
+      "clue2": "Peacock feather",
+      "extraClues": ["Hospital curtain"],
+      "testGuesses": []
+    },
+    {
+      "day": 77,
+      "target": "K-30",
+      "clue1": "Beetroot",
+      "clue2": "Mulberry",
+      "extraClues": ["Sangria pitcher"],
+      "testGuesses": []
+    },
+    {
+      "day": 78,
+      "target": "H-7",
+      "clue1": "Baked pretzel",
+      "clue2": "Beer bottle",
+      "extraClues": ["Whiskey barrel"],
+      "testGuesses": []
+    },
+    {
+      "day": 79,
+      "target": "D-7",
+      "clue1": "Honey jar",
+      "clue2": "Monarch butterfly",
+      "extraClues": ["Nacho cheese"],
+      "testGuesses": []
+    },
+    {
+      "day": 80,
+      "target": "B-23",
+      "clue1": "Forget-me-nots",
+      "clue2": "Bleached jeans",
+      "extraClues": ["Hospital gown"],
+      "testGuesses": []
+    },
+    {
+      "day": 81,
+      "target": "K-23",
+      "clue1": "School blazer",
+      "clue2": "Sailor uniform",
+      "extraClues": ["New jeans"],
+      "testGuesses": []
+    },
+    {
+      "day": 82,
+      "target": "F-2",
+      "clue1": "Fresh raspberry",
+      "clue2": "Geranium",
+      "extraClues": ["Hibiscus flower"],
+      "testGuesses": []
+    },
+    {
+      "day": 83,
+      "target": "C-6",
+      "clue1": "Mango flesh",
+      "clue2": "Sweet potato fries",
+      "extraClues": ["Cheese puffs"],
+      "testGuesses": []
+    },
+    {
+      "day": 84,
+      "target": "G-20",
+      "clue1": "Aquarium tank",
+      "clue2": "Kingfisher wing",
+      "extraClues": ["Scuba dive"],
+      "testGuesses": []
+    },
+    {
+      "day": 85,
+      "target": "C-20",
+      "clue1": "Beach day sky",
+      "clue2": "Water park slide",
+      "extraClues": ["Ice slushie"],
+      "testGuesses": []
+    },
+    {
+      "day": 86,
+      "target": "E-28",
+      "clue1": "Rhododendron bush",
+      "clue2": "Glitter gel pen",
+      "extraClues": [],
+      "testGuesses": []
+    },
+    {
+      "day": 87,
+      "target": "J-5",
+      "clue1": "Baked beans",
+      "clue2": "Chestnut horse",
+      "extraClues": ["Gravy"],
+      "testGuesses": []
+    },
+    {
+      "day": 88,
+      "target": "A-10",
+      "clue1": "Cloudy lemonade",
+      "clue2": "Elderflower cordial",
+      "extraClues": ["Star fruit"],
+      "testGuesses": []
+    },
+    {
+      "day": 89,
+      "target": "E-7",
+      "clue1": "Pint of lager",
+      "clue2": "Honeycomb",
+      "extraClues": ["Caramel drizzle"],
+      "testGuesses": []
+    },
+    {
+      "day": 90,
+      "target": "B-26",
+      "clue1": "Ube ice cream",
+      "clue2": "Sugared almond",
+      "extraClues": ["Easter egg"],
+      "testGuesses": []
+    },
+    {
+      "day": 91,
+      "target": "F-15",
+      "clue1": "Emerald ring",
+      "clue2": "Jade statue",
+      "extraClues": ["Hummingbird throat"],
+      "testGuesses": []
+    },
+    {
+      "day": 92,
+      "target": "H-26",
+      "clue1": "Joker's suit",
+      "clue2": "Grape lollipop",
+      "extraClues": [],
+      "testGuesses": []
+    },
+    {
+      "day": 93,
+      "target": "K-20",
+      "clue1": "Ocean trench",
+      "clue2": "Submarine view",
+      "extraClues": ["Orca habitat"],
+      "testGuesses": []
+    },
+    {
+      "day": 94,
+      "target": "D-3",
+      "clue1": "Patrick Star",
+      "clue2": "Sunburnt shoulders",
+      "extraClues": ["Grapefruit flesh"],
+      "testGuesses": []
+    },
+    {
+      "day": 95,
+      "target": "I-4",
+      "clue1": "Chili powder",
+      "clue2": "Canyon rocks",
+      "extraClues": ["Clay tennis court"],
+      "testGuesses": []
+    },
+    {
+      "day": 96,
+      "target": "E-11",
+      "clue1": "Guacamole",
+      "clue2": "Avocado toast",
+      "extraClues": ["Pear skin"],
+      "testGuesses": []
+    },
+    {
+      "day": 97,
+      "target": "H-28",
+      "clue1": "Barney the dinosaur",
+      "clue2": "Mardi Gras beads",
+      "extraClues": ["Bishop's robe"],
+      "testGuesses": []
+    },
+    {
+      "day": 98,
+      "target": "L-22",
+      "clue1": "Passport cover",
+      "clue2": "Business suit",
+      "extraClues": ["Yankees cap"],
+      "testGuesses": []
+    },
+    {
+      "day": 99,
+      "target": "J-13",
+      "clue1": "Christmas tree",
+      "clue2": "Cucumber skin",
+      "extraClues": ["Rainforest canopy"],
+      "testGuesses": []
+    },
+    {
+      "day": 100,
+      "target": "A-6",
+      "clue1": "Apricot yogurt",
+      "clue2": "Melon sorbet",
+      "extraClues": ["Sugar cookie dough"],
+      "testGuesses": []
+    },
+    {
+      "day": 101,
+      "target": "E-21",
+      "clue1": "Twitter bird",
+      "clue2": "Skype logo",
+      "extraClues": ["Telegram logo"],
+      "testGuesses": []
+    },
+    {
+      "day": 102,
+      "target": "D-1",
+      "clue1": "Pepto-Bismol",
+      "clue2": "Peony petals",
+      "extraClues": ["Hubba Bubba"],
+      "testGuesses": []
+    },
+    {
+      "day": 103,
+      "target": "J-29",
+      "clue1": "Plum skin",
+      "clue2": "Acai bowl",
+      "extraClues": ["Beet juice"],
+      "testGuesses": []
+    },
+    {
+      "day": 104,
+      "target": "A-24",
+      "clue1": "Periwinkle flowers",
+      "clue2": "Hydrangea petals",
+      "extraClues": ["Winter dawn sky"],
+      "testGuesses": []
+    },
+    {
+      "day": 105,
+      "target": "C-10",
+      "clue1": "Tennis ball",
+      "clue2": "Bartlett pear",
+      "extraClues": ["Sour candy"],
+      "testGuesses": []
+    },
+    {
+      "day": 106,
+      "target": "I-12",
+      "clue1": "Broccoli floret",
+      "clue2": "Kale",
+      "extraClues": ["Spinach"],
+      "testGuesses": []
+    },
+    {
+      "day": 107,
+      "target": "G-23",
+      "clue1": "Sonic the Hedgehog",
+      "clue2": "Ballpoint ink",
+      "extraClues": ["Walmart vest"],
+      "testGuesses": []
+    },
+    {
+      "day": 108,
+      "target": "B-20",
+      "clue1": "Cloudless sky",
+      "clue2": "Baby shower balloon",
+      "extraClues": ["Glacier lake"],
+      "testGuesses": []
+    },
+    {
+      "day": 109,
+      "target": "C-5",
+      "clue1": "Salmon sashimi",
+      "clue2": "Papaya flesh",
+      "extraClues": ["Smoked salmon"],
+      "testGuesses": []
+    },
+    {
+      "day": 110,
+      "target": "H-10",
+      "clue1": "Martini garnish",
+      "clue2": "Army blanket",
+      "extraClues": ["Old moss"],
+      "testGuesses": []
+    },
+    {
+      "day": 111,
+      "target": "I-29",
+      "clue1": "Beet salad",
+      "clue2": "Boysenberry yogurt",
+      "extraClues": ["Pickled turnip"],
+      "testGuesses": []
+    },
+    {
+      "day": 112,
+      "target": "I-22",
+      "clue1": "Pepsi can",
+      "clue2": "IKEA bag",
+      "extraClues": ["Ford logo"],
+      "testGuesses": []
+    },
+    {
+      "day": 113,
+      "target": "D-28",
+      "clue1": "Orchid petals",
+      "clue2": "Cosmos flower",
+      "extraClues": ["Fairy glitter"],
+      "testGuesses": []
+    },
+    {
+      "day": 114,
+      "target": "C-12",
+      "clue1": "Granny Smith apple",
+      "clue2": "Lettuce leaf",
+      "extraClues": ["Tree python"],
+      "testGuesses": []
+    },
+    {
+      "day": 115,
+      "target": "I-7",
+      "clue1": "Leather saddle",
+      "clue2": "Acorn",
+      "extraClues": ["Walnut shell"],
+      "testGuesses": []
+    },
+    {
+      "day": 116,
+      "target": "J-27",
+      "clue1": "Grape jam",
+      "clue2": "Cadbury wrapper",
+      "extraClues": ["Royal robe"],
+      "testGuesses": []
+    },
+    {
+      "day": 117,
+      "target": "E-2",
+      "clue1": "Watermelon slice",
+      "clue2": "Raspberry sorbet",
+      "extraClues": ["Tinder logo"],
+      "testGuesses": []
+    },
+    {
+      "day": 118,
+      "target": "A-29",
+      "clue1": "Fairy wings",
+      "clue2": "Princess dress",
+      "extraClues": ["Tutu"],
+      "testGuesses": []
+    },
+    {
+      "day": 119,
+      "target": "D-13",
+      "clue1": "Duolingo owl",
+      "clue2": "Spring clover",
+      "extraClues": ["Parakeet feathers"],
+      "testGuesses": []
+    },
+    {
+      "day": 120,
+      "target": "J-7",
+      "clue1": "Milk chocolate",
+      "clue2": "Teddy bear",
+      "extraClues": ["Hazelnut spread"],
+      "testGuesses": []
+    },
+    {
+      "day": 121,
+      "target": "E-30",
+      "clue1": "Barbie dreamhouse",
+      "clue2": "Nicki Minaj wig",
+      "extraClues": ["Neon leg warmers"],
+      "testGuesses": []
+    },
+    {
+      "day": 122,
+      "target": "A-18",
+      "clue1": "Glacier ice",
+      "clue2": "Gel ice pack",
+      "extraClues": ["Frozen waterfall"],
+      "testGuesses": []
+    },
+    {
+      "day": 123,
+      "target": "B-9",
+      "clue1": "Ripe pineapple",
+      "clue2": "Corn kernels",
+      "extraClues": ["Cheese wheel"],
+      "testGuesses": []
+    },
+    {
+      "day": 124,
+      "target": "K-2",
+      "clue1": "Dark cherries",
+      "clue2": "Cabernet",
+      "extraClues": ["Vampire's cape"],
+      "testGuesses": []
+    },
+    {
+      "day": 125,
+      "target": "D-25",
+      "clue1": "Provence field",
+      "clue2": "Crocus petals",
+      "extraClues": ["Sleep spray bottle"],
+      "testGuesses": []
+    },
+    {
+      "day": 126,
+      "target": "G-14",
+      "clue1": "Shamrock",
+      "clue2": "Leprechaun hat",
+      "extraClues": ["Golf course"],
+      "testGuesses": []
+    },
+    {
+      "day": 127,
+      "target": "B-7",
+      "clue1": "Mango lassi",
+      "clue2": "Macaroni cheese",
+      "extraClues": ["Cheddar slice"],
+      "testGuesses": []
+    },
+    {
+      "day": 128,
+      "target": "K-4",
+      "clue1": "Mahogany desk",
+      "clue2": "Kidney beans",
+      "extraClues": ["Dried chili"],
+      "testGuesses": []
+    },
+    {
+      "day": 129,
+      "target": "C-14",
+      "clue1": "Android robot",
+      "clue2": "Toy slime",
+      "extraClues": ["Aloe vera gel"],
+      "testGuesses": []
+    },
+    {
+      "day": 130,
+      "target": "G-7",
+      "clue1": "Maple syrup",
+      "clue2": "Whiskey glass",
+      "extraClues": ["Caramel toffee"],
+      "testGuesses": []
+    },
+    {
+      "day": 131,
+      "target": "C-30",
+      "clue1": "Kirby",
+      "clue2": "Jigglypuff",
+      "extraClues": ["Lip gloss"],
+      "testGuesses": []
+    },
+    {
+      "day": 132,
+      "target": "L-6",
+      "clue1": "Espresso shot",
+      "clue2": "Fudge brownie",
+      "extraClues": ["Wet soil"],
+      "testGuesses": []
+    },
+    {
+      "day": 133,
+      "target": "A-16",
+      "clue1": "Toothpaste gel",
+      "clue2": "Mouthwash",
+      "extraClues": ["Breath mint"],
+      "testGuesses": []
+    },
+    {
+      "day": 134,
+      "target": "H-5",
+      "clue1": "Terracotta pot",
+      "clue2": "Paprika",
+      "extraClues": ["Copper pipe"],
       "testGuesses": []
     }
   ]

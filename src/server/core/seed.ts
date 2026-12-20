@@ -74,10 +74,19 @@ export async function loadSeedIntoRedis(redis: RedisLike, seeds: Map<number, See
       test: JSON.stringify(s.testGuesses),
     });
   }
+  await redis.set(K.seedDays, [...seeds.keys()].sort((a, b) => a - b).join(','));
   return seeds.size;
 }
 
+/** The seed for day N. Days past the last seeded one start over from the first, so the seed never runs out. */
 export async function getSeed(redis: RedisLike, day: number): Promise<SeedDay | null> {
+  const days = ((await redis.get(K.seedDays)) ?? '').split(',').filter(Boolean).map(Number);
+  const last = days.at(-1);
+  if (last === undefined || day <= last) return readSeed(redis, day);
+  return readSeed(redis, days[(day - last - 1) % days.length] ?? day);
+}
+
+async function readSeed(redis: RedisLike, day: number): Promise<SeedDay | null> {
   const h = await redis.hGetAll(K.seed(day));
   if (!h || !h.clue1 || h.clueR === undefined || h.clueC === undefined) return null;
   return {

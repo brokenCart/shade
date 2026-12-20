@@ -25,6 +25,8 @@ export const K = {
   lbCluesmith: (season: string) => `lb:cluesmith:${season}`,
   recentTargets: 'recentTargets',
   seed: (n: number) => `seed:${n}`,
+  /** Comma-separated day numbers that have a seed, in order. Later days cycle through them. */
+  seedDays: 'seed:days',
   funnel: (n: number) => `funnel:${n}`,
   rate: (uid: string, bucket: number) => `rate:${uid}:${bucket}`,
 } as const;

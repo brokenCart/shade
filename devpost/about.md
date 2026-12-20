@@ -45,7 +45,7 @@ We also built a local preview that runs the real server logic on an in-memory Re
 
 ## Challenges we ran into
 
-- **Making the daily loop work with few players.** If yesterday had only a handful of players, splitting them across four clue colors left too few clues to vote on. Now quiet days use two colors instead of four, and 14 days of hand-written seed clues fill in any gaps.
+- **Making the daily loop work with few players.** If yesterday had only a handful of players, splitting them across four clue colors left too few clues to vote on. Now quiet days use two colors instead of four, and 134 days of seed clues, which repeat after the last one, fill in any gaps.
 - **Keeping the answer secret.** Since players write clues for the colors that become future answers, some players have already seen tomorrow's color. Each player's clue color comes from a hash of their user ID and the day, so about 1 in 4 players (or 1 in 2 on quiet days) has seen the answer. Those players can still play and keep their streak, but their guess stays off the heatmap, the season leaderboard and the clue writers' points.
 - **Fair clue scoring.** Ranking clue writers by total points meant whoever wrote clues on busy days won. We switched to average score per guess, counting at least 5 guesses, so a clue earns up to 100 points a day however many people played.
 - **A rollover that never runs twice.** A cron job, an install trigger and a mod button can all start the next day. A per-day lock plus a check before every step (post made? comment made?) means a double run or a retry after a crash never posts twice.

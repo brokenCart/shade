@@ -182,6 +182,18 @@ describe('runRollover', () => {
     expect((await getDay(bare.redis, 1)).clue1).toBe(SEED_MISSING_CLUE);
   });
 
+  it('starts the seed over after its last day', async () => {
+    for (let d = 1; d <= 8; d++) await runRollover(t.deps, t.reddit, { source: 'menu', expectedDay: d });
+    const clue1s: Array<string | undefined> = [];
+    for (let d = 1; d <= 8; d++) clue1s.push((await getDay(t.redis, d)).clue1);
+    const cycle = ['Old swimming pool', 'Ripe banana', 'Wet cement'];
+    expect(clue1s).toEqual([...cycle, ...cycle, ...cycle.slice(0, 2)]);
+    // The colors and the vote round's team clues come round again too.
+    expect(await getDay(t.redis, 5)).toMatchObject({ guessR: '2', guessC: '4', clue2: 'School bus' });
+    const clues = await t.redis.hGetAll(K.clues(4));
+    expect(Object.values(clues).map((c) => JSON.parse(c).text)).toEqual(['Ripe banana', 'School bus', 'Rubber duck']);
+  });
+
   it('picks clue colors apart from each other, from today’s answer, and from recent answers', async () => {
     const bare = setup();
     const answers: string[] = [];

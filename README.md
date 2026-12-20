@@ -33,7 +33,7 @@ The fixture clues live only in `tools/preview/vite.preview.config.ts`. They are 
 
 ## Before you playtest: write the seed
 
-`seed/days.json` holds 14 days of content. Each entry is one day's guess round:
+`seed/days.json` holds 134 days of content. After the last day it starts over from the first, so the seed never runs out. Each entry is one day's guess round:
 
 ```json
 { "day": 1, "target": "F-14", "clue1": "...", "clue2": "...", "extraClues": [], "testGuesses": [] }
@@ -44,7 +44,7 @@ The fixture clues live only in `tools/preview/vite.preview.config.ts`. They are 
 - `extraClues` (optional): more team clues for the same target, used to fill out voting the day before.
 - `testGuesses` (optional): cells from real Shade team playtests. They show as a labeled dashed layer until the day has 5 real guesses.
 
-Empty entries are ignored. A day with no seed and no player clues shows the clue "Seed missing". The seed is imported into Redis on install, on every upgrade, and by the mod action **Shade: reload seed**.
+Empty entries are ignored. A day whose entry is empty and that has no player clues shows the clue "Seed missing". The seed is imported into Redis on install, on every upgrade, and by the mod action **Shade: reload seed**.
 
 ## How it works
 
@@ -136,7 +136,7 @@ Only strings, hashes, sorted sets and counters are used.
 - [x] Screens for loading, already played, archive, network error with retry, rejected clue, no clues yet, rollover soon, and logged out.
 - [x] Journeys wired, with the Redis funnel counts as a fallback.
 - [x] Client JS and CSS total about 94 KB gzipped, plus a 30 KB font file.
-- [x] Write 14 days of `seed/days.json`.
+- [x] Write `seed/days.json` (134 days, then it repeats).
 - [x] Playtested in r/shade_daily_dev: install created Shade #1 with its pinned comment, the mod rollover created #2 (a repeat did nothing), and share replied to the pinned comment.
 - [x] Measure time to interactive on a real phone: 1 to 3 seconds, usually around 1.5 to 2.
 - [x] Devpost: demo video ([YouTube](https://youtu.be/BHu90rDuunQ)), thumbnail and screenshots (`devpost/`).
